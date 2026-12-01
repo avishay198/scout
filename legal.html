@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תנאי שימוש ופרטיות — Scout</title>
+<meta name="description" content="Scout — תנאי שימוש ומדיניות פרטיות. הנתונים שלך נשארים אצלך.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style id="scout-dark">
+/* ═══════════════════════════════════
+   SCOUT · DARK PREMIUM THEME
+   ═══════════════════════════════════ */
+:root {
+  --bg:       #07090f;
+  --bg2:      #0c1018;
+  --bg3:      #111724;
+  --bg4:      #172030;
+  --white:    #07090f;
+  --off:      #0c1018;
+  --text:     #dde8f5;
+  --muted:    #8aaac8;
+  --gray:     #8aaac8;
+  --gray-light:#111724;
+  --border:   rgba(255,255,255,0.09);
+  --card:     #111724;
+  --shadow:   0 4px 32px rgba(0,0,0,.45);
+  --shadow-lg:0 16px 64px rgba(0,0,0,.60);
+  --radius:   14px;
+  --glow-mint:0 0 48px rgba(0,196,167,0.18);
+  --glow-blue:0 0 48px rgba(37,99,235,0.18);
+}
+
+/* ── BODY ── */
+body {overflow-x:hidden;
+  background:#07090f!important;
+  color:#dde8f5!important;
+}
+
+/* ── NAV ── */
+nav,.nav {
+  background:rgba(7,9,15,0.88)!important;
+  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.nav-inner { max-width:1160px; }
+.logo,.nav-logo { color:#e8f0fa!important; }
+.logo span,.nav-logo { color:var(--mint)!important; }
+.logo>span:last-child { color:var(--mint)!important; }
+.nav-links a,.nav-links .nav-pill,.nav-links .nav-link {
+  color:rgba(255,255,255,0.58)!important;
+}
+.nav-links a:hover,.nav-links .nav-pill:hover,.nav-links .nav-link:hover {
+  color:#fff!important;
+  background:rgba(255,255,255,0.06)!important;
+}
+.nav-links .nav-link.active { color:#e8f0fa!important; }
+.nav-breadcrumb,.nav-breadcrumb a { color:rgba(255,255,255,0.45)!important; }
+.nav-breadcrumb .current { color:#60a5fa!important; }
+.btn-nav,.nav-cta { background:var(--navy)!important; color:#fff!important; }
+.btn-nav:hover,.nav-cta:hover { background:var(--navy2,#1a3a5c)!important; }
+.btn-nav-login {
+  background:rgba(37,99,235,0.15)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.3)!important;
+}
+.btn-nav-login:hover { background:#2563eb!important; color:#fff!important; }
+
+/* ── DEPT BAR ── */
+.dept-bar {
+  background:rgba(7,9,15,0.95)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.dept-btn { color:rgba(255,255,255,0.4)!important; border-color:transparent!important; }
+.dept-btn:hover {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.dept-btn.active-credit {
+  background:rgba(37,99,235,0.14)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.28)!important;
+}
+.dept-btn.active-payslip {
+  background:rgba(217,119,6,0.14)!important;
+  color:#fbbf24!important;
+  border-color:rgba(217,119,6,0.28)!important;
+}
+.dept-btn.active-pension {
+  background:rgba(0,196,167,0.12)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.28)!important;
+}
+
+/* ── TRUST BAR ── */
+.trust-bar {
+  background:#050710!important;
+  border-bottom:1px solid rgba(255,255,255,0.07)!important;
+}
+.trust-item { color:rgba(255,255,255,0.4)!important; }
+
+/* ── SECTIONS ── */
+section,.section,.features,.section-inner-wrap,.how,.upload-section {
+  background:#07090f;
+}
+.depts,.privacy,.cta-section,.guide,.tools-section,.alt-section {
+  background:#0c1018!important;
+}
+.section-tag {
+  display:inline-block!important;
+  background:rgba(0,196,167,0.08)!important;
+  color:#00c4a7!important;
+  border:1px solid rgba(0,196,167,0.28)!important;
+  border-radius:20px!important;
+  padding:3px 13px!important;
+  font-size:.72rem!important;
+  font-weight:700!important;
+  letter-spacing:1.2px!important;
+  text-transform:uppercase!important;
+  margin-bottom:.6rem!important;
+}
+.eyebrow,.tool-eyebrow,.hero-eyebrow,.hero-badge,.hero-badge-wrap {
+  background:rgba(0,196,167,0.1)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.25)!important;
+}
+.section-title,.section-sub,.page-hero h1,.page-hero p { color:#e8f0fa!important; }
+.section-sub,.page-hero p { color:#8aaac8!important; }
+
+/* ── HEADINGS & TEXT ── */
+h1,h2,h3,h4,h5 { color:#e8f0fa!important; }
+h1 em,h2 em { color:var(--mint)!important; font-style:normal; }
+p,.hero-sub,.tool-desc,.dept-card p,.feat-card p,.check-card p,.guide-step p {
+  color:#8aaac8!important;
+}
+li { color:#9db8d4!important; }
+.dept-finds li,.finds-list li { color:#c0d4e8!important; }
+
+/* ── CARDS ── */
+.dept-card,.feat-card,.check-card,.guide-step,.priv-card,.step,.plan-card,
+.tool-card,.privacy-visual,.hv-row,.track-card,.what-if-card,.bcard {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:#dde8f5!important;
+}
+.dept-card:hover,.feat-card:hover,.check-card:hover,.guide-step:hover,.tool-card:hover {
+  background:rgba(255,255,255,0.055)!important;
+  border-color:rgba(255,255,255,0.15)!important;
+  box-shadow:0 8px 40px rgba(0,0,0,.4)!important;
+}
+.dept-card h3,.feat-card h3,.check-card h3,.priv-card h3,.step h4,
+.guide-step h3,.bcard-title { color:#e8f0fa!important; }
+.dept-card p,.feat-card p,.check-card p,.priv-card p,.step p { color:#8aaac8!important; }
+.dept-card::before { opacity:0.9; }
+.dept-soon { background:#1e1a08!important; border-color:#3d3310!important; color:#fbbf24!important; }
+.dept-icon { background:rgba(0,196,167,0.1)!important; }
+.dept-icon i { color:#00c4a7!important; }
+
+/* ── STEPS ── */
+.step-num,.steps-grid::before { opacity:1; }
+.step-num-badge { z-index:2; }
+
+/* ── PRIVACY SECTION ── */
+.privacy { background:#0c1018!important; }
+.pp-icon { background:rgba(0,196,167,0.1)!important; }
+.pp-title { color:#e8f0fa!important; }
+.pp-desc { color:#8aaac8!important; }
+.privacy-icon-big { background:rgba(0,196,167,0.1)!important; }
+.privacy-visual h3 { color:#e8f0fa!important; }
+.privacy-visual p { color:#8aaac8!important; }
+
+/* ── CTA SECTION ── */
+.cta-section { background:#0c1018!important; }
+.cta-box h2 { color:#e8f0fa!important; }
+.cta-box p { color:#8aaac8!important; }
+
+/* ── BUTTONS ── */
+.btn-ghost,.btn-login,.btn-secondary {
+  background:rgba(255,255,255,0.07)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.18)!important;
+}
+.btn-ghost:hover,.btn-login:hover,.btn-secondary:hover {
+  background:rgba(255,255,255,0.13)!important;
+  color:#fff!important;
+}
+.btn-primary { box-shadow:var(--glow-mint)!important; }
+.btn-primary:hover { box-shadow:0 0 60px rgba(0,196,167,0.3)!important; }
+.btn-pay { box-shadow:var(--glow-blue)!important; }
+
+/* ── FOOTER ── */
+footer { background:#04060c!important; border-top:1px solid rgba(255,255,255,0.07)!important; color:rgba(255,255,255,0.35)!important; }
+footer strong { color:rgba(255,255,255,0.65)!important; }
+footer a { color:rgba(255,255,255,0.35)!important; }
+footer a:hover { color:rgba(255,255,255,0.65)!important; }
+
+/* ── DEPARTMENTS PAGE ── */
+.tools-nav { background:#0c1018!important; border-bottom:1px solid rgba(255,255,255,0.08)!important; }
+.tnav-item {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:rgba(255,255,255,0.5)!important;
+}
+.tnav-item:hover { background:rgba(255,255,255,0.07)!important; }
+.tnav-credit:hover,.tnav-credit.active { border-color:rgba(37,99,235,0.4)!important; color:#60a5fa!important; background:rgba(37,99,235,0.1)!important; }
+.tnav-payslip:hover,.tnav-payslip.active { border-color:rgba(217,119,6,0.4)!important; color:#fbbf24!important; background:rgba(217,119,6,0.1)!important; }
+.tnav-pension:hover,.tnav-pension.active { border-color:rgba(0,196,167,0.4)!important; color:#00c4a7!important; background:rgba(0,196,167,0.08)!important; }
+.video-wrap,.vscreen-ui { border-color:rgba(255,255,255,0.1)!important; }
+.vui-bar { background:rgba(0,0,0,0.3)!important; }
+.tool-section+.tool-section { border-top-color:rgba(255,255,255,0.08)!important; }
+.btn-tool { box-shadow:0 0 30px rgba(0,0,0,0.3)!important; }
+.btn-credit:hover { box-shadow:var(--glow-blue)!important; }
+.btn-pension:hover { box-shadow:var(--glow-mint)!important; }
+.bcard { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.bcard-name { color:#e8f0fa!important; }
+.bcard-price { color:#e8f0fa!important; }
+.bcard-sub { color:#8aaac8!important; }
+.bcard-btn { border-color:rgba(255,255,255,0.18)!important; color:rgba(255,255,255,0.8)!important; }
+.bcard-btn.outline { background:transparent!important; }
+.bcard-btn:not(.outline) { background:var(--mint)!important; color:var(--navy)!important; }
+.bundle-hint { color:#8aaac8!important; }
+.bundle-hint a { color:var(--mint)!important; }
+
+/* ── CHECKOUT ── */
+.plan-tabs { background:rgba(255,255,255,0.04)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-tab { color:rgba(255,255,255,0.5)!important; }
+.plan-tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.plan-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-card.featured { border-color:rgba(0,196,167,0.35)!important; }
+.plan-name,.plan-price { color:#e8f0fa!important; }
+.plan-sub,.plan-desc { color:#8aaac8!important; }
+.plan-feature { color:#c0d4e8!important; }
+.checkout-wrap,.checkout-form { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+input,select,textarea {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.12)!important;
+  color:#dde8f5!important;
+}
+input::placeholder,textarea::placeholder { color:rgba(255,255,255,0.3)!important; }
+input:focus,select:focus,textarea:focus { border-color:var(--mint)!important; box-shadow:0 0 0 3px rgba(0,196,167,0.15)!important; }
+label { color:#9db8d4!important; }
+
+/* ── TOOL PAGES (credit_tool, payslip_tool, pension_tool) ── */
+.tabs {
+  background:rgba(255,255,255,0.04)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.tab { color:rgba(255,255,255,0.5)!important; }
+.tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border-color:rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover,.upload-zone.drag-over {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:var(--mint)!important;
+}
+.card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.card-header,.ch {
+  background:rgba(37,99,235,0.08)!important;
+  color:#e8f0fa!important;
+  border-bottom-color:rgba(255,255,255,0.08)!important;
+}
+.card-body,.cb { background:#111724!important; }
+.stat-card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.stat-card .label,.stat-label { color:#8aaac8!important; }
+.stat-card .value,.stat-val { color:#e8f0fa!important; }
+.bar-track { background:rgba(255,255,255,0.08)!important; }
+.merchant-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.anomaly.high { background:rgba(239,68,68,0.08)!important; }
+.anomaly.med { background:rgba(245,158,11,0.08)!important; }
+.bracket-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.refund-box { background:rgba(0,196,167,0.08)!important; border-color:rgba(0,196,167,0.25)!important; }
+.track-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.track-card.active-track { background:rgba(37,99,235,0.1)!important; border-color:rgba(37,99,235,0.3)!important; }
+.gap-meter { background:rgba(255,255,255,0.08)!important; }
+.results-section { background:#07090f!important; }
+.btn-demo,.btn-demo-load {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.section-label { color:#8aaac8!important; }
+
+/* ── EXPLAINED PAGES ── */
+.hero.dark-hero,.hero,.guide,.cta-section-dark { }
+.how-section,.faq-section { background:#0c1018!important; }
+.faq-item { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.faq-q { color:#e8f0fa!important; }
+.faq-a { color:#8aaac8!important; }
+.sample-output { background:#111724!important; border-color:rgba(255,255,255,0.09)!important; }
+.sample-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.sample-label { color:#8aaac8!important; }
+.sample-value { color:#e8f0fa!important; }
+.nav-pill.active,.tab.active-dept { background:#0f2744!important; color:#e8f0fa!important; }
+
+/* ── PILL BADGE IMPROVEMENTS ── */
+.hero-badge-dot,.trust-dot { animation:pulse-dark 2s infinite; }
+@keyframes pulse-dark { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,196,167,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 6px rgba(0,196,167,0)} }
+
+/* ── TABLER ICON COLOR FIX (on dark) ── */
+.feat-icon i,.dept-icon i,.pp-icon i,.step-num i { color:var(--mint)!important; }
+.cc-icon i { color:var(--blue,#2563eb)!important; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#07090f; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.25); }
+
+/* ── Mobile Nav ─────────────────────── */
+.ham{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text);font-size:1.3rem}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:16px 24px;font-size:1.1rem;font-weight:700;color:var(--muted);text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.mobile-menu a:hover,.mobile-menu a.active{background:rgba(0,196,167,0.1);color:var(--mint)}
+.mobile-menu .m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mobile-menu .m-cta{background:linear-gradient(135deg,var(--mint),#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+@media(max-width:768px){.ham{display:flex}.nav-links{display:none!important}.btn-nav{display:none!important}}
+
+/* ── Page transitions ───────────────── */
+body{animation:pageFadeIn .3s ease}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Button micro-animations ────────── */
+.btn-primary,.btn-nav,.btn-pay,.btn-submit,.btn-save,.btn-upgrade{transition:transform .15s,opacity .15s,box-shadow .15s!important}
+.btn-primary:hover,.btn-nav:hover,.btn-pay:hover,.btn-submit:hover:not(:disabled),.btn-save:hover,.btn-upgrade:hover{transform:translateY(-1px)!important;box-shadow:0 6px 20px rgba(0,196,167,0.25)!important}
+.btn-primary:active,.btn-nav:active{transform:translateY(0)!important}
+
+/* ── Card hover lift ────────────────── */
+.fcard,.plan-card-wrap,.dept-card,.format-card,.tool-btn,.download-card{transition:transform .2s,box-shadow .2s!important}
+.fcard:hover,.plan-card-wrap:hover,.dept-card:hover,.format-card:hover,.tool-btn:hover,.download-card:hover{transform:translateY(-3px)!important;box-shadow:0 12px 32px rgba(0,0,0,0.25)!important}
+
+/* ── Loading skeleton ───────────────── */
+.skeleton{background:linear-gradient(90deg,rgba(255,255,255,0.05) 25%,rgba(255,255,255,0.1) 50%,rgba(255,255,255,0.05) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── Scroll reveal ──────────────────── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+<style id="scout-dark-refine">
+/* ═══ DARK REFINEMENTS ═══ */
+/* Make card headings clearer */
+.check-card h3,.cc-title,.cc-head { color:#c8ddf0!important; font-size:14px!important; }
+.check-card p,.cc-desc { color:#8aaac8!important; }
+.cc-icon { opacity:0.9!important; }
+/* Credit page check cards - icon squares */
+.cc-icon { background:rgba(255,255,255,0.08)!important; border-radius:10px!important; }
+
+/* Dept bar gradient - visible even without section */
+.dept-bar { border-top:1px solid rgba(37,99,235,0.3)!important; }
+
+/* Hero section — improve gradient on dark */
+.hero { background:linear-gradient(135deg,#0a1628 0%,#0d1f3f 60%,#0a1628 100%)!important; }
+.hero::before { opacity:0.6!important; }
+
+/* Credit page hero */
+section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 100%)!important; }
+
+/* Page hero (departments page) */
+.page-hero { background:linear-gradient(180deg,#0c1018 0%,#07090f 100%)!important; }
+
+/* Tools page upload area enhanced */
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border:2px dashed rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover { 
+  border-color:rgba(0,196,167,0.4)!important;
+  background:rgba(0,196,167,0.04)!important;
+}
+.upload-icon-wrap,.upload-icon { color:rgba(255,255,255,0.3)!important; }
+
+/* Tab active - visible glow */
+.tab.active { 
+  background:var(--navy)!important; 
+  color:#e8f0fa!important;
+  box-shadow:0 2px 12px rgba(15,39,68,0.5)!important;
+}
+
+/* Stat cards - keep value text bright */
+.stat-val,.sv,.kpi-val { color:#e8f0fa!important; font-weight:700!important; }
+
+/* Nav pill states */
+.nav-pill:hover { color:#e8f0fa!important; background:rgba(255,255,255,0.08)!important; }
+.nav-pill.active,.nav-pill.tnav-credit { color:#60a5fa!important; }
+.nav-pill.tnav-payslip { color:#fbbf24!important; }
+.nav-pill.tnav-pension { color:#00c4a7!important; }
+
+/* Finds check color */
+.dept-finds li::before { color:var(--mint)!important; }
+.finds-list li::before { background:rgba(0,196,167,0.15)!important; color:var(--mint)!important; }
+
+/* Plan highlight on checkout */
+.plan-card.featured,.bcard.featured {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:rgba(0,196,167,0.3)!important;
+  box-shadow:0 0 40px rgba(0,196,167,0.1)!important;
+}
+</style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Heebo',sans-serif;background:#07090f;color:#dde8f5;direction:rtl;line-height:1.6}
+a{text-decoration:none;color:inherit}
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(7,9,15,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 5vw}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1160px;margin:0 auto}
+.nav-logo{font-size:22px;font-weight:800;color:#e8f0fa;letter-spacing:-0.5px}
+.nav-logo span{color:#00c4a7}
+.nav-links{display:flex;align-items:center;gap:24px;font-size:14px}
+.nav-links a{color:rgba(255,255,255,0.55);transition:.18s;font-weight:500}
+.nav-links a:hover{color:#e8f0fa}
+.nav-links a.active{color:#e8f0fa}
+.nav-cta{background:rgba(0,196,167,0.12);color:#00c4a7;border:1px solid rgba(0,196,167,0.3);padding:7px 16px;border-radius:8px;font-size:13px;font-weight:700;transition:.18s}
+.nav-cta:hover{background:rgba(0,196,167,0.2);color:#00c4a7}
+/* FOOTER */
+footer{background:#04060c;border-top:1px solid rgba(255,255,255,0.07);padding:40px 5vw;text-align:center;font-size:13px;color:rgba(255,255,255,0.35)}
+footer strong{color:rgba(255,255,255,0.65)}
+footer a{color:rgba(255,255,255,0.35);transition:.15s}
+footer a:hover{color:rgba(255,255,255,0.65)}
+.footer-inner{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+/* SECTIONS */
+.section{padding:72px 5vw}
+.section-inner{max-width:1160px;margin:0 auto}
+.section-tag{font-size:.72rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#00c4a7;margin-bottom:.5rem}
+.section-title{font-size:clamp(26px,4vw,38px);font-weight:800;color:#e8f0fa;line-height:1.2;margin-bottom:14px}
+.section-sub{font-size:1rem;color:#8aaac8;line-height:1.7;max-width:620px}
+/* HERO */
+.page-hero{padding:72px 5vw 60px;background:linear-gradient(180deg,#0c1018 0%,#07090f 100%);border-bottom:1px solid rgba(255,255,255,0.07)}
+.page-hero-inner{max-width:760px;margin:0 auto;text-align:center}
+.page-hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;color:#e8f0fa;line-height:1.15;margin-bottom:16px}
+.page-hero h1 span{color:#00c4a7}
+.page-hero p{font-size:1.05rem;color:#8aaac8;line-height:1.75}
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:40px}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:28px}
+.card:hover{border-color:rgba(0,196,167,0.25);background:rgba(255,255,255,0.045);transition:.2s}
+.card-icon{width:44px;height:44px;border-radius:12px;background:rgba(0,196,167,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:1.3rem;color:#00c4a7}
+.card-title{font-size:1rem;font-weight:700;color:#e8f0fa;margin-bottom:6px}
+.card-desc{font-size:.875rem;color:#8aaac8;line-height:1.65}
+/* FAQ */
+.faq-item{border-bottom:1px solid rgba(255,255,255,0.08);padding:20px 0}
+.faq-q{font-size:.95rem;font-weight:700;color:#e8f0fa;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faq-q i{color:#00c4a7;font-size:14px;flex-shrink:0;transition:.2s}
+.faq-a{font-size:.875rem;color:#8aaac8;line-height:1.75;padding-top:12px;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-q i{transform:rotate(45deg)}
+/* CTA SECTION */
+.cta-section{background:linear-gradient(135deg,#0d2040 0%,#0a1628 100%);border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);padding:72px 5vw;text-align:center}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:#00c4a7;color:#07090f;padding:13px 28px;border-radius:10px;font-size:15px;font-weight:700;transition:.2s;border:none;cursor:pointer;font-family:inherit}
+.btn-primary:hover{background:#00e5c5;box-shadow:0 0 48px rgba(0,196,167,0.3)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:rgba(255,255,255,0.75);padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,0.18);transition:.2s}
+.btn-outline:hover{border-color:rgba(255,255,255,0.4);color:#e8f0fa}
+
+.legal-tabs{display:flex;gap:8px;margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:0}
+.legal-tab{padding:10px 20px;border:none;background:none;color:#8aaac8;font-size:.9rem;font-family:Heebo,sans-serif;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-weight:500}
+.legal-tab.active{color:#00c4a7;border-bottom-color:#00c4a7}
+.legal-panel{display:none;max-width:720px}
+.legal-panel.active{display:block}
+.legal-panel h2{font-size:1.3rem;font-weight:800;color:#e8f0fa;margin:28px 0 10px}
+.legal-panel h2:first-child{margin-top:0}
+.legal-panel p,.legal-panel li{font-size:.875rem;color:#8aaac8;line-height:1.85;margin-bottom:10px}
+.legal-panel ul{padding-right:20px}
+.legal-panel li{margin-bottom:6px}
+.legal-highlight{background:rgba(0,196,167,0.07);border-right:3px solid rgba(0,196,167,0.4);border-radius:0 8px 8px 0;padding:14px 18px;margin:16px 0;font-size:.875rem;color:#a0c4b8;line-height:1.75}
+.legal-updated{font-size:.8rem;color:#566d84;margin-bottom:28px}
+/* Highlights strip */
+.legal-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px}
+@media(max-width:620px){.legal-highlights{grid-template-columns:1fr}}
+.lh-card{background:#111724;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.lh-card i{font-size:1.4rem}
+.lh-card strong{font-size:.9rem;font-weight:800;color:#e8f0fa}
+.lh-card span{font-size:.78rem;color:#8aaac8;line-height:1.5}
+/* TOC */
+.legal-toc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:16px 20px;margin-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.toc-title{font-size:.72rem;font-weight:800;color:#566d84;text-transform:uppercase;letter-spacing:1px;width:100%;margin-bottom:4px}
+.legal-toc a{font-size:.8rem;color:#8aaac8;text-decoration:none;transition:color .2s}
+.legal-toc a:hover{color:#00c4a7}
+
+@media(max-width:640px){
+  .nav-links{display:none}
+  .card-grid{grid-template-columns:1fr}
+}
+</style>
+<meta property="og:url" content="https://scout.auditera.co/legal.html">
+
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Scout<span>.</span></a>
+        <div class="nav-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="how.html">איך זה עובד</a>
+      <a href="pricing.html">מחירון</a>
+      <a href="login.html" id="navLoginLink">כניסה</a>
+    </div>
+    <a href="departments.html" class="btn-nav" id="navCtaBtn">הצטרף עכשיו</a>
+  </div>
+<button class="ham" onclick="_scoutToggleMenu()"><i class="ti ti-menu-2"></i></button>
+</nav>
+<div class="mobile-menu" id="scoutMobileMenu">
+  <button class="m-close" onclick="_scoutToggleMenu()">✕</button>
+  <a href="index.html">בית</a>
+  <a href="departments.html">כל הכלים</a>
+  <a href="pricing.html">מחירון</a>
+  <a href="contact.html">צור קשר</a>
+  <a href="dashboard.html" id="mNavDash" style="display:none">הדשבורד שלי</a>
+  <a href="login.html" class="m-cta" id="mNavLogin">כניסה / הרשמה</a>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="section-tag">משפטי</div>
+    <h1>תנאים <span>ופרטיות</span></h1>
+    <p>Scout בנוי על עקרון אחד פשוט — הנתונים שלך שייכים לך בלבד.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="legal-tabs">
+      <button class="legal-tab active" onclick="showTab('terms',this)">תנאי שימוש</button>
+      <button class="legal-tab" onclick="showTab('privacy',this)">מדיניות פרטיות</button>
+    </div>
+
+    <!-- HIGHLIGHTS -->
+    <div class="legal-highlights">
+      <div class="lh-card">
+        <i class="ti ti-lock" style="color:#00c4a7"></i>
+        <strong>הנתונים שלך נשארים אצלך</strong>
+        <span>הניתוח מתבצע מקומית בדפדפן. לא נשלח שום קובץ לשרתינו.</span>
+      </div>
+      <div class="lh-card">
+        <i class="ti ti-x" style="color:#f87171"></i>
+        <strong>ביטול בכל עת</strong>
+        <span>אין עמלת ביטול. ביטול פעיל עד סוף תקופת החיוב.</span>
+      </div>
+      <div class="lh-card">
+        <i class="ti ti-shield-check" style="color:#818cf8"></i>
+        <strong>אין מכירת מידע</strong>
+        <span>לא מוכרים ולא משתפים מידע אישי עם צד שלישי.</span>
+      </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="legal-panel active" id="terms">
+      <p class="legal-updated">עודכן לאחרונה: דצמבר 2026</p>
+
+      <div class="legal-toc">
+        <div class="toc-title">תוכן עניינים</div>
+        <a href="#t1">1. תיאור השירות</a>
+        <a href="#t2">2. תנאי הרשמה וחשבון</a>
+        <a href="#t3">3. מנויים ותשלומים</a>
+        <a href="#t4">4. ביטול והחזרים</a>
+        <a href="#t5">5. הגבלות שימוש</a>
+        <a href="#t6">6. אחריות מוגבלת</a>
+        <a href="#t7">7. קניין רוחני</a>
+        <a href="#t8">8. שינויים ותחולת דין</a>
+      </div>
+
+      <h2 id="t1">1. תיאור השירות</h2>
+      <p>Scout הוא שירות ניתוח פיננסי אישי המסייע לאנשים פרטיים לנתח קבצי Excel, CSV ו-PDF מהבנק, חברות האשראי, המעסיק וקרנות הפנסיה. Scout הוא כלי מידע בלבד ואינו מהווה ייעוץ פיננסי, מס, ביטוחי או משפטי מורשה.</p>
+      <p>בשימוש בשירות אתם מסכימים לתנאים אלה. אם אינכם מסכימים — אנא הפסיקו שימוש בשירות.</p>
+      <p>Scout מספק שלושה כלי ניתוח:</p>
+      <ul>
+        <li><b>ניתוח אשראי ועו"ש</b> — בחינת תנועות בנק וכרטיסי אשראי, זיהוי מנויים, חיובים חריגים ודפוסי הוצאה</li>
+        <li><b>ניתוח תלוש שכר</b> — ניתוח רכיבי שכר, בדיקת ניכויים ואפשרויות החזר מס</li>
+        <li><b>ניתוח פנסיה וביטוחים</b> — סקירת מסלולי חיסכון, דמי ניהול ורמת כיסוי ביטוחי</li>
+      </ul>
+      <div class="legal-highlight">כל הניתוח מתבצע מקומית בדפדפן שלכם. לא מועבר שום קובץ, שום מידע פיננסי ושום נתון אישי לשרתי Scout בזמן הניתוח.</div>
+
+      <h2 id="t2">2. תנאי הרשמה וחשבון</h2>
+      <p>כדי להשתמש בכלי הניתוח יש ליצור חשבון עם כתובת אימייל ייחודית. אתם אחראים לשמירת סיסמתכם ולכל פעילות שמתבצעת תחת חשבונכם.</p>
+      <ul>
+        <li>יש לספק פרטים מדויקים ועדכניים בעת ההרשמה</li>
+        <li>חשבון אחד למשתמש — אסור לשתף פרטי גישה</li>
+        <li>Scout שומרת לעצמה את הזכות להשעות חשבון שמפר את התנאים</li>
+        <li>גיל מינימלי לשימוש: 18</li>
+      </ul>
+
+      <h2 id="t3">3. מנויים ותשלומים</h2>
+      <p>Scout מציעה מספר מסלולי מנוי חודשי:</p>
+      <ul>
+        <li><b>מחלקה אחת</b> — ₪29/חודש, גישה לכלי ניתוח אחד לבחירתכם</li>
+        <li><b>שתי מחלקות</b> — ₪49/חודש, גישה לשני כלים</li>
+        <li><b>חבילה מלאה</b> — ₪69/חודש, גישה לכל שלושת הכלים</li>
+      </ul>
+      <p>המנוי מתחיל מיד עם ההצטרפות. החיוב מתבצע מדי חודש בתאריך ההצטרפות.</p>
+      <p>המחירים כוללים מע"מ בהתאם לדין הישראלי. Scout שומרת לעצמה את הזכות לשנות מחירים עם הודעה מוקדמת של 30 יום.</p>
+
+      <h2 id="t4">4. ביטול והחזרים</h2>
+      <p>ניתן לבטל מנוי בכל עת מדף <b>החשבון</b> בדשבורד. לאחר ביטול:</p>
+      <ul>
+        <li>הגישה לכלים תישאר פעילה עד סוף תקופת החיוב השוטפת</li>
+        <li>לא יתבצע חיוב נוסף</li>
+        <li>לא מוצעים החזרים על חלק מהחודש שעבר</li>
+      </ul>
+      <div class="legal-highlight">במקרה של בעיה טכנית או חיוב שגוי — פנו אלינו תוך 7 ימים מהחיוב ונבחן החזר מלא.</div>
+      <p>לביטול או החזרים: <a href="mailto:billing@scout-finance.co.il" style="color:var(--mint)">billing@scout-finance.co.il</a></p>
+
+      <h2 id="t5">5. הגבלות שימוש</h2>
+      <p>המשתמש מתחייב לא:</p>
+      <ul>
+        <li>להשתמש בשירות למטרות מסחריות ללא רישיון מפורש</li>
+        <li>לנסות לעקוף, לפרוץ או להציף את מערכות Scout</li>
+        <li>להציג את ממצאי Scout כייעוץ פיננסי מקצועי ללקוחות</li>
+        <li>להעלות קבצים שאינם שלכם ללא הרשאה</li>
+        <li>לנסות להנדס לאחור את אלגוריתמי הניתוח</li>
+      </ul>
+
+      <h2 id="t6">6. אחריות מוגבלת</h2>
+      <p>Scout מספק ניתוח אוטומטי ולא ייעוץ פיננסי מורשה. הממצאים מיועדים להעלאת מודעות בלבד. לפני כל החלטה פיננסית משמעותית — בבקשה התייעצו עם גורם מוסמך.</p>
+      <p>Scout לא יישא באחריות לכל נזק ישיר, עקיף או תוצאתי הנובע מהסתמכות על ממצאי המערכת.</p>
+      <p>השירות ניתן "כמו שהוא" (AS IS). Scout לא מתחייבת לזמינות רציפה של 100%.</p>
+
+      <h2 id="t7">7. קניין רוחני</h2>
+      <p>כל התוכן, הקוד, העיצוב והאלגוריתמים של Scout שמורים לחברה ומוגנים בזכויות יוצרים. הנתונים הפיננסיים שאתם מנתחים שייכים לכם בלבד.</p>
+
+      <h2 id="t8">8. שינויים ותחולת דין</h2>
+      <p>Scout שומרת את הזכות לעדכן תנאים אלה בכל עת. שימוש ממשיך לאחר פרסום שינויים מהווה הסכמה לתנאים המעודכנים. הודעה על שינויים מהותיים תישלח לאימייל הרשום.</p>
+      <p>תנאים אלה כפופים לדיני מדינת ישראל. סמכות שיפוט ייחודית — בתי המשפט בתל אביב.</p>
+    </div>
+
+    <!-- PRIVACY -->
+    <div class="legal-panel" id="privacy">
+      <p class="legal-updated">עודכן לאחרונה: דצמבר 2026</p>
+
+      <div class="legal-toc">
+        <div class="toc-title">תוכן עניינים</div>
+        <a href="#p0">עקרון הליבה</a>
+        <a href="#p1">1. מה לא נאסף</a>
+        <a href="#p2">2. מה כן נאסף</a>
+        <a href="#p3">3. נתוני חשבון ואחסון</a>
+        <a href="#p4">4. עוגיות וLocalStorage</a>
+        <a href="#p5">5. צדדים שלישיים</a>
+        <a href="#p6">6. זכויותיכם</a>
+        <a href="#p7">7. אבטחה</a>
+      </div>
+
+      <div class="legal-highlight" id="p0" style="margin-top:0;font-size:.9rem">
+        <strong style="color:#e8f0fa">עקרון הליבה:</strong> Scout לא רואה, לא שומר ולא מעביר את הנתונים הפיננסיים שלכם. הניתוח מתבצע אך ורק בדפדפן שלכם. נקודה.
+      </div>
+
+      <h2 id="p1">1. מה לא נאסף — לעולם</h2>
+      <ul>
+        <li>קבצי Excel, CSV או PDF שאתם מנתחים</li>
+        <li>תנועות חשבון, יתרות, שמות ספקים</li>
+        <li>פרטי שכר, מקום עבודה, מספר תעודת זהות</li>
+        <li>מידע על קרן הפנסיה, דמי ניהול, יתרות צבורות</li>
+        <li>כל נתון פיננסי אחר</li>
+      </ul>
+      <p>הניתוח מתבצע ב-JavaScript שרץ ישירות בדפדפן שלכם. הקוד לא "מדבר" עם שרת חיצוני בזמן הניתוח.</p>
+
+      <h2 id="p2">2. מה כן נאסף (ולמה)</h2>
+      <ul>
+        <li><b>נתוני שימוש אנונימיים</b> — כמה משתמשים ניתחו קובץ, כמה עמודים ביקרו. ללא זיהוי אישי.</li>
+        <li><b>מידע טכני</b> — גרסת דפדפן, מערכת הפעלה, שגיאות JavaScript. לשיפור יציבות.</li>
+        <li><b>אימייל וסיסמה (מוצפנת)</b> — רק אם נרשמתם לחשבון. הסיסמה מאוחסנת כ-hash בלבד ולא ניתן לשחזרה. לא נמכר לצד שלישי.</li>
+        <li><b>מסלול מנוי ומחלקות שנרכשו</b> — כדי לאפשר גישה לכלים שרכשתם.</li>
+        <li><b>תאריך הרשמה והתחברות אחרונה</b> — למטרות ניהול חשבון בלבד.</li>
+      </ul>
+
+      <h2 id="p3">3. נתוני חשבון ואחסון</h2>
+      <p>פרטי החשבון שלכם (שם, אימייל, מסלול מנוי) מאוחסנים ב-<b>localStorage</b> של הדפדפן שלכם בלבד — לא בשרת מרכזי. זה אומר:</p>
+      <ul>
+        <li>הנתונים נגישים רק ממכשיר ודפדפן ספציפיים</li>
+        <li>ניקוי נתוני דפדפן ימחק את החשבון המקומי</li>
+        <li>שימוש ממכשיר אחר ידרוש הרשמה מחדש</li>
+        <li>Webhook לאיסוף נתונים סטטיסטיים אנונימיים נשלח לשרת בעת הרשמה / רכישה (ללא נתוני קבצים)</li>
+      </ul>
+
+      <h2 id="p4">4. עוגיות ו-localStorage</h2>
+      <p>Scout משתמש ב-<b>localStorage</b> לאחסון:</p>
+      <ul>
+        <li>פרטי חשבון (שם, אימייל, hash סיסמה, מסלול)</li>
+        <li>היסטוריית ניתוחים (כותרת, סוג, תאריך — ללא התוכן הפיננסי עצמו)</li>
+        <li>העדפות ממשק (תצוגה, העדפות)</li>
+      </ul>
+      <p>לא נעשה שימוש ב-cookies מעקב או פרסום. <b>לא נשמרים נתונים פיננסיים ב-localStorage.</b></p>
+
+      <h2 id="p5">5. צדדים שלישיים</h2>
+      <ul>
+        <li><b>Google Fonts</b> — לטעינת גופן Heebo. עשוי לרשום בקשת רשת.</li>
+        <li><b>jsDelivr CDN</b> — לאייקוני Tabler. CDN ציבורי.</li>
+        <li><b>Cloudflare Workers</b> — webhook אנונימי לסטטיסטיקה (אירועי הרשמה/רכישה בלבד).</li>
+      </ul>
+      <p>אף אחד מהגורמים הללו לא רואה את הנתונים הפיננסיים שלכם.</p>
+
+      <h2 id="p6">6. זכויותיכם</h2>
+      <ul>
+        <li>לבקש מחיקת כל נתון שנאסף על שמכם</li>
+        <li>לקבל עותק של המידע האישי המאוחסן</li>
+        <li>לתקן פרטים שגויים</li>
+        <li>לבטל הסכמה לתקשורת שיווקית</li>
+        <li>להגיש תלונה לרשות הגנת הפרטיות הישראלית</li>
+      </ul>
+      <p>לפניות פרטיות: <a href="mailto:privacy@scout-finance.co.il" style="color:var(--mint)">privacy@scout-finance.co.il</a></p>
+      <p>נשיב תוך 30 ימי עסקים.</p>
+
+      <h2 id="p7">7. אבטחה</h2>
+      <p>כיוון שהנתונים הפיננסיים לא עוזבים את הדפדפן, פרצת אבטחה בשרתי Scout <b>לא</b> תחשוף את המידע הפיננסי שלכם. זו החלטת עיצוב מכוונת ומהותית.</p>
+      <p>סיסמאות מאובטחות באמצעות PBKDF2 עם 100,000 איטרציות ו-salt ייחודי לכל משתמש. לא ניתן לשחזר סיסמה — רק לאפס.</p>
+      <div class="legal-highlight">אם גיליתם פגיעות אבטחה — אנא דווחו לנו: <a href="mailto:security@scout-finance.co.il" style="color:var(--mint)">security@scout-finance.co.il</a>. לא ננקוט צעדים משפטיים נגד חוקרי אבטחה שפועלים בתום לב.</div>
+    </div></section>
+
+<footer>
+  <div class="footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center">
+      <strong>Scout</strong>
+      <span style="color:rgba(255,255,255,.2)">·</span>
+      <a href="https://auditera.co" target="_blank" rel="noopener" style="font-size:.8rem">מבית <strong>Auditera</strong></a>
+    </div>
+    <div class="footer-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="features.html">יכולות</a>
+      <a href="pricing.html">מחירון</a>
+      <a href="how.html">איך זה עובד</a>
+      <a href="contact.html">צור קשר</a>
+      <a href="legal.html">תנאי שימוש</a>
+    </div>
+    <div>הנתונים שלך נשארים אצלך &nbsp;·&nbsp; © 2026 Scout · <a href="https://auditera.co" target="_blank" rel="noopener">auditera.co</a></div>
+  </div>
+</footer>
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.legal-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.legal-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+<script id="scout-mobile-nav">
+// ── Hamburger menu ─────────────────────────────────
+function _scoutToggleMenu(){
+  const m=document.getElementById('scoutMobileMenu');
+  if(m)m.classList.toggle('open');
+}
+// ── Scroll reveal ──────────────────────────────────
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.section,.card,.fcard,.step-row,.plan-card-wrap,.dept-card').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+})();
+// ── Auth-aware nav ─────────────────────────────────
+(function(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem('scout_session'));
+    if(s&&s.email){
+      const name=s.name||s.email.split('@')[0];
+      const init=name.charAt(0).toUpperCase();
+      // Replace "התחל בחינם" / "כניסה" btn with avatar
+      document.querySelectorAll('.btn-nav,.nav-cta-link').forEach(btn=>{
+        btn.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#07090f;margin-left:6px">${init}</span>${name.split(' ')[0]}`;
+        btn.href='dashboard.html';
+        btn.style.background='rgba(0,196,167,0.1)';
+        btn.style.border='1px solid rgba(0,196,167,0.25)';
+        btn.style.color='var(--mint)';
+      });
+      // Show dashboard in mobile menu, hide login CTA
+      const mDash=document.getElementById('mNavDash');
+      const mLogin=document.getElementById('mNavLogin');
+      if(mDash) mDash.style.display='block';
+      if(mLogin) mLogin.style.display='none';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(s&&s.loggedIn){
+    var l=document.getElementById('navLoginLink');if(l){l.href='dashboard.html';l.textContent='הדשבורד שלי';}
+    var b=document.getElementById('navCtaBtn');if(b)b.textContent='הכלים שלי';
+    var md=document.getElementById('mNavDash');if(md)md.style.display='';
+    var ml=document.getElementById('mNavLogin');if(ml){ml.href='dashboard.html';ml.textContent='הדשבורד שלי';}
+  }
+})();
+</script>
+</body>
+</html>

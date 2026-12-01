@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="כלי ניתוח תלוש שכר של Scout — העלה PDF או תמונה וקבל פירוק מלא של ברוטו, נטו, ניכויים ומס להחזר. פרטי לחלוטין.">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Scout — ניתוח תלוש שכר</title>
+<script>
+(function(){
+  // Allow demo mode via ?demo=1 URL param
+  if(new URLSearchParams(location.search).get('demo')==='1'){
+    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo'}));
+    history.replaceState({},'',location.pathname);
+  }
+  var s;
+  try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s||!s.loggedIn){location.replace('login.html?redirect=payslip_tool.html');return;}
+  var ok=s.plan==='payslip'||s.plan==='all'||(s.plan==='duo'&&Array.isArray(s.depts)&&s.depts.includes('payslip'));
+  if(!ok){document.addEventListener('DOMContentLoaded',function(){showAccessDenied('payslip','תלוש שכר');});return;}
+})();
+</script>
+<style>
+:root{--navy:#07090f;--navy-l:#111724;--mint:#00c4a7;--mint-l:rgba(0,196,167,.12);--blue:#3b82f6;--blue-l:rgba(59,130,246,.12);--amber:#f59e0b;--red:#ef4444;--green:#10b981;--green-l:rgba(16,185,129,.1);--bg:#07090f;--card:#111724;--border:rgba(255,255,255,.08);--text:#dde8f5;--muted:#8aaac8;--shadow:0 2px 24px rgba(0,0,0,.5);--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow-x:hidden;font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);direction:rtl;min-height:100vh;padding-bottom:48px}
+.nav{background:#0d1117;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.4);border-bottom:1px solid rgba(0,196,167,.2)}
+.nav-logo{font-size:20px;font-weight:800;color:#fff}.nav-logo span{color:var(--mint)}
+.nav-back{color:rgba(255,255,255,.65);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s}.nav-back:hover{color:#fff}
+.nav-status{background:rgba(0,196,167,.15);color:var(--mint);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(0,196,167,.25)}
+.page{max-width:1300px;margin:0 auto;padding:20px 28px}
+.page-header{margin-bottom:24px}
+.page-title{font-size:26px;font-weight:800;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.card{background:#111724;border-radius:var(--radius);border:1px solid rgba(255,255,255,.08);box-shadow:0 2px 16px rgba(0,0,0,.4);overflow:hidden;margin-bottom:16px}
+.ch{padding:11px 16px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.cb{padding:16px}
+.two-col{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:600px){.form-row{grid-template-columns:1fr 1fr}.form-row-3{grid-template-columns:1fr 1fr}}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:600px){.form-row-3{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:12px;font-weight:700;color:var(--text)}
+.form-label span{color:var(--muted);font-weight:400}
+.form-input{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:#1a2235;transition:border-color .2s,box-shadow .2s;direction:ltr;text-align:right}.form-input::placeholder{color:#4a6080}.form-input:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,196,167,.1)}
+
+.form-select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);background:#1a2235;transition:border-color .2s;cursor:pointer}.form-select:focus{outline:none;border-color:var(--mint)}
+
+.section-title{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;letter-spacing:.6px;text-transform:uppercase}
+.section-title .badge{background:var(--blue-l);color:var(--blue);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.pct-row{display:flex;align-items:center;gap:8px}
+.pct-input{width:70px;flex-shrink:0}
+.pct-label{font-size:12px;color:var(--muted);flex:1}
+.pct-amount{font-size:12px;font-weight:700;color:var(--navy);min-width:60px;text-align:left}
+.btn-calc{width:100%;background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .2s;margin-top:12px}
+.btn-calc:hover{opacity:.88}
+.btn-add-month{background:transparent;border:1.5px dashed var(--border);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);transition:all .2s;width:100%;margin-top:8px}
+.btn-add-month:hover{border-color:var(--mint);color:var(--mint)}
+.results{display:none}.results.active{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#1a2235;border-radius:var(--radius);padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,.3);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.stat-card:hover{box-shadow:0 8px 28px rgba(15,39,68,.12);transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%}
+.stat-card.sc-green::before{background:linear-gradient(180deg,#10b981,#6ee7b7)}.stat-card.sc-red::before{background:linear-gradient(180deg,#ef4444,#fca5a5)}.stat-card.sc-blue::before{background:linear-gradient(180deg,#2563eb,#93c5fd)}.stat-card.sc-navy::before{background:linear-gradient(180deg,#0f2744,#3b82f6)}.stat-card.sc-amber::before{background:linear-gradient(180deg,#f59e0b,#fde68a)}
+.stat-card.sc-green{background:linear-gradient(135deg,rgba(16,185,129,.12) 0%,rgba(16,185,129,.06))}.stat-card.sc-red{background:linear-gradient(135deg,rgba(239,68,68,.12) 0%,rgba(239,68,68,.06))}.stat-card.sc-blue{background:linear-gradient(135deg,rgba(59,130,246,.12) 0%,rgba(59,130,246,.06))}.stat-card.sc-navy{background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.03))}.stat-card.sc-amber{background:linear-gradient(135deg,rgba(245,158,11,.12) 0%,rgba(245,158,11,.06))}
+.stat-label{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase}
+.stat-value{font-size:24px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
+.stat-card.sc-green .stat-value{color:#34d399}.stat-card.sc-red .stat-value{color:#f87171}.stat-card.sc-blue .stat-value{color:#60a5fa}
+.stat-sub{font-size:11px;margin-top:4px;font-weight:600;color:var(--muted)}
+.tabs-nav{display:flex;gap:3px;background:#111724;border-radius:var(--radius);padding:5px;margin-bottom:16px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:8px 10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .18s;white-space:nowrap;font-family:inherit;overflow:hidden;text-overflow:ellipsis}
+.tab-btn:hover:not(.active){background:rgba(59,130,246,.12)}.tab-btn.active{background:#1a2235;color:#dde8f5;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tab-content{display:none}.tab-content.active{display:block}
+.breakdown-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.breakdown-row:last-child{border-bottom:none}
+.breakdown-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.breakdown-name{flex:1;font-size:13px;font-weight:600;color:var(--text)}
+.breakdown-pct{font-size:11px;color:var(--muted);font-weight:600;min-width:36px}
+.breakdown-bar-wrap{flex:2;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.breakdown-bar{height:100%;border-radius:4px;transition:width .4s}
+.breakdown-amount{font-size:13px;font-weight:800;color:var(--text);min-width:72px;text-align:left;font-variant-numeric:tabular-nums}
+.refund-box{border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.refund-positive{background:rgba(16,185,129,.1);border:1.5px solid rgba(16,185,129,.3)}
+.refund-neutral{background:rgba(59,130,246,.1);border:1.5px solid rgba(59,130,246,.3)}
+.refund-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.refund-amount{font-size:32px;font-weight:900;color:#34d399;font-variant-numeric:tabular-nums}
+.refund-amount.neutral{color:var(--blue)}
+.refund-desc{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.tax-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+.tax-table th{background:rgba(255,255,255,.04);padding:7px 10px;text-align:right;font-size:11px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border)}
+.tax-table td{padding:7px 10px;border-bottom:1px solid var(--border)}
+.tax-table tr:last-child td{border-bottom:none}
+.tax-table tr:hover td{background:rgba(255,255,255,.04)}
+.savings-block{background:linear-gradient(135deg,#111724,#1a2235);border-radius:var(--radius);padding:16px 20px;color:#fff;margin-bottom:12px}
+.savings-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.savings-items{display:flex;gap:28px;flex-wrap:wrap}
+.savings-item .label{font-size:11px;opacity:.6;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.savings-item .val{font-size:22px;font-weight:900;color:var(--mint)}
+.savings-item .sub{font-size:11px;opacity:.55;margin-top:2px}
+.employer-pill{background:rgba(0,196,167,.12);color:var(--mint);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(0,196,167,.25)}
+.comp-table{width:100%;border-collapse:collapse;font-size:12px}
+.comp-table th{background:rgba(255,255,255,.04);padding:8px 12px;text-align:right;font-size:11px;color:var(--muted);font-weight:700;border-bottom:1.5px solid var(--border)}
+.comp-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table tr:hover td{background:rgba(255,255,255,.04)}
+.comp-change.up{color:var(--red);font-weight:700}.comp-change.down{color:var(--green);font-weight:700}.comp-change.same{color:var(--muted)}
+.month-history{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.month-chip{padding:5px 14px;border:1.5px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:#1a2235;color:var(--muted);transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+.month-chip.active{background:var(--mint);color:#07090f;border-color:var(--mint)}
+.month-chip .rm{color:rgba(255,255,255,.5);font-size:14px;line-height:1;cursor:pointer}.month-chip:not(.active) .rm{color:var(--border)}
+.empty-state{text-align:center;padding:32px;color:var(--muted)}.empty-state p{font-size:13px;margin-top:8px}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--muted);font-weight:600}.info-value{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.alert-box{background:rgba(245,158,11,.08);border:1.5px solid rgba(245,158,11,.3);border-radius:10px;padding:12px 14px;font-size:12px;color:#fcd34d;display:flex;gap:9px;align-items:flex-start;margin-bottom:12px}
+
+
+
+/* Improvements */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.results.active .stat-card{animation:fadeUp .35s ease both}
+.results.active .stat-card:nth-child(1){animation-delay:.05s}
+.results.active .stat-card:nth-child(2){animation-delay:.1s}
+.results.active .stat-card:nth-child(3){animation-delay:.15s}
+.results.active .stat-card:nth-child(4){animation-delay:.2s}
+.results.active .card{animation:fadeUp .4s ease both;animation-delay:.25s}
+.tooltip-wrap{position:relative;display:inline-flex;align-items:center;gap:4px}
+.tooltip-icon{width:14px;height:14px;border-radius:50%;background:var(--border);color:var(--muted);font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex-shrink:0}
+.tooltip-text{position:absolute;top:calc(100% + 6px);right:0;background:var(--navy);color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:100;pointer-events:none;opacity:0;transition:opacity .15s;min-width:180px;line-height:1.5;font-weight:400}
+.tooltip-wrap:hover .tooltip-text{opacity:1}
+.conf-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px}
+.conf-high{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.conf-med{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.conf-fields{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px}
+.yearly-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:600px){.yearly-grid{grid-template-columns:1fr}}
+.yearly-block{background:rgba(255,255,255,.04);border-radius:10px;border:1px solid var(--border);padding:12px 14px}
+.yearly-block .label{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.yearly-block .val{font-size:20px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums}
+.yearly-block .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.live-badge{background:var(--mint-l);color:var(--mint);border:1px solid rgba(0,196,167,.3);border-radius:10px;font-size:10px;font-weight:700;padding:1px 7px;margin-right:6px}
+
+.upload-zone-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:600px){.upload-zone-two{grid-template-columns:1fr}}
+
+
+/* ── Page transitions ───────────────── */
+body{animation:pageFadeIn .3s ease}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Button micro-animations ────────── */
+.btn-primary,.btn-nav,.btn-pay,.btn-submit,.btn-save,.btn-upgrade{transition:transform .15s,opacity .15s,box-shadow .15s!important}
+.btn-primary:hover,.btn-nav:hover,.btn-pay:hover,.btn-submit:hover:not(:disabled),.btn-save:hover,.btn-upgrade:hover{transform:translateY(-1px)!important;box-shadow:0 6px 20px rgba(0,196,167,0.25)!important}
+.btn-primary:active,.btn-nav:active{transform:translateY(0)!important}
+
+/* ── Card hover lift ────────────────── */
+.fcard,.plan-card-wrap,.dept-card,.format-card,.tool-btn,.download-card{transition:transform .2s,box-shadow .2s!important}
+.fcard:hover,.plan-card-wrap:hover,.dept-card:hover,.format-card:hover,.tool-btn:hover,.download-card:hover{transform:translateY(-3px)!important;box-shadow:0 12px 32px rgba(0,0,0,0.25)!important}
+
+/* ── Loading skeleton ───────────────── */
+.skeleton{background:linear-gradient(90deg,rgba(255,255,255,0.05) 25%,rgba(255,255,255,0.1) 50%,rgba(255,255,255,0.05) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── Scroll reveal ──────────────────── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ═══════════════════════════════════
+   SCOUT DARK THEME OVERRIDE
+   ═══════════════════════════════════ */
+:root{
+  --bg:#07090f!important;--card:#111724!important;
+  --border:rgba(255,255,255,.09)!important;
+  --text:#dde8f5!important;--muted:#8aaac8!important;
+  --shadow:0 2px 20px rgba(0,0,0,.4)!important;
+  --blue-l:rgba(37,99,235,.15)!important;
+  --mint-l:rgba(0,196,167,.12)!important;
+  --green-l:rgba(16,185,129,.12)!important;
+}
+body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans-serif!important}
+/* ── Nav ── */
+.nav{background:#0c1018!important;border-bottom:1px solid rgba(0,196,167,.18)!important;box-shadow:0 2px 24px rgba(0,0,0,.5)!important}
+.nav-back,.nav-tool-link{color:rgba(221,232,245,.6)!important;text-decoration:none;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;transition:all .15s;white-space:nowrap}
+.nav-back:hover,.nav-tool-link:hover{color:#dde8f5!important;background:rgba(255,255,255,.06)!important}
+.nav-tool-link.active-tool{background:rgba(0,196,167,.12)!important;color:#00c4a7!important}
+.nav-tools{display:flex;align-items:center;gap:2px}
+.nav-logo{color:#dde8f5!important;text-decoration:none}
+.nav-right{display:flex;align-items:center;gap:4px}
+.nav-left{display:flex;align-items:center;gap:8px}
+.btn-nav-logout{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;color:rgba(221,232,245,.6);cursor:pointer;padding:5px 9px;font-size:14px;transition:all .15s;display:flex;align-items:center}
+.btn-nav-logout:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:#f87171}
+/* ── Loading ── */
+.loading-overlay{background:rgba(7,9,15,.75)!important}
+.loading-box{background:#111724!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 20px 60px rgba(0,0,0,.7)!important}
+.spinner{border-color:rgba(255,255,255,.1)!important;border-top-color:#00c4a7!important}
+.loading-text{color:#dde8f5!important}
+/* ── Upload ── */
+.upload-title{color:#dde8f5!important}
+.upload-subtitle{color:#8aaac8!important}
+.drop-zone{background:#111724!important;border-color:rgba(255,255,255,.12)!important}
+.drop-zone:hover,.drop-zone.drag-over{background:rgba(0,196,167,.06)!important;border-color:rgba(0,196,167,.4)!important;box-shadow:0 4px 24px rgba(0,196,167,.12)!important}
+.drop-zone h3{color:#dde8f5!important}
+.btn-upload{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important}
+.btn-upload:hover{opacity:.88;filter:brightness(1.05)}
+.demo-btn{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#8aaac8!important}
+.demo-btn:hover{border-color:rgba(0,196,167,.4)!important;color:#00c4a7!important;background:rgba(0,196,167,.06)!important}
+/* ── File bar ── */
+.file-bar{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.file-name{color:#dde8f5!important}
+.file-meta{color:#8aaac8!important}
+.file-icon{background:rgba(0,196,167,.12)!important}
+.btn-replace{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#8aaac8!important}
+.btn-replace:hover{border-color:rgba(0,196,167,.4)!important;color:#00c4a7!important}
+/* ── Stat cards ── */
+.stat-card{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.stat-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.4)!important}
+.stat-card.sc-green{background:linear-gradient(135deg,rgba(16,185,129,.12) 60%,rgba(16,185,129,.06))!important}
+.stat-card.sc-red{background:linear-gradient(135deg,rgba(239,68,68,.12) 60%,rgba(239,68,68,.06))!important}
+.stat-card.sc-blue{background:linear-gradient(135deg,rgba(37,99,235,.12) 60%,rgba(37,99,235,.06))!important}
+.stat-card.sc-navy{background:linear-gradient(135deg,rgba(255,255,255,.05) 60%,rgba(255,255,255,.02))!important}
+.stat-label{color:#8aaac8!important}
+.stat-value{color:#dde8f5!important}
+.stat-card.sc-green .stat-value{color:#34d399!important}
+.stat-card.sc-red .stat-value{color:#f87171!important}
+.stat-card.sc-blue .stat-value{color:#60a5fa!important}
+.stat-change{color:#8aaac8!important}.stat-change.up{color:#f87171!important}.stat-change.down{color:#34d399!important}
+/* ── Tabs nav ── */
+.tabs-nav{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.tab-btn{color:#8aaac8!important}
+.tab-btn:hover:not(.active){background:rgba(0,196,167,.08)!important;color:#00c4a7!important}
+.tab-btn.active{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;box-shadow:0 2px 12px rgba(0,196,167,.25)!important}
+/* ── Cards / chart headers ── */
+.card{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.ch{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.09)!important}
+.ct{color:#dde8f5!important}
+/* ── Merchant ── */
+.merchant-name{color:#dde8f5!important}.merchant-count{color:#8aaac8!important}.merchant-amount{color:#dde8f5!important}
+.merchant-rank{background:rgba(255,255,255,.07)!important;color:#8aaac8!important}
+.merchant-rank.gold{background:rgba(251,191,36,.12)!important;color:#fbbf24!important;border-color:#fbbf24!important}
+.merchant-rank.silver{background:rgba(148,163,184,.12)!important;color:#94a3b8!important;border-color:#94a3b8!important}
+.merchant-rank.bronze{background:rgba(249,168,212,.12)!important;color:#f9a8d4!important;border-color:#f9a8d4!important}
+/* ── Compare ── */
+.compare-header{background:rgba(255,255,255,.04)!important;color:#8aaac8!important}
+.compare-row{border-color:rgba(255,255,255,.07)!important}.compare-row:hover{background:rgba(255,255,255,.03)!important}
+.compare-cat{color:#dde8f5!important}.compare-num{color:#8aaac8!important}
+/* ── Anomaly ── */
+.anomaly-card{background:#111724!important;border-top-color:rgba(255,255,255,.09)!important;border-bottom-color:rgba(255,255,255,.09)!important;border-left-color:rgba(255,255,255,.09)!important}
+.anomaly-card.duplicate{background:rgba(245,158,11,.08)!important}
+.anomaly-card.price-up{background:rgba(239,68,68,.08)!important}
+.anomaly-card.unusual{background:rgba(37,99,235,.08)!important}
+.anomaly-title{color:#dde8f5!important}.anomaly-desc{color:#8aaac8!important}.anomaly-amount{color:#dde8f5!important}
+.anomaly-filters .filter-btn{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#8aaac8!important}
+.anomaly-filters .filter-btn:hover{border-color:rgba(0,196,167,.4)!important;color:#00c4a7!important}
+.anomaly-filters .filter-btn.active{background:#00c4a7!important;color:#07090f!important;border-color:#00c4a7!important}
+/* ── Savings / subscriptions ── */
+.savings-meter{background:linear-gradient(135deg,rgba(0,196,167,.18),rgba(0,196,167,.08))!important;color:#dde8f5!important}
+.savings-label{color:rgba(221,232,245,.6)!important}.savings-value{color:#00c4a7!important}
+.planned-savings{background:rgba(16,185,129,.1)!important;border-color:rgba(16,185,129,.25)!important}
+.planned-label{color:#34d399!important}.planned-sub{color:#8aaac8!important}.planned-amount{color:#34d399!important}
+.sub-table{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.sub-table-header{background:rgba(255,255,255,.04)!important;color:#8aaac8!important;border-color:rgba(255,255,255,.09)!important}
+.sub-row{border-color:rgba(255,255,255,.07)!important}.sub-row:hover{background:rgba(255,255,255,.03)!important}
+.sub-name{color:#dde8f5!important}.sub-monthly{color:#dde8f5!important}.sub-yearly{color:#8aaac8!important}
+.price-tag{background:rgba(251,191,36,.15)!important;border-color:rgba(251,191,36,.3)!important;color:#fbbf24!important}
+/* ── Month pills ── */
+.month-pill{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#8aaac8!important}
+.month-pill:hover{border-color:rgba(0,196,167,.4)!important;color:#00c4a7!important}
+.month-pill.active{background:#00c4a7!important;color:#07090f!important;border-color:#00c4a7!important}
+/* ── Category bars ── */
+.cat-name{color:#dde8f5!important}.cat-pct{color:#8aaac8!important}.cat-amount{color:#dde8f5!important}
+.cat-track{background:rgba(255,255,255,.08)!important}
+.cat-fill{background:#00c4a7!important}
+/* ── Download cards ── */
+.download-card{background:#111724!important;border-color:rgba(255,255,255,.1)!important}
+.download-card:hover{border-color:rgba(0,196,167,.4)!important;box-shadow:0 4px 20px rgba(0,196,167,.12)!important}
+.download-format{color:#dde8f5!important}.download-desc{color:#8aaac8!important}
+.btn-dl{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important}
+.btn-dl:hover{opacity:.88}
+.includes-row{border-color:rgba(255,255,255,.07)!important}.includes-check{background:rgba(0,196,167,.12)!important;color:#00c4a7!important}
+/* ── Empty state ── */
+.empty-state{color:#8aaac8!important}
+/* ── Mobile menu ── */
+.mobile-menu{display:none;position:fixed;top:62px;right:0;width:220px;background:rgba(7,9,15,.98)!important;border:1px solid rgba(255,255,255,0.1);border-radius:0 0 0 12px;padding:12px;z-index:400;flex-direction:column;gap:4px}
+.mobile-menu a{color:#8aaac8!important}
+.mobile-menu a:hover,.mobile-menu a.active,.mobile-menu .m-cta{background:rgba(0,196,167,.1)!important;color:#00c4a7!important}
+/* ── Legend bar ── */
+.legend-item{color:#8aaac8!important}
+.bar-label{color:#8aaac8!important}
+/* ── Section dividers ── */
+.section-title{color:#dde8f5!important;border-color:rgba(255,255,255,.09)!important}
+.section-title .badge{background:rgba(0,196,167,.12)!important;color:#00c4a7!important}
+/* ── Toggle ── */
+.toggle-track{background:rgba(255,255,255,.12)!important}.toggle-label{color:#8aaac8!important}
+
+
+/* ── Tool Hero ───────────────────────────────── */
+.tool-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(0,196,167,.07) 0%,rgba(59,130,246,.05) 100%);border:1px solid rgba(0,196,167,.15);border-radius:16px;padding:18px 24px;margin-bottom:20px;flex-wrap:wrap}
+.tool-hero-icon{width:46px;height:46px;border-radius:12px;background:rgba(0,196,167,.12);border:1px solid rgba(0,196,167,.25);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#00c4a7;flex-shrink:0}
+.tool-hero-text{flex:1;min-width:200px}
+.tool-hero-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:3px}
+.tool-hero-sub{font-size:12px;color:var(--muted);line-height:1.6}
+.btn-demo-hero{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;white-space:nowrap;transition:opacity .2s;flex-shrink:0;box-shadow:0 4px 16px rgba(0,196,167,.25)}
+.btn-demo-hero:hover{opacity:.88}
+
+/* ── Form card improvements ───────────────────── */
+.form-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
+.section-sep{height:1px;background:var(--border);margin:16px 0 14px}
+
+/* ── Empty state (right column before calc) ──── */
+.empty-panel{display:flex;flex-direction:column;gap:14px}
+.empty-panel-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.empty-panel-sub{font-size:12px;color:var(--muted)}
+.feature-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px}
+.feature-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.feature-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.feature-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.arrow-hint{text-align:center;padding:20px 0 8px;color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* ── Compact upload strip ────────────────────── */
+.upload-compact{display:flex;align-items:center;gap:8px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;flex-wrap:wrap}
+.upload-btn-sm{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(0,196,167,.3);border-radius:8px;background:rgba(0,196,167,.08);color:#00c4a7;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
+.upload-btn-sm:hover{background:rgba(0,196,167,.18);border-color:rgba(0,196,167,.5)}
+.upload-btn-cam{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.3);color:#60a5fa}
+.upload-btn-cam:hover{background:rgba(59,130,246,.18)}
+.upload-or{font-size:11px;color:var(--muted);margin-right:auto}
+
+/* ── Two-col: wider form card ────────────────── */
+/* Override old 380px to 420px for form */
+
+/* ── Sample preview card ─────────────────────── */
+.sample-preview{background:linear-gradient(135deg,#111724,#161f30);border:1px solid rgba(0,196,167,.15);border-radius:16px;padding:20px;margin-bottom:14px}
+.sample-preview-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.sample-preview-label::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c4a7;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sample-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sample-kpi{text-align:center}
+.sample-kpi-label{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.sample-kpi-val{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.sample-kpi-val.mint{color:#00c4a7}
+.sample-kpi-val.text{color:var(--text)}
+.sample-kpi-val.blue{color:#60a5fa}
+.sample-kpi-val.green{color:#34d399}
+.sample-ded-row{display:flex;gap:14px;flex-wrap:wrap;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+.sample-ded-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ded-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* ── EP features list ────────────────────────── */
+.ep-features{display:flex;flex-direction:column;gap:9px}
+.ep-feat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px;padding:9px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--border)}
+.ep-feat i{font-size:14px;flex-shrink:0}
+
+/* ── Nav redesign ───────────────────────── */
+.nav{background:#0a0e18;padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 2px 20px rgba(0,0,0,.5)}
+.nav-section{display:flex;align-items:center;gap:10px}
+.nav-logo{font-size:20px;font-weight:900;color:#fff;text-decoration:none;letter-spacing:-0.5px;flex-shrink:0}
+.nav-logo span{color:#00c4a7}
+.nav-divider{width:1px;height:22px;background:rgba(255,255,255,.12);margin:0 2px;flex-shrink:0}
+.nav-tool-id{display:flex;align-items:center;gap:7px}
+.nav-tool-icon{font-size:15px;color:#00c4a7}
+.nav-tool-name{font-size:14px;font-weight:700;color:rgba(255,255,255,.8)}
+.nav-privacy{display:flex;align-items:center;gap:5px;background:rgba(0,196,167,.12);color:#00c4a7;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(0,196,167,.22);white-space:nowrap}
+.nav-btn-dash{display:flex;align-items:center;gap:5px;padding:7px 13px;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:rgba(255,255,255,.65);text-decoration:none;font-size:13px;font-weight:600;transition:all .2s;white-space:nowrap}
+.nav-btn-dash:hover{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.25)}
+.btn-nav-logout{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(221,232,245,.55);cursor:pointer;padding:7px 10px;font-size:14px;transition:all .15s;display:flex;align-items:center}
+.btn-nav-logout:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:#f87171}
+.ham{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:4px}
+@media(max-width:700px){
+  .nav-tool-id,.nav-divider,.nav-privacy,.nav-btn-dash span{display:none}
+  .ham{display:block}
+  .nav-btn-dash{padding:7px}
+}
+
+/* ── Site footer ────────────────────────── */
+.site-footer{background:#04060c;border-top:1px solid rgba(255,255,255,.07);padding:28px 28px;margin-top:48px}
+.site-footer-inner{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sf-brand{display:flex;flex-direction:column;gap:4px}
+.sf-logo{font-size:16px;font-weight:900;color:var(--text);letter-spacing:-0.5px}
+.sf-logo span{color:var(--mint)}
+.sf-tagline{font-size:11px;color:var(--muted)}
+.sf-links{display:flex;gap:20px}
+.sf-links a{color:rgba(255,255,255,.4);text-decoration:none;font-size:12px;font-weight:600;transition:color .2s}
+.sf-links a:hover{color:rgba(255,255,255,.75)}
+.sf-copy{font-size:11px;color:rgba(255,255,255,.25);display:flex;align-items:center;gap:5px}
+@media(max-width:600px){.site-footer-inner{flex-direction:column;align-items:flex-end;gap:14px}}
+
+/* ── ACCESS DENIED OVERLAY ── */
+#accessDeniedOverlay{position:fixed;inset:0;background:rgba(7,9,15,0.97);z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px;font-family:Heebo,'Segoe UI',system-ui,sans-serif}
+#accessDeniedOverlay.show{display:flex}
+.ad-icon{width:72px;height:72px;border-radius:50%;background:rgba(248,113,113,.12);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#f87171;margin-bottom:8px}
+.ad-title{font-size:1.5rem;font-weight:800;color:#dde8f5}
+.ad-sub{font-size:.95rem;color:#8aaac8;max-width:360px;line-height:1.6}
+.ad-btn-upgrade{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;padding:13px 32px;border-radius:10px;font-weight:800;font-size:1rem;font-family:inherit;text-decoration:none;display:inline-block;margin-top:8px;cursor:pointer;border:none}
+.ad-btn-back{color:#8aaac8;font-size:.85rem;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit;margin-top:4px}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+
+<style id="scout-dark">
+/* ═══════════════════════════════════
+   SCOUT · DARK PREMIUM THEME
+   ═══════════════════════════════════ */
+:root {
+  --bg:       #07090f;
+  --bg2:      #0c1018;
+  --bg3:      #111724;
+  --bg4:      #172030;
+  --white:    #07090f;
+  --off:      #0c1018;
+  --text:     #dde8f5;
+  --muted:    #8aaac8;
+  --gray:     #8aaac8;
+  --gray-light:#111724;
+  --border:   rgba(255,255,255,0.09);
+  --card:     #111724;
+  --shadow:   0 4px 32px rgba(0,0,0,.45);
+  --shadow-lg:0 16px 64px rgba(0,0,0,.60);
+  --radius:   14px;
+  --glow-mint:0 0 48px rgba(0,196,167,0.18);
+  --glow-blue:0 0 48px rgba(37,99,235,0.18);
+}
+
+/* ── BODY ── */
+body {
+  background:#07090f!important;
+  color:#dde8f5!important;
+}
+
+/* ── NAV ── */
+nav,.nav {
+  background:rgba(7,9,15,0.88)!important;
+  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.nav-inner { max-width:1160px; }
+.logo,.nav-logo { color:#e8f0fa!important; }
+.logo span,.nav-logo { color:var(--mint)!important; }
+.logo>span:last-child { color:var(--mint)!important; }
+.nav-links a,.nav-links .nav-pill,.nav-links .nav-link {
+  color:rgba(255,255,255,0.58)!important;
+}
+.nav-links a:hover,.nav-links .nav-pill:hover,.nav-links .nav-link:hover {
+  color:#fff!important;
+  background:rgba(255,255,255,0.06)!important;
+}
+.nav-links .nav-link.active { color:#e8f0fa!important; }
+.nav-breadcrumb,.nav-breadcrumb a { color:rgba(255,255,255,0.45)!important; }
+.nav-breadcrumb .current { color:#60a5fa!important; }
+.btn-nav,.nav-cta { background:var(--navy)!important; color:#fff!important; }
+.btn-nav:hover,.nav-cta:hover { background:var(--navy2,#1a3a5c)!important; }
+.btn-nav-login {
+  background:rgba(37,99,235,0.15)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.3)!important;
+}
+.btn-nav-login:hover { background:#2563eb!important; color:#fff!important; }
+
+/* ── DEPT BAR ── */
+.dept-bar {
+  background:rgba(7,9,15,0.95)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.dept-btn { color:rgba(255,255,255,0.4)!important; border-color:transparent!important; }
+.dept-btn:hover {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.dept-btn.active-credit {
+  background:rgba(37,99,235,0.14)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.28)!important;
+}
+.dept-btn.active-payslip {
+  background:rgba(217,119,6,0.14)!important;
+  color:#fbbf24!important;
+  border-color:rgba(217,119,6,0.28)!important;
+}
+.dept-btn.active-pension {
+  background:rgba(0,196,167,0.12)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.28)!important;
+}
+
+/* ── TRUST BAR ── */
+.trust-bar {
+  background:#050710!important;
+  border-bottom:1px solid rgba(255,255,255,0.07)!important;
+}
+.trust-item { color:rgba(255,255,255,0.4)!important; }
+
+/* ── SECTIONS ── */
+section,.section,.features,.section-inner-wrap,.how,.upload-section {
+  background:#07090f;
+}
+.depts,.privacy,.cta-section,.guide,.tools-section,.alt-section {
+  background:#0c1018!important;
+}
+.section-tag {
+  display:inline-block!important;
+  background:rgba(0,196,167,0.08)!important;
+  color:#00c4a7!important;
+  border:1px solid rgba(0,196,167,0.28)!important;
+  border-radius:20px!important;
+  padding:3px 13px!important;
+  font-size:.72rem!important;
+  font-weight:700!important;
+  letter-spacing:1.2px!important;
+  text-transform:uppercase!important;
+  margin-bottom:.6rem!important;
+}
+.eyebrow,.tool-eyebrow,.hero-eyebrow,.hero-badge,.hero-badge-wrap {
+  background:rgba(0,196,167,0.1)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.25)!important;
+}
+.section-title,.section-sub,.page-hero h1,.page-hero p { color:#e8f0fa!important; }
+.section-sub,.page-hero p { color:#8aaac8!important; }
+
+/* ── HEADINGS & TEXT ── */
+h1,h2,h3,h4,h5 { color:#e8f0fa!important; }
+h1 em,h2 em { color:var(--mint)!important; font-style:normal; }
+p,.hero-sub,.tool-desc,.dept-card p,.feat-card p,.check-card p,.guide-step p {
+  color:#8aaac8!important;
+}
+li { color:#9db8d4!important; }
+.dept-finds li,.finds-list li { color:#c0d4e8!important; }
+
+/* ── CARDS ── */
+.dept-card,.feat-card,.check-card,.guide-step,.priv-card,.step,.plan-card,
+.tool-card,.privacy-visual,.hv-row,.track-card,.what-if-card,.bcard {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:#dde8f5!important;
+}
+.dept-card:hover,.feat-card:hover,.check-card:hover,.guide-step:hover,.tool-card:hover {
+  background:rgba(255,255,255,0.055)!important;
+  border-color:rgba(255,255,255,0.15)!important;
+  box-shadow:0 8px 40px rgba(0,0,0,.4)!important;
+}
+.dept-card h3,.feat-card h3,.check-card h3,.priv-card h3,.step h4,
+.guide-step h3,.bcard-title { color:#e8f0fa!important; }
+.dept-card p,.feat-card p,.check-card p,.priv-card p,.step p { color:#8aaac8!important; }
+.dept-card::before { opacity:0.9; }
+.dept-soon { background:#1e1a08!important; border-color:#3d3310!important; color:#fbbf24!important; }
+.dept-icon { background:rgba(0,196,167,0.1)!important; }
+.dept-icon i { color:#00c4a7!important; }
+
+/* ── STEPS ── */
+.step-num,.steps-grid::before { opacity:1; }
+.step-num-badge { z-index:2; }
+
+/* ── PRIVACY SECTION ── */
+.privacy { background:#0c1018!important; }
+.pp-icon { background:rgba(0,196,167,0.1)!important; }
+.pp-title { color:#e8f0fa!important; }
+.pp-desc { color:#8aaac8!important; }
+.privacy-icon-big { background:rgba(0,196,167,0.1)!important; }
+.privacy-visual h3 { color:#e8f0fa!important; }
+.privacy-visual p { color:#8aaac8!important; }
+
+/* ── CTA SECTION ── */
+.cta-section { background:#0c1018!important; }
+.cta-box h2 { color:#e8f0fa!important; }
+.cta-box p { color:#8aaac8!important; }
+
+/* ── BUTTONS ── */
+.btn-ghost,.btn-login,.btn-secondary {
+  background:rgba(255,255,255,0.07)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.18)!important;
+}
+.btn-ghost:hover,.btn-login:hover,.btn-secondary:hover {
+  background:rgba(255,255,255,0.13)!important;
+  color:#fff!important;
+}
+.btn-primary { box-shadow:var(--glow-mint)!important; }
+.btn-primary:hover { box-shadow:0 0 60px rgba(0,196,167,0.3)!important; }
+.btn-pay { box-shadow:var(--glow-blue)!important; }
+
+/* ── FOOTER ── */
+footer { background:#04060c!important; border-top:1px solid rgba(255,255,255,0.07)!important; color:rgba(255,255,255,0.35)!important; }
+footer strong { color:rgba(255,255,255,0.65)!important; }
+footer a { color:rgba(255,255,255,0.35)!important; }
+footer a:hover { color:rgba(255,255,255,0.65)!important; }
+
+/* ── DEPARTMENTS PAGE ── */
+.tools-nav { background:#0c1018!important; border-bottom:1px solid rgba(255,255,255,0.08)!important; }
+.tnav-item {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:rgba(255,255,255,0.5)!important;
+}
+.tnav-item:hover { background:rgba(255,255,255,0.07)!important; }
+.tnav-credit:hover,.tnav-credit.active { border-color:rgba(37,99,235,0.4)!important; color:#60a5fa!important; background:rgba(37,99,235,0.1)!important; }
+.tnav-payslip:hover,.tnav-payslip.active { border-color:rgba(217,119,6,0.4)!important; color:#fbbf24!important; background:rgba(217,119,6,0.1)!important; }
+.tnav-pension:hover,.tnav-pension.active { border-color:rgba(0,196,167,0.4)!important; color:#00c4a7!important; background:rgba(0,196,167,0.08)!important; }
+.video-wrap,.vscreen-ui { border-color:rgba(255,255,255,0.1)!important; }
+.vui-bar { background:rgba(0,0,0,0.3)!important; }
+.tool-section+.tool-section { border-top-color:rgba(255,255,255,0.08)!important; }
+.btn-tool { box-shadow:0 0 30px rgba(0,0,0,0.3)!important; }
+.btn-credit:hover { box-shadow:var(--glow-blue)!important; }
+.btn-pension:hover { box-shadow:var(--glow-mint)!important; }
+.bcard { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.bcard-name { color:#e8f0fa!important; }
+.bcard-price { color:#e8f0fa!important; }
+.bcard-sub { color:#8aaac8!important; }
+.bcard-btn { border-color:rgba(255,255,255,0.18)!important; color:rgba(255,255,255,0.8)!important; }
+.bcard-btn.outline { background:transparent!important; }
+.bcard-btn:not(.outline) { background:var(--mint)!important; color:var(--navy)!important; }
+.bundle-hint { color:#8aaac8!important; }
+.bundle-hint a { color:var(--mint)!important; }
+
+/* ── CHECKOUT ── */
+.plan-tabs { background:rgba(255,255,255,0.04)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-tab { color:rgba(255,255,255,0.5)!important; }
+.plan-tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.plan-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-card.featured { border-color:rgba(0,196,167,0.35)!important; }
+.plan-name,.plan-price { color:#e8f0fa!important; }
+.plan-sub,.plan-desc { color:#8aaac8!important; }
+.plan-feature { color:#c0d4e8!important; }
+.checkout-wrap,.checkout-form { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+input,select,textarea {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.12)!important;
+  color:#dde8f5!important;
+}
+input::placeholder,textarea::placeholder { color:rgba(255,255,255,0.3)!important; }
+input:focus,select:focus,textarea:focus { border-color:var(--mint)!important; box-shadow:0 0 0 3px rgba(0,196,167,0.15)!important; }
+label { color:#9db8d4!important; }
+
+/* ── TOOL PAGES (credit_tool, payslip_tool, pension_tool) ── */
+.tabs {
+  background:rgba(255,255,255,0.04)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.tab { color:rgba(255,255,255,0.5)!important; }
+.tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border-color:rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover,.upload-zone.drag-over {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:var(--mint)!important;
+}
+.card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.card-header,.ch {
+  background:rgba(37,99,235,0.08)!important;
+  color:#e8f0fa!important;
+  border-bottom-color:rgba(255,255,255,0.08)!important;
+}
+.card-body,.cb { background:#111724!important; }
+.stat-card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.stat-card .label,.stat-label { color:#8aaac8!important; }
+.stat-card .value,.stat-val { color:#e8f0fa!important; }
+.bar-track { background:rgba(255,255,255,0.08)!important; }
+.merchant-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.anomaly.high { background:rgba(239,68,68,0.08)!important; }
+.anomaly.med { background:rgba(245,158,11,0.08)!important; }
+.bracket-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.refund-box { background:rgba(0,196,167,0.08)!important; border-color:rgba(0,196,167,0.25)!important; }
+.track-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.track-card.active-track { background:rgba(37,99,235,0.1)!important; border-color:rgba(37,99,235,0.3)!important; }
+.gap-meter { background:rgba(255,255,255,0.08)!important; }
+.results-section { background:#07090f!important; }
+.btn-demo,.btn-demo-load {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.section-label { color:#8aaac8!important; }
+
+/* ── EXPLAINED PAGES ── */
+.hero.dark-hero,.hero,.guide,.cta-section-dark { }
+.how-section,.faq-section { background:#0c1018!important; }
+.faq-item { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.faq-q { color:#e8f0fa!important; }
+.faq-a { color:#8aaac8!important; }
+.sample-output { background:#111724!important; border-color:rgba(255,255,255,0.09)!important; }
+.sample-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.sample-label { color:#8aaac8!important; }
+.sample-value { color:#e8f0fa!important; }
+.nav-pill.active,.tab.active-dept { background:#0f2744!important; color:#e8f0fa!important; }
+
+/* ── PILL BADGE IMPROVEMENTS ── */
+.hero-badge-dot,.trust-dot { animation:pulse-dark 2s infinite; }
+@keyframes pulse-dark { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,196,167,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 6px rgba(0,196,167,0)} }
+
+/* ── TABLER ICON COLOR FIX (on dark) ── */
+.feat-icon i,.dept-icon i,.pp-icon i,.step-num i { color:var(--mint)!important; }
+.cc-icon i { color:var(--blue,#2563eb)!important; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#07090f; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.25); }
+</style>
+
+
+<style id="scout-dark-refine">
+/* ═══ DARK REFINEMENTS ═══ */
+/* Make card headings clearer */
+.check-card h3,.cc-title,.cc-head { color:#c8ddf0!important; font-size:14px!important; }
+.check-card p,.cc-desc { color:#8aaac8!important; }
+.cc-icon { opacity:0.9!important; }
+/* Credit page check cards - icon squares */
+.cc-icon { background:rgba(255,255,255,0.08)!important; border-radius:10px!important; }
+
+/* Dept bar gradient - visible even without section */
+.dept-bar { border-top:1px solid rgba(37,99,235,0.3)!important; }
+
+/* Hero section — improve gradient on dark */
+.hero { background:linear-gradient(135deg,#0a1628 0%,#0d1f3f 60%,#0a1628 100%)!important; }
+.hero::before { opacity:0.6!important; }
+
+/* Credit page hero */
+section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 100%)!important; }
+
+/* Page hero (departments page) */
+.page-hero { background:linear-gradient(180deg,#0c1018 0%,#07090f 100%)!important; }
+
+/* Tools page upload area enhanced */
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border:2px dashed rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover { 
+  border-color:rgba(0,196,167,0.4)!important;
+  background:rgba(0,196,167,0.04)!important;
+}
+.upload-icon-wrap,.upload-icon { color:rgba(255,255,255,0.3)!important; }
+
+/* Tab active - visible glow */
+.tab.active { 
+  background:var(--navy)!important; 
+  color:#e8f0fa!important;
+  box-shadow:0 2px 12px rgba(15,39,68,0.5)!important;
+}
+
+/* Stat cards - keep value text bright */
+.stat-val,.sv,.kpi-val { color:#e8f0fa!important; font-weight:700!important; }
+
+/* Nav pill states */
+.nav-pill:hover { color:#e8f0fa!important; background:rgba(255,255,255,0.08)!important; }
+.nav-pill.active,.nav-pill.tnav-credit { color:#60a5fa!important; }
+.nav-pill.tnav-payslip { color:#fbbf24!important; }
+.nav-pill.tnav-pension { color:#00c4a7!important; }
+
+/* Finds check color */
+.dept-finds li::before { color:var(--mint)!important; }
+.finds-list li::before { background:rgba(0,196,167,0.15)!important; color:var(--mint)!important; }
+
+/* Plan highlight on checkout */
+.plan-card.featured,.bcard.featured {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:rgba(0,196,167,0.3)!important;
+  box-shadow:0 0 40px rgba(0,196,167,0.1)!important;
+}
+
+/* ── New full-width form layout ───────────────── */
+.form-top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;background:rgba(255,255,255,.025)}
+.meta-selects{display:flex;gap:8px;align-items:center}
+.meta-label{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;margin-left:4px}
+.form-body{padding:20px 24px}
+.fsec{margin-bottom:22px}
+.fsec-title{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.fsec-title i{font-size:13px}
+.fsec-title .fsec-badge{background:rgba(0,196,167,.12);color:var(--mint);font-size:9px;padding:1px 7px;border-radius:8px;font-weight:800}
+.fields-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.fields-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fields-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fields-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:900px){.fields-5,.fields-4{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.fields-5,.fields-4,.fields-3{grid-template-columns:repeat(2,1fr)}}
+.bruto-opt{background:rgba(0,196,167,.06);border:1px solid rgba(0,196,167,.2);border-radius:12px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.bruto-opt .form-group{flex:1;min-width:200px}
+.bruto-hint{font-size:11px;color:var(--muted);line-height:1.65;max-width:320px;padding-top:4px}
+.bruto-hint i{color:var(--mint)}
+.btn-calc-big{width:100%;background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:17px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s,transform .15s;box-shadow:0 4px 24px rgba(0,196,167,.3)}
+.btn-calc-big:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,196,167,.4)}
+.btn-calc-big:active{transform:translateY(0)}
+.form-card{margin-bottom:0}
+</style>
+
+
+<meta property="og:url" content="https://scout.auditera.co/payslip_tool.html">
+
+<style id="tool-color">
+/* ── PAYSLIP TOOL COLOR: Amber #d97706 ── */
+.tab-btn:hover:not(.active){background:rgba(217,119,6,.1)!important;color:#d97706!important}
+.tab-btn.active{background:#1a2235!important;color:#dde8f5!important;box-shadow:0 2px 8px rgba(0,0,0,.3)!important;border:1px solid rgba(217,119,6,.25)!important}
+.ch{background:rgba(217,119,6,.06)!important}
+.form-input:focus,.form-select:focus{border-color:#d97706!important;box-shadow:0 0 0 3px rgba(217,119,6,.12)!important}
+input:focus,select:focus,textarea:focus{border-color:#d97706!important;box-shadow:0 0 0 3px rgba(217,119,6,.12)!important}
+.range-input{accent-color:#d97706!important}
+</style>
+<style id="nav-final-override">
+/* ══ FINAL NAV OVERRIDE — beats all earlier rules ══ */
+nav.nav {
+  background: #09111f !important;
+  border-bottom: 1px solid rgba(0,196,167,0.22) !important;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.6) !important;
+  backdrop-filter: blur(16px) !important;
+  height: 62px !important;
+  padding: 0 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 300 !important;
+}
+nav.nav .nav-section {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+nav.nav .nav-logo {
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  color: #e8f0fa !important;
+  text-decoration: none !important;
+  letter-spacing: -0.5px !important;
+  flex-shrink: 0 !important;
+}
+nav.nav .nav-logo span { color: #00c4a7 !important; }
+nav.nav .nav-divider {
+  width: 1px !important;
+  height: 24px !important;
+  background: rgba(255,255,255,0.14) !important;
+  margin: 0 2px !important;
+  flex-shrink: 0 !important;
+}
+nav.nav .nav-tool-id {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+nav.nav .nav-tool-icon {
+  font-size: 16px !important;
+  color: #00c4a7 !important;
+}
+nav.nav .nav-tool-name {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: rgba(255,255,255,0.82) !important;
+}
+nav.nav .nav-privacy {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: rgba(0,196,167,0.12) !important;
+  color: #00c4a7 !important;
+  padding: 5px 13px !important;
+  border-radius: 20px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(0,196,167,0.25) !important;
+  white-space: nowrap !important;
+}
+nav.nav .nav-btn-dash {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 14px !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  border-radius: 8px !important;
+  color: rgba(255,255,255,0.68) !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s !important;
+  white-space: nowrap !important;
+  background: rgba(255,255,255,0.03) !important;
+}
+nav.nav .nav-btn-dash:hover {
+  background: rgba(255,255,255,0.09) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
+nav.nav .btn-nav-logout {
+  background: rgba(255,255,255,0.05) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 8px !important;
+  color: rgba(221,232,245,0.5) !important;
+  cursor: pointer !important;
+  padding: 7px 11px !important;
+  font-size: 15px !important;
+  transition: all 0.15s !important;
+  display: flex !important;
+  align-items: center !important;
+}
+nav.nav .btn-nav-logout:hover {
+  background: rgba(239,68,68,0.15) !important;
+  border-color: rgba(239,68,68,0.3) !important;
+  color: #f87171 !important;
+}
+nav.nav .ham {
+  display: none !important;
+  background: none !important;
+  border: none !important;
+  color: #dde8f5 !important;
+  font-size: 20px !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+}
+@media (max-width: 700px) {
+  nav.nav .nav-tool-id,
+  nav.nav .nav-divider,
+  nav.nav .nav-privacy,
+  nav.nav .nav-btn-dash span { display: none !important; }
+  nav.nav .ham { display: block !important; }
+}
+
+/* mobile menu hidden by default, shown when open class added */
+.mobile-menu { display: none !important; }
+.mobile-menu.open { display: flex !important; }
+
+/* ══ FOOTER OVERRIDE — larger text ══ */
+.site-footer {
+  background: #04060c !important;
+  border-top: 1px solid rgba(255,255,255,0.09) !important;
+  padding: 30px 28px !important;
+  margin-top: 48px !important;
+}
+.site-footer-inner {
+  max-width: 1300px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+.sf-brand { display: flex !important; flex-direction: column !important; gap: 5px !important; }
+.sf-logo { font-size: 18px !important; font-weight: 900 !important; color: #dde8f5 !important; letter-spacing: -0.5px !important; }
+.sf-logo span { color: #00c4a7 !important; }
+.sf-tagline { font-size: 13px !important; color: #8aaac8 !important; }
+.sf-links { display: flex !important; gap: 24px !important; }
+.sf-links a { color: rgba(255,255,255,0.5) !important; text-decoration: none !important; font-size: 13px !important; font-weight: 600 !important; transition: color 0.2s !important; }
+.sf-links a:hover { color: rgba(255,255,255,0.85) !important; }
+.sf-copy { font-size: 12px !important; color: rgba(255,255,255,0.3) !important; display: flex !important; align-items: center !important; gap: 5px !important; }
+@media (max-width: 600px) {
+  .site-footer-inner { flex-direction: column !important; align-items: flex-end !important; gap: 16px !important; }
+}
+</style>
+
+</head><body>
+<nav class="nav">
+  <div class="nav-section nav-right">
+    <a href="index.html" class="nav-logo">sc<span>out</span></a>
+    <div class="nav-divider"></div>
+    <div class="nav-tool-id">
+      <i class="ti ti-file-text nav-tool-icon"></i>
+      <span class="nav-tool-name">ניתוח תלוש שכר</span>
+    </div>
+  </div>
+  <div class="nav-section nav-left">
+    <span class="nav-privacy"><i class="ti ti-lock"></i> פרטי לחלוטין</span>
+    <a href="dashboard.html" class="nav-btn-dash"><i class="ti ti-layout-dashboard"></i> <span>דשבורד</span></a>
+    <button class="btn-nav-logout" onclick="_scoutLogout()" title="יציאה"><i class="ti ti-logout"></i></button>
+    <button class="ham" onclick="_scoutToggleMenu()"><i class="ti ti-menu-2"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="scoutMobileMenu">
+  <button class="m-close" onclick="_scoutToggleMenu()">✕</button>
+  <a href="dashboard.html"><i class="ti ti-layout-dashboard"></i> דשבורד</a>
+  <a href="departments.html"><i class="ti ti-stack-2"></i> כל הכלים</a>
+  <a href="#" class="m-cta" onclick="_scoutLogout()"><i class="ti ti-logout"></i> יציאה</a>
+</div>
+<input type="file" id="psFileInput" accept=".csv,.xlsx,.xls,.pdf" style="display:none" onchange="handlePayslipFile(event)">
+<input type="file" id="psFileInputImg" accept="image/*,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handlePayslipFile(event)">
+<div class="page">
+  <div class="tool-hero" id="toolHero">
+  <div class="tool-hero-icon"><i class="ti ti-file-text"></i></div>
+  <div class="tool-hero-text">
+    <h1 class="tool-hero-title">ניתוח תלוש שכר</h1>
+    <p class="tool-hero-sub">הזן נתוני תלוש וקבל פירוק מלא: ברוטו, נטו, ניכויים, חישוב מס, וחזרה על מס ששולם ביתר</p>
+  </div>
+  <button class="btn-demo-hero" onclick="loadDemo()">
+    <i class="ti ti-player-play"></i> טען דמו מיידי
+  </button>
+</div>
+
+  <div class="card form-card">
+    <!-- top bar: upload + period -->
+    <div class="form-top-bar">
+      <div class="upload-compact" id="uploadCompact">
+        <button class="upload-btn-sm" onclick="document.getElementById('psFileInput').click()">
+          <i class="ti ti-upload"></i> העלה קובץ
+        </button>
+        <button class="upload-btn-sm upload-btn-cam" onclick="document.getElementById('psFileInputImg').click()">
+          <i class="ti ti-camera"></i> סרוק תמונה
+        </button>
+        <span class="upload-or">או מלא ידנית ↓</span>
+      </div>
+      <div class="meta-selects">
+        <span class="meta-label">תקופה:</span>
+        <select class="form-select" id="selMonth" style="width:auto;padding:7px 10px;font-size:13px">
+          <option value="1">ינואר</option><option value="2">פברואר</option><option value="3">מרץ</option>
+          <option value="4">אפריל</option><option value="5">מאי</option><option value="6">יוני</option>
+          <option value="7">יולי</option><option value="8">אוגוסט</option><option value="9">ספטמבר</option>
+          <option value="10">אוקטובר</option><option value="11">נובמבר</option><option value="12">דצמבר</option>
+        </select>
+        <select class="form-select" id="selYear" style="width:auto;padding:7px 10px;font-size:13px"></select>
+      </div>
+    </div>
+
+    <div class="form-body">
+      <!-- Optional bruto override -->
+      <div class="bruto-opt">
+        <div class="form-group">
+          <div class="form-label" style="color:#00c4a7;font-weight:800"><i class="ti ti-bolt" style="margin-left:4px"></i>ברוטו כולל מהתלוש <span style="color:var(--muted);font-weight:400">(₪) — אם ידוע</span></div>
+          <input class="form-input" id="iBrutoOverride" type="number" placeholder="למשל: 12500" oninput="liveCalc()" style="font-size:1.1rem;font-weight:700;margin-top:6px">
+        </div>
+        <div class="bruto-hint"><i class="ti ti-info-circle"></i> אם מלאת כאן, שדות ההכנסות למטה משמשים לחישוב ניכויי פנסיה בלבד. השאר ריק כדי לחשב מהרכיבים.</div>
+      </div>
+
+      <!-- הכנסות -->
+      <div class="fsec">
+        <div class="fsec-title"><i class="ti ti-coin"></i> הכנסות <span class="fsec-badge">ברוטו</span></div>
+        <div class="fields-5">
+          <div class="form-group">
+            <div class="form-label tooltip-wrap">שכר בסיס <span>(₪)</span><span class="tooltip-icon">?</span><span class="tooltip-text">השכר המופיע בתלוש לפני תוספות. בחילן: "שכר בסיס" או "שכר יסוד"</span></div>
+            <input class="form-input" id="iBase" type="number" placeholder="10,000" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">שעות נוספות <span>(₪)</span></div>
+            <input class="form-input" id="iOT" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">בונוס / עמלות <span>(₪)</span></div>
+            <input class="form-input" id="iBonus" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">דמי נסיעות <span>(₪)</span></div>
+            <input class="form-input" id="iTravel" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">ותק / תוספת אחרת <span>(₪)</span></div>
+            <input class="form-input" id="iOther" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- ניכויים -->
+      <div class="fsec">
+        <div class="fsec-title"><i class="ti ti-trending-down"></i> ניכויים שנוכו</div>
+        <div class="fields-3">
+          <div class="form-group">
+            <div class="form-label">מס הכנסה שנוכה <span>(₪)</span></div>
+            <input class="form-input" id="iTax" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">ביטוח לאומי עובד <span>(₪)</span></div>
+            <input class="form-input" id="iNI" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">ביטוח בריאות <span>(₪)</span></div>
+            <input class="form-input" id="iHealth" type="number" placeholder="0" oninput="liveCalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- פנסיה -->
+      <div class="fsec">
+        <div class="fsec-title"><i class="ti ti-building-bank"></i> פנסיה וקרן השתלמות</div>
+        <div class="fields-5">
+          <div class="form-group">
+            <div class="form-label tooltip-wrap">פנסיה עובד <span>(%)</span><span class="tooltip-icon">?</span><span class="tooltip-text">חובה: 6% לפחות מ-2017. מופיע בתלוש כ"ניכוי עובד לפנסיה"</span></div>
+            <input class="form-input pct-input" id="iPensionEmp" type="number" placeholder="6" step="0.1" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label tooltip-wrap">פנסיה מעסיק <span>(%)</span><span class="tooltip-icon">?</span><span class="tooltip-text">הפרשת המעסיק לפנסיה — לפחות 6.5%</span></div>
+            <input class="form-input pct-input" id="iPensionEmr" type="number" placeholder="6.5" step="0.1" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label tooltip-wrap">פיצויים <span>(%)</span><span class="tooltip-icon">?</span><span class="tooltip-text">הפרשה לפיצויים — בד"כ 8.33% = שכר חודשי / 12</span></div>
+            <input class="form-input pct-input" id="iPensionSev" type="number" placeholder="8.33" step="0.1" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">קרן השתלמות עובד <span>(%)</span></div>
+            <input class="form-input pct-input" id="iStudEmp" type="number" placeholder="2.5" step="0.1" oninput="liveCalc()">
+          </div>
+          <div class="form-group">
+            <div class="form-label">קרן השתלמות מעסיק <span>(%)</span></div>
+            <input class="form-input pct-input" id="iStudEmr" type="number" placeholder="7.5" step="0.1" oninput="liveCalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- נקודות זיכוי -->
+      <div class="fsec" style="margin-bottom:16px">
+        <div class="fsec-title"><i class="ti ti-user"></i> פרטים נוספים</div>
+        <div class="fields-4">
+          <div class="form-group">
+            <div class="form-label">סטטוס</div>
+            <select class="form-select" id="iStatus" onchange="liveCalc()">
+              <option value="single">רווק/ה</option>
+              <option value="married">נשוי/אה</option>
+              <option value="single_parent">חד הורי</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label tooltip-wrap">נקודות זיכוי<span class="tooltip-icon">?</span><span class="tooltip-text">רווק/ה = 2.25 · נשוי/אה = 2.75 · חד הורי = 2.75+. כל נקודה = ₪242 הנחה במס/חודש</span></div>
+            <input class="form-input" id="iPoints" type="number" placeholder="2.25" step="0.25" oninput="liveCalc()">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calc-big" onclick="calculate()">
+        <i class="ti ti-calculator"></i> חשב תלוש וצפה בתוצאות
+        <i class="ti ti-arrow-left"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// Debounced live calculation
+let _calcTimer=null;
+function liveCalc(){
+  clearTimeout(_calcTimer);
+  const base=parseFloat(document.getElementById('iBase').value)||0;
+  const brutoOv=parseFloat(document.getElementById('iBrutoOverride').value)||0;
+  if(base>0||brutoOv>0){_calcTimer=setTimeout(()=>{calculate();},500);}
+  // Update pct amounts
+  const salary=parseFloat(document.getElementById('iBase').value)||0;
+  const pctFields=['iPensionEmp','iPensionEmr','iPensionSev','iStudEmp','iStudEmr'];
+  pctFields.forEach(id=>{
+    const pct=parseFloat(document.getElementById(id).value)||0;
+    const el=document.getElementById(id);
+    if(pct&&salary){el.title='≈ ₪'+Math.round(salary*pct/100)+'/חודש';}
+  });
+}
+
+// Tesseract pre-init
+let _tessWorker=null;
+(async function preInitTesseract(){
+  try{
+    await new Promise(r=>setTimeout(r,3000)); // wait 3s after page load
+    if(typeof Tesseract==='undefined'){
+      await loadScript('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
+    }
+    _tessWorker=await Tesseract.createWorker(['heb','eng'],1,{logger:()=>{}});
+  }catch(e){}
+})();
+
+
+// מדרגות מס הכנסה 2026 (חודשי) — עפ"י חוק ההתייעלות הכלכלית, ינואר 2026
+const TAX_BRACKETS=[
+  {limit:7010,rate:0.10},
+  {limit:10060,rate:0.14},
+  {limit:19000,rate:0.20},
+  {limit:25100,rate:0.31},
+  {limit:46690,rate:0.35},
+  {limit:Infinity,rate:0.47}
+]; // מדרגות 2026 (הורחבו מדרגות 20% ו-31% עפ"י חוק ההתייעלות הכלכלית)
+// ביטוח לאומי 2026 (עובד שכיר) — תיקון 252, סף ₪7,703
+const NI_RATE_LOW=0.0104,NI_RATE_HIGH=0.07,NI_THRESHOLD=7703; // ב"ל 2026: 1.04% עד ₪7,703 | 7% מעל
+// נקודת זיכוי 2025-2026: 242 ₪/חודש
+const CREDIT_POINT=242; // נקודת זיכוי 2025-2026: 242 ₪/חודש
+
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+let _history=[];
+let _bdChart=null, _taxChart=null, _cmpChart=null;
+let _lastResult=null;
+
+// Populate year select
+(function(){
+  const sel=document.getElementById('selYear');
+  const y=new Date().getFullYear();
+  for(let i=y;i>=y-5;i--){const o=document.createElement('option');o.value=i;o.textContent=i;sel.append(o);}
+  document.getElementById('selMonth').value=new Date().getMonth()+1;
+})();
+
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n,sign){
+  const abs=Math.abs(n);
+  const s=(n<0?'-':'')+(sign&&n>0?'+':'')+'₪'+abs.toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:0});
+  return s;
+}
+
+function calcTax(gross,points){
+  let rem=gross,tax=0;
+  const brackets=[];
+  let prev=0;
+  for(const b of TAX_BRACKETS){
+    if(rem<=0)break;
+    const range=Math.min(rem,b.limit-prev);
+    const t=range*b.rate;
+    brackets.push({from:prev,to:Math.min(gross,b.limit),income:range,rate:b.rate,tax:t});
+    tax+=t;
+    rem-=range;
+    prev=b.limit;
+  }
+  const credit=(points||2.25)*CREDIT_POINT;
+  return{brackets,grossTax:tax,credit,netTax:Math.max(0,tax-credit)};
+}
+
+function calcNI(gross){
+  if(gross<=NI_THRESHOLD)return gross*NI_RATE_LOW;
+  return NI_THRESHOLD*NI_RATE_LOW+(gross-NI_THRESHOLD)*NI_RATE_HIGH;
+}
+
+function updateCalc(){
+  // Live update pct amounts
+  const base=gv('iBase');
+  const labels={iPensionEmp:'פנסיה עובד',iPensionEmr:'פנסיה מעסיק',iPensionSev:'פיצויים',iStudEmp:'קרן עובד',iStudEmr:'קרן מעסיק'};
+}
+
+
+function _sv(id,v){var el=document.getElementById(id);if(el)el.value=v;}
+function loadDemo(){
+  // Ensure a demo session exists so results page loads
+  try{
+    var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+    if(!s.loggedIn){sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo',demo:true}));}
+  }catch(e){}
+  // month/year
+  _sv('selMonth','7');
+  // set year: find option 2026 or first available
+  var selY=document.getElementById('selYear');
+  if(selY){
+    var found=false;
+    for(var i=0;i<selY.options.length;i++){
+      if(selY.options[i].value=='2026'){selY.selectedIndex=i;found=true;break;}
+    }
+    if(!found&&selY.options.length>0)selY.selectedIndex=0;
+  }
+  // status
+  _sv('iStatus','single');
+  // income components
+  _sv('iBrutoOverride','');
+  _sv('iBase','16500');
+  _sv('iOT','1200');
+  _sv('iBonus','0');
+  _sv('iTravel','550');
+  _sv('iOther','0');
+  // deductions
+  _sv('iTax','3980');
+  _sv('iNI','1540');
+  _sv('iHealth','382');
+  // pension percentages
+  _sv('iPensionEmp','6');
+  _sv('iPensionEmr','6.5');
+  _sv('iPensionSev','8.33');
+  _sv('iStudEmp','2.5');
+  _sv('iStudEmr','7.5');
+  // tax credit points
+  _sv('iPoints','2.25');
+  // scroll to form and calculate
+  calculate();
+}
+
+function calculate(){
+  const base=gv('iBase');
+  const ot=gv('iOT');
+  const bonus=gv('iBonus');
+  const travel=gv('iTravel');
+  const other=gv('iOther');
+  const taxWithheld=gv('iTax');
+  const niWithheld=gv('iNI');
+  const healthWithheld=gv('iHealth');
+  const pensionEmpPct=gv('iPensionEmp')/100;
+  const pensionEmrPct=gv('iPensionEmr')/100;
+  const pensionSevPct=gv('iPensionSev')/100;
+  const studEmpPct=gv('iStudEmp')/100;
+  const studEmrPct=gv('iStudEmr')/100;
+  const points=gv('iPoints')||2.25;
+
+  const brutoOverride=gv('iBrutoOverride');
+  const bruto=brutoOverride>0 ? brutoOverride : base+ot+bonus+travel+other;
+  const pensionEmp=base*pensionEmpPct;
+  const pensionEmr=base*pensionEmrPct;
+  const pensionSev=base*pensionSevPct;
+  const studEmp=base*studEmpPct;
+  const studEmr=base*studEmrPct;
+
+  const taxable=bruto-pensionEmp-studEmp;
+  const taxCalc=calcTax(taxable,points);
+  const niExpected=calcNI(bruto);
+
+  const totalDed=taxWithheld+niWithheld+healthWithheld+pensionEmp+studEmp;
+  const neto=bruto-totalDed;
+  const employerCost=bruto+(pensionEmr+pensionSev+studEmr)+(bruto*0.055);
+
+  const result={
+    month:parseInt(document.getElementById('selMonth').value),
+    year:parseInt(document.getElementById('selYear').value),
+    bruto,neto,totalDed,pensionEmp,pensionEmr,pensionSev,studEmp,studEmr,
+    taxWithheld,taxCalc,niWithheld,niExpected,healthWithheld,
+    base,ot,bonus,travel,other,employerCost,points,taxable,
+    pensionEmpPctIn:gv('iPensionEmp'),
+    pensionEmrPctIn:gv('iPensionEmr'),
+    pensionSevPctIn:gv('iPensionSev'),
+    studEmpPctIn:gv('iStudEmp'),
+    studEmrPctIn:gv('iStudEmr'),
+    status:document.getElementById('iStatus').value
+  };
+
+  // Save history for compare
+  _history=JSON.parse(sessionStorage.getItem('scout_payslip_history')||'[]');
+  _history=_history.filter(h=>!(h.month===result.month&&h.year===result.year));
+  _history.push(result);
+  if(_history.length>12)_history=_history.slice(-12);
+  sessionStorage.setItem('scout_payslip_history',JSON.stringify(_history));
+  sessionStorage.setItem('scout_payslip_result',JSON.stringify(result));
+
+  scoutNotify('payslip');
+  location.href='payslip_results.html';
+}
+
+function renderResults(r){
+  document.getElementById('rBruto').textContent=fmt(r.bruto);
+  document.getElementById('rBrutoSub').textContent='ברוטו לצורכי מס: '+fmt(r.taxable);
+  document.getElementById('rNeto').textContent=fmt(r.neto);
+  document.getElementById('rNetoSub').textContent=Math.round((r.neto/r.bruto)*100)+'% מהברוטו';
+  document.getElementById('rDed').textContent=fmt(r.totalDed);
+  document.getElementById('rDedPct').textContent=Math.round((r.totalDed/r.bruto)*100)+'% מהברוטו';
+  document.getElementById('rCost').textContent=fmt(r.employerCost);
+  renderBreakdown(r);
+  renderTax(r);
+  renderPension(r);
+  renderCompare();
+}
+
+function renderBreakdown(r){
+  const items=[
+    {name:'מס הכנסה',amount:r.taxWithheld,color:'#ef4444'},
+    {name:'ביטוח לאומי',amount:r.niWithheld,color:'#f59e0b'},
+    {name:'ביטוח בריאות',amount:r.healthWithheld,color:'#f97316'},
+    {name:'פנסיה עובד',amount:r.pensionEmp,color:'#2563eb'},
+    {name:'קרן השתלמות עובד',amount:r.studEmp,color:'#8b5cf6'},
+  ].filter(i=>i.amount>0);
+  const total=items.reduce((s,i)=>s+i.amount,0)||1;
+  const el=document.getElementById('breakdownList');el.innerHTML='';
+  for(const item of items){
+    const pct=Math.round((item.amount/total)*100);
+    const barW=Math.round((item.amount/total)*100);
+    const row=document.createElement('div');row.className='breakdown-row';
+    row.innerHTML=`<div class="breakdown-dot" style="background:${item.color}"></div><div class="breakdown-name">${item.name}</div><div class="breakdown-pct">${pct}%</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${barW}%;background:${item.color}"></div></div><div class="breakdown-amount">${fmt(item.amount)}</div>`;
+    el.append(row);
+  }
+  if(!items.length)el.innerHTML='<div class="empty-state"><p>לא הוזנו ניכויים</p></div>';
+
+  // Chart.js doughnut
+  const donutCtx = document.getElementById('breakdownDonut');
+  if(donutCtx){
+    if(_bdChart){_bdChart.destroy();}
+    const filtered = items.filter(it=>it.amount>0);
+    _bdChart = new Chart(donutCtx,{
+      type:'doughnut',
+      data:{
+        labels: filtered.map(it=>it.name),
+        datasets:[{data:filtered.map(it=>it.amount), backgroundColor:filtered.map(it=>it.color), borderWidth:0, hoverOffset:6}]
+      },
+      options:{
+        cutout:'72%', responsive:true, maintainAspectRatio:true,
+        plugins:{
+          legend:{display:true, position:'bottom', labels:{color:'#8aaac8', font:{family:'Heebo',size:11}, padding:12, boxWidth:12}},
+          tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt(ctx.raw)}}
+        }
+      }
+    });
+  }
+}
+
+function renderTax(r){
+  const diff=r.taxCalc.netTax-r.taxWithheld;
+  const box=document.getElementById('refundBox');
+  if(diff<-50){
+    box.innerHTML=`<div class="refund-box refund-positive"><div class="refund-label"><i class="ti ti-coin" style="margin-left:4px"></i> החזר מס צפוי</div><div class="refund-amount">${fmt(Math.abs(diff))}</div><div class="refund-desc">ניכוי יתר של מס הכנסה. בהגשת שומה עצמית (טופס 135) ניתן לתבוע החזר זה.</div></div>`;
+  } else if(diff>50){
+    box.innerHTML=`<div class="refund-box" style="background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.3)"><div class="refund-label"><i class="ti ti-alert-triangle" style="margin-left:4px"></i> תשלום מס נוסף צפוי</div><div class="refund-amount" style="color:#f87171">${fmt(diff)}</div><div class="refund-desc">ניכוי חסר של מס הכנסה. ייתכן שתידרש להגיש שומה ולשלם את ההפרש.</div></div>`;
+  } else {
+    box.innerHTML=`<div class="refund-box refund-neutral"><div class="refund-label"><i class="ti ti-circle-check" style="margin-left:4px"></i> מס מנוכה כראוי</div><div class="refund-amount neutral">${fmt(r.taxWithheld)}</div><div class="refund-desc">סכום המס שנוכה תואם את חישוב המדרגות בהפרש של עד ₪50.</div></div>`;
+  }
+  const tbody=document.getElementById('taxBrackets');tbody.innerHTML='';
+  for(const b of r.taxCalc.brackets){
+    if(b.income<=0)continue;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${fmt(b.from+1)} – ${b.to===Infinity?'ומעלה':fmt(b.to)}</td><td>${fmt(b.income)}</td><td>${(b.rate*100).toFixed(0)}%</td><td>${fmt(b.tax)}</td>`;
+    tbody.append(tr);
+  }
+  document.getElementById('taxSummary').innerHTML=`<div class="info-row"><span class="info-label">מס ברוטו</span><span class="info-value">${fmt(r.taxCalc.grossTax)}</span></div><div class="info-row"><span class="info-label">נקודות זיכוי (${r.points} × ₪${CREDIT_POINT})</span><span class="info-value" style="color:var(--green)">−${fmt(r.taxCalc.credit)}</span></div><div class="info-row"><span class="info-label">מס לתשלום לפי חישוב</span><span class="info-value">${fmt(r.taxCalc.netTax)}</span></div><div class="info-row"><span class="info-label">מס שנוכה בפועל</span><span class="info-value">${fmt(r.taxWithheld)}</span></div>`;
+
+  // Tax bracket bar chart
+  const taxCtx = document.getElementById('taxBracketChart');
+  if(taxCtx && r.taxCalc && r.taxCalc.brackets && r.taxCalc.brackets.length){
+    if(_taxChart){_taxChart.destroy();}
+    const brackets = r.taxCalc.brackets.filter(b=>b.income>0);
+    _taxChart = new Chart(taxCtx,{
+      type:'bar',
+      data:{
+        labels: brackets.map(b=>b.rate*100+'%'),
+        datasets:[
+          {label:'מס לתשלום',data:brackets.map(b=>Math.round(b.tax)), backgroundColor:'rgba(239,68,68,0.75)', borderRadius:4},
+          {label:'הכנסה במדרגה',data:brackets.map(b=>Math.round(b.income)), backgroundColor:'rgba(59,130,246,0.4)', borderRadius:4}
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:true,
+        plugins:{
+          legend:{labels:{color:'#8aaac8', font:{family:'Heebo',size:11}}},
+          tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}
+        },
+        scales:{
+          x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8aaac8',font:{family:'Heebo'}}},
+          y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8aaac8',font:{family:'Heebo'},callback:v=>'₪'+v.toLocaleString()},beginAtZero:true}
+        }
+      }
+    });
+  }
+}
+
+function renderPension(r){
+  const totalPensionEmr=r.pensionEmr+r.pensionSev;
+  const el=document.getElementById('pensionBlock');
+  el.innerHTML=`
+  <div class="savings-block">
+    <div class="savings-row">
+      <div class="savings-items">
+        <div class="savings-item"><div class="label">פנסיה עובד</div><div class="val">${fmt(r.pensionEmp)}</div><div class="sub">${(gv('iPensionEmp')||0).toFixed(1)}% משכר</div></div>
+        <div class="savings-item"><div class="label">פנסיה מעסיק</div><div class="val">${fmt(r.pensionEmr)}</div><div class="sub">${(gv('iPensionEmr')||0).toFixed(1)}% + ${(gv('iPensionSev')||0).toFixed(1)}% פיצויים</div></div>
+        <div class="savings-item"><div class="label">קרן השתלמות</div><div class="val">${fmt(r.studEmp+r.studEmr)}</div><div class="sub">עובד+מעסיק</div></div>
+      </div>
+      <div class="employer-pill">סה"כ מעסיק: ${fmt(r.pensionEmr+r.pensionSev+r.studEmr)}/חודש</div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct"><i class="ti ti-chart-bar" style="margin-left:4px"></i> פירוט הפרשות</span></div><div class="cb">
+    <div class="info-row"><span class="info-label">פנסיה עובד חודשית</span><span class="info-value">${fmt(r.pensionEmp)}</span></div>
+    <div class="info-row"><span class="info-label">פנסיה מעסיק חודשית</span><span class="info-value" style="color:var(--green)">${fmt(r.pensionEmr)}</span></div>
+    <div class="info-row"><span class="info-label">פיצויים מעסיק</span><span class="info-value" style="color:var(--green)">${fmt(r.pensionSev)}</span></div>
+    <div class="info-row"><span class="info-label">סה"כ לפנסיה חודשית</span><span class="info-value" style="font-size:16px;color:var(--navy)">${fmt(r.pensionEmp+r.pensionEmr+r.pensionSev)}</span></div>
+    <div class="info-row" style="margin-top:8px"><span class="info-label">קרן השתלמות עובד</span><span class="info-value">${fmt(r.studEmp)}</span></div>
+    <div class="info-row"><span class="info-label">קרן השתלמות מעסיק</span><span class="info-value" style="color:var(--green)">${fmt(r.studEmr)}</span></div>
+    <div class="info-row"><span class="info-label">סה"כ לקרן השתלמות</span><span class="info-value" style="font-size:16px;color:var(--navy)">${fmt(r.studEmp+r.studEmr)}</span></div>
+  </div></div>
+  ${r.pensionEmp===0?'<div class="alert-box"><i class="ti ti-alert-triangle" style="margin-left:4px"></i> <div>לא הוזנו נתוני פנסיה. עדכן את אחוזי ההפרשה לחישוב מדויק.</div></div>':''}
+  <div class="card"><div class="ch"><span class="ct">🔮 תחזית שנתית</span></div><div class="cb">
+    <div class="info-row"><span class="info-label">הפרשות לפנסיה (שנה)</span><span class="info-value">${fmt((r.pensionEmp+r.pensionEmr+r.pensionSev)*12)}</span></div>
+    <div class="info-row"><span class="info-label">הפרשות לקרן השתלמות (שנה)</span><span class="info-value">${fmt((r.studEmp+r.studEmr)*12)}</span></div>
+    <div class="info-row"><span class="info-label">סה"כ חיסכון שנתי</span><span class="info-value" style="font-size:15px;color:var(--green)">${fmt((r.pensionEmp+r.pensionEmr+r.pensionSev+r.studEmp+r.studEmr)*12)}</span></div>
+  </div></div>`;
+}
+
+function saveMonth(){
+  if(!_lastResult)return;
+  const existing=_history.findIndex(h=>h.month===_lastResult.month&&h.year===_lastResult.year);
+  if(existing>=0)_history[existing]=_lastResult;
+  else _history.push({..._lastResult});
+  renderCompare();
+  switchTab('compare','payslip');
+}
+
+function removeMonth(idx){
+  _history.splice(idx,1);
+  renderCompare();
+}
+
+function renderCompare(){
+  const el=document.getElementById('monthHistory');
+  const tableEl=document.getElementById('compareTable');
+  el.innerHTML='';
+  if(!_history.length){tableEl.innerHTML='<div class="empty-state"><p>שמור תלושים כדי להשוות בינהם</p></div>';return;}
+  _history.forEach((h,i)=>{
+    const chip=document.createElement('button');
+    chip.className='month-chip';
+    chip.innerHTML=`${MONTHS[h.month-1]} ${h.year} <span class="rm" onclick="event.stopPropagation();removeMonth(${i})">×</span>`;
+    el.append(chip);
+  });
+  if(_history.length<2){tableEl.innerHTML='<div class="empty-state"><p>הוסף עוד תלוש לצורך השוואה</p></div>';return;}
+  let html=`<div class="card"><div class="ch"><span class="ct"><i class="ti ti-calendar" style="margin-left:4px"></i> השוואת תלושים</span></div><div class="cb"><table class="comp-table"><thead><tr><th>רכיב</th>`;
+  _history.forEach(h=>html+=`<th>${MONTHS[h.month-1]} ${h.year}</th>`);
+  html+=`<th>שינוי</th></tr></thead><tbody>`;
+  const fields=[
+    {key:'bruto',label:'ברוטו'},{key:'neto',label:'נטו'},{key:'totalDed',label:'ניכויים'},
+    {key:'taxWithheld',label:'מס הכנסה'},{key:'niWithheld',label:'ביטוח לאומי'},
+    {key:'pensionEmp',label:'פנסיה עובד'},{key:'studEmp',label:'קרן השתלמות'},
+  ];
+  for(const f of fields){
+    html+=`<tr><td style="font-weight:600">${f.label}</td>`;
+    _history.forEach(h=>html+=`<td>${fmt(h[f.key])}</td>`);
+    const first=_history[0][f.key],last=_history[_history.length-1][f.key];
+    const diff=last-first;
+    const pct=first>0?Math.round((diff/first)*100):0;
+    const cls=diff>0?'up':diff<0?'down':'same';
+    html+=`<td class="comp-change ${cls}">${diff!==0?fmt(diff,true)+' ('+pct+'%)':'—'}</td></tr>`;
+  }
+  html+=`</tbody></table></div></div>`;
+  tableEl.innerHTML=html;
+
+  // Monthly history chart
+  const cmpCtx = document.getElementById('compareChart');
+  if(cmpCtx){
+    if(_cmpChart){_cmpChart.destroy();}
+    if(_history.length > 0){
+      cmpCtx.style.display='block';
+      const labels = _history.map(h=>(h.month||'')+'/'+(h.year||''));
+      _cmpChart = new Chart(cmpCtx,{
+        type:'bar',
+        data:{
+          labels,
+          datasets:[
+            {label:'ברוטו',data:_history.map(h=>h.bruto), backgroundColor:'rgba(59,130,246,0.6)', borderRadius:4, borderSkipped:false},
+            {label:'נטו',data:_history.map(h=>h.neto), backgroundColor:'rgba(0,196,167,0.75)', borderRadius:4, borderSkipped:false}
+          ]
+        },
+        options:{
+          responsive:true, maintainAspectRatio:true,
+          plugins:{
+            legend:{labels:{color:'#8aaac8', font:{family:'Heebo',size:11}}},
+            tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}
+          },
+          scales:{
+            x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8aaac8',font:{family:'Heebo'}}},
+            y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8aaac8',font:{family:'Heebo'},callback:v=>'₪'+v.toLocaleString()},beginAtZero:true}
+          }
+        }
+      });
+    } else {
+      cmpCtx.style.display='none';
+    }
+  }
+}
+
+function switchTab(id,ns){
+  const prefix=ns==='payslip'?'':'';
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ---- File Upload & Parsing ----
+if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function showBanner(type,msg){const b=document.getElementById('psBanner');b.className='parse-banner active '+type;b.innerHTML=msg;}
+
+async function extractSpreadsheetText(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      try{
+        const data=new Uint8Array(e.target.result);
+        // Try SheetJS if available, else fallback to raw text
+        if(typeof XLSX!=='undefined'){
+          const wb=XLSX.read(data,{type:'array'});
+          let text='';
+          wb.SheetNames.forEach(name=>{
+            const ws=wb.Sheets[name];
+            text+=XLSX.utils.sheet_to_csv(ws)+'\n';
+          });
+          resolve(text);
+        } else {
+          // Fallback: decode as text
+          resolve(new TextDecoder().decode(data));
+        }
+      }catch(err){reject(err);}
+    };
+    reader.onerror=()=>reject(new Error('שגיאה בקריאת הקובץ'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handlePayslipFile(e){
+  const file=e.target.files[0];if(!file)return;
+  showBanner('loading','<div class="spinner-sm"></div>מעבד את הקובץ...');
+  try{
+    let text='';
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(file.type==='application/pdf'||ext==='pdf'){
+      text=await extractPDFText(file);
+    } else if(['csv','xlsx','xls'].includes(ext)){
+      text=await extractSpreadsheetText(file);
+    } else {
+      text=await ocrImage(file);
+    }
+    if(!text.trim()){showBanner('warn','⚠️ לא ניתן לחלץ טקסט מהקובץ. נסה קובץ אחר.');return;}
+    const fields=extractPayslipFields(text);
+    const filled=fillPayslipForm(fields);
+    if(filled===0){showBanner('warn','⚠️ לא זוהו שדות בקובץ. בדוק שהקובץ הוא תלוש שכר.');
+    } else {
+      showBanner('ok','✅ זוהו ומולאו '+filled+' שדות אוטומטית — בדוק ותקן לפי הצורך');
+    }
+  }catch(err){showBanner('warn','⚠️ שגיאה בעיבוד: '+err.message);}
+}
+
+async function extractPDFText(file){
+  const ab=await file.arrayBuffer();
+  if(typeof pdfjsLib==='undefined')throw new Error('PDF.js לא נטען — נסה שוב עם חיבור לאינטרנט');
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(ab)}).promise;
+  let text='';
+  for(let i=1;i<=Math.min(pdf.numPages,6);i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    text+=content.items.map(it=>it.str).join(' ')+'\n';
+  }
+  return text;
+}
+
+async function ocrImage(file){
+  // Use pre-warmed worker if available
+  if(_tessWorker){
+    showBanner('loading','<div class="spinner-sm"></div>מריץ OCR...');
+    const result=await _tessWorker.recognize(file);
+    return result.data.text;
+  }
+  if(typeof Tesseract==='undefined'){
+    // Lazy-load Tesseract
+    await loadScript('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
+  }
+  showBanner('loading','<div class="spinner-sm"></div>מריץ OCR על התמונה... (עשוי לקחת כ-30 שניות)');
+  const result=await Tesseract.recognize(file,['heb','eng'],{logger:m=>{}});
+  return result.data.text;
+}
+
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=res;s.onerror=()=>rej(new Error('נכשל בטעינת '+src));
+    document.head.append(s);
+  });
+}
+
+function findNumAfter(text,patterns){
+  for(const p of patterns){
+    const re=new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s:,]*([\\d,\\.]+)','i');
+    const m=text.match(re);
+    if(m){const n=parseFloat(m[1].replace(/,/g,''));if(!isNaN(n)&&n>0&&n<9999999)return n;}
+  }
+  return null;
+}
+
+function findPct(text,patterns){
+  for(const p of patterns){
+    const re=new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s:,]*([\\d\\.]+)\\s*%','i');
+    const m=text.match(re);
+    if(m){const n=parseFloat(m[1]);if(!isNaN(n)&&n>0&&n<100)return n;}
+  }
+  return null;
+}
+
+function extractPayslipFields(raw){
+  // Pre-process: normalize RTL numbers, remove extra spaces
+  raw=raw.replace(/\u200f|\u200e|\u202a|\u202b|\u202c/g,'');
+  const t=raw.replace(/\r/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ');
+  return{
+    base:findNumAfter(t,['שכר בסיס','שכר יסוד','שכר בסיסי','בסיס','Base Salary','basic','salary base']),
+    ot:findNumAfter(t,['שעות נוספות','ש"נ','נוספות','עבודה בשבת','שעות ש']),
+    bonus:findNumAfter(t,['פרמיה','בונוס','עמלות','תמריץ','מענק']),
+    travel:findNumAfter(t,['דמי נסיעה','נסיעות','הוצאות נסיעה','נסיעה']),
+    tax:findNumAfter(t,['מס הכנסה','מה"כ','מס הכנ','Income Tax','Tax','ניכוי מס']),
+    ni:findNumAfter(t,['ביטוח לאומי','בל"ל','ביטוח לאומ','NI','National Insurance','Bituah Leumi']),
+    health:findNumAfter(t,['ביטוח בריאות','מס בריאות','בריאות']),
+    pensionEmpPct:findPct(t,['פנסיה עובד','הפרשת עובד לפנסיה','עובד פנסיה']),
+    pensionEmrPct:findPct(t,['פנסיה מעסיק','הפרשת מעסיק לפנסיה','מעסיק פנסיה']),
+    pensionSevPct:findPct(t,['פיצויים','פיצוי','סיום']),
+    studEmpPct:findPct(t,['קרן השתלמות עובד','השתלמות עובד']),
+    studEmrPct:findPct(t,['קרן השתלמות מעסיק','השתלמות מעסיק']),
+  };
+}
+
+function fillPayslipForm(fields){
+  const map={base:'iBase',ot:'iOT',bonus:'iBonus',travel:'iTravel',tax:'iTax',ni:'iNI',health:'iHealth',pensionEmpPct:'iPensionEmp',pensionEmrPct:'iPensionEmr',pensionSevPct:'iPensionSev',studEmpPct:'iStudEmp',studEmrPct:'iStudEmr'};
+  let count=0;
+  for(const[k,id]of Object.entries(map)){
+    if(fields[k]!=null&&fields[k]>0){
+      document.getElementById(id).value=fields[k];
+      document.getElementById(id).style.borderColor='var(--green)';
+      count++;
+    }
+  }
+  return count;
+}
+
+
+function renderYearly(){
+  if(!_lastResult)return;
+  const r=_lastResult;
+  const el=document.getElementById('yearlyContent');
+  if(!el)return;
+  const months12sal=r.bruto*12;
+  const months12neto=r.neto*12;
+  const months12tax=r.taxWithheld*12;
+  const months12ded=r.totalDed*12;
+  const months12pension=(r.pensionEmp+r.pensionEmr+r.pensionSev)*12;
+  const months12stud=(r.studEmp+r.studEmr)*12;
+  const months12cost=r.employerCost*12;
+  const refund12=Math.max(0,r.taxCalc.netTax-r.taxWithheld)*-12;
+  el.innerHTML=`
+  <div class="yearly-grid">
+    <div class="yearly-block"><div class="label">ברוטו שנתי</div><div class="val">${fmt(months12sal)}</div><div class="sub">מבוסס על ${fmt(r.bruto)}/חודש</div></div>
+    <div class="yearly-block"><div class="label">נטו שנתי</div><div class="val" style="color:var(--green)">${fmt(months12neto)}</div><div class="sub">${Math.round((months12neto/months12sal)*100)}% מהברוטו</div></div>
+    <div class="yearly-block"><div class="label">מס הכנסה שנתי</div><div class="val" style="color:var(--red)">${fmt(months12tax)}</div><div class="sub">${Math.round((months12tax/months12sal)*100)}% מהברוטו</div></div>
+    <div class="yearly-block"><div class="label">סה"כ ניכויים שנתי</div><div class="val">${fmt(months12ded)}</div><div class="sub">ביטוח + מס + פנסיה</div></div>
+    <div class="yearly-block"><div class="label">חיסכון פנסיוני שנתי</div><div class="val" style="color:var(--blue)">${fmt(months12pension)}</div><div class="sub">עובד + מעסיק + פיצויים</div></div>
+    <div class="yearly-block"><div class="label">קרן השתלמות שנתי</div><div class="val" style="color:var(--blue)">${fmt(months12stud)}</div><div class="sub">עובד + מעסיק</div></div>
+  </div>
+  ${refund12<0?`<div class="alert-box"><i class="ti ti-coin" style="margin-left:4px"></i> <div>החזר מס צפוי שנתי: <strong>${fmt(Math.abs(refund12))}</strong> — שמור את תלושי כל השנה להגשת בקשה</div></div>`:''}
+  <div class="card" style="margin-top:0"><div class="ch"><span class="ct"><i class="ti ti-chart-bar" style="margin-left:4px"></i> מה שהמעסיק באמת משלם</span></div><div class="cb">
+    <div class="info-row"><span class="info-label">ברוטו שנתי</span><span class="info-value">${fmt(months12sal)}</span></div>
+    <div class="info-row"><span class="info-label">הפרשות מעסיק לפנסיה+ביטוח</span><span class="info-value" style="color:var(--green)">${fmt((r.employerCost-r.bruto)*12)}</span></div>
+    <div class="info-row"><span class="info-label"><strong>עלות מעסיק שנתית</strong></span><span class="info-value" style="font-size:16px;color:var(--navy)">${fmt(months12cost)}</span></div>
+  </div></div>`;
+}
+
+// Hook yearly render into switchTab
+const _origSwitchTab=switchTab;
+</script><footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="sf-brand">
+      <span class="sf-logo">sc<span>out</span></span>
+      <span class="sf-tagline">הנתונים שלך נשארים אצלך — תמיד</span>
+    </div>
+    <div class="sf-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="dashboard.html">הדשבורד שלי</a>
+      <a href="https://auditera.co" target="_blank">מבית Auditera</a>
+    </div>
+    <div class="sf-copy">© 2026 Scout · <i class="ti ti-lock" style="font-size:11px;color:var(--mint)"></i> פרטיות מלאה</div>
+  </div>
+</footer>
+
+<script id="scout-mobile-nav">
+// ── Hamburger menu ─────────────────────────────────
+function _scoutToggleMenu(){
+  const m=document.getElementById('scoutMobileMenu');
+  if(m)m.classList.toggle('open');
+}
+// ── Scroll reveal ──────────────────────────────────
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.section,.card,.fcard,.step-row,.plan-card-wrap,.dept-card').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+})();
+// ── Auth-aware nav ─────────────────────────────────
+(function(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem('scout_session'));
+    if(s&&s.email){
+      const name=s.name||s.email.split('@')[0];
+      const init=name.charAt(0).toUpperCase();
+      // Replace "התחל בחינם" / "כניסה" btn with avatar
+      document.querySelectorAll('.btn-nav,.nav-cta-link').forEach(btn=>{
+        btn.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#07090f;margin-left:6px">${init}</span>${name.split(' ')[0]}`;
+        btn.href='dashboard.html';
+        btn.style.background='rgba(0,196,167,0.1)';
+        btn.style.border='1px solid rgba(0,196,167,0.25)';
+        btn.style.color='var(--mint)';
+      });
+      // Show dashboard in mobile menu, hide login CTA
+      const mDash=document.getElementById('mNavDash');
+      const mLogin=document.getElementById('mNavLogin');
+      if(mDash) mDash.style.display='block';
+      if(mLogin) mLogin.style.display='none';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+// ── Tool nav + logout ──────────────────────────────
+(function(){
+  var TOOLS={
+    credit: {href:'credit_tool.html', icon:'ti-building-bank', label:'אשראי'},
+    payslip:{href:'payslip_tool.html',icon:'ti-file-text',     label:'שכר'},
+    pension:{href:'pension_tool.html',icon:'ti-shield-check',  label:'פנסיה'},
+  };
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s)return;
+  var depts=[];
+  if(s.plan==='all')depts=['credit','payslip','pension'];
+  else if(s.plan==='duo'&&Array.isArray(s.depts))depts=s.depts;
+  else if(TOOLS[s.plan])depts=[s.plan];
+  if(depts.length<2)return;
+  var grid=document.getElementById('navTools');
+  if(!grid)return;
+  var current=location.pathname.split('/').pop();
+  var html=depts.map(function(d){
+    var t=TOOLS[d];if(!t)return '';
+    var active=(current===t.href)?'active-tool':'';
+    return '<a href="'+t.href+'" class="nav-tool-link '+active+'"><i class="ti '+t.icon+'"></i> '+t.label+'</a>';
+  }).join('');
+  grid.innerHTML=html;
+})();
+
+function _scoutLogout(){
+  sessionStorage.removeItem('scout_session');
+  location.replace('login.html');
+}
+</script>
+
+<!-- ACCESS DENIED OVERLAY -->
+<div id="accessDeniedOverlay">
+  <div class="ad-icon"><i class="ti ti-lock"></i></div>
+  <div class="ad-title">אין לך גישה לכלי זה</div>
+  <div class="ad-sub" id="adSub">כלי <strong>תלוש שכר</strong> אינו כלול במסלול הנוכחי שלך. שדרג כדי לפתוח גישה.</div>
+  <a class="ad-btn-upgrade" href="checkout.html?dept=payslip"><i class="ti ti-star" style="margin-left:6px"></i>שדרג עכשיו</a>
+  <button class="ad-btn-back" onclick="history.back()">חזור אחורה</button>
+</div>
+
+
+<script>
+function showAccessDenied(dept, label){
+  var el = document.getElementById('accessDeniedOverlay');
+  if(el) el.classList.add('show');
+  // Update upgrade link with correct dept
+  var btn = document.querySelector('.ad-btn-upgrade');
+  if(btn) btn.href = 'checkout.html?dept=' + dept;
+}
+</script>
+
+
+<script>
+function scoutNotify(tool){
+  try{
+    var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+    if(!s.email) return;
+    fetch('https://scout-tracker.auditera.workers.dev/track',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event:'tool_run',email:s.email,tool:tool,ran_at:new Date().toISOString()})
+    }).catch(function(){});
+  }catch(e){}
+}
+</script>
+</body></html>

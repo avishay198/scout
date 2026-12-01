@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout — הכסף שמגיע לך</title>
+<meta name="description" content="Scout מגלה לאן הכסף שלך נעלם — חיובים כפולים, מנויים נשכחים, שגיאות בתלוש. הכל בדפדפן, בלי לשלוח שום דבר לשרת.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0f2744;
+  --navy2:#1a3a5c;
+  --mint:#00c4a7;
+  --mint2:#00e5c5;
+  --mint-light:#e6faf7;
+  --white:#ffffff;
+  --off:#f4f8fb;
+  --text:#0f2744;
+  --muted:#5a7a9a;
+  --border:#d0e4f0;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --success:#10b981;
+  --radius:14px;
+  --shadow:0 4px 24px rgba(15,39,68,.10);
+  --shadow-lg:0 12px 48px rgba(15,39,68,.16);
+}
+body{font-family:'Heebo',sans-serif;color:var(--text);background:var(--white);line-height:1.6;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 5vw}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1100px;margin:0 auto}
+.logo{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-0.5px}
+.logo span{color:var(--mint)}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:14px;color:var(--muted)}
+.nav-links a:hover{color:var(--navy)}
+.btn-nav{background:var(--navy);color:#fff;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;transition:.2s}
+.btn-nav:hover{background:var(--navy2)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#1a3a5c 60%,#0d3350 100%);padding:90px 5vw 80px;position:relative;overflow:hidden;text-align:right}
+.hero::before{content:'';position:absolute;top:-120px;left:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(0,196,167,.18) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-80px;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(0,196,167,.10) 0%,transparent 70%);pointer-events:none}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,196,167,.12);border:1px solid rgba(0,196,167,.35);color:var(--mint);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:600;margin-bottom:28px}
+.hero-badge-dot{width:6px;height:6px;background:var(--mint);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-size:clamp(32px,5vw,58px);font-weight:900;color:#fff;line-height:1.15;margin-bottom:20px;letter-spacing:-1px}
+.hero h1 em{color:var(--mint);font-style:normal}
+.hero-sub{font-size:clamp(15px,2vw,18px);color:rgba(255,255,255,.7);line-height:1.75;max-width:580px;margin-bottom:40px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:var(--navy);padding:14px 28px;border-radius:10px;font-size:16px;font-weight:700;transition:.2s;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--mint2);transform:translateY(-1px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);padding:14px 24px;border-radius:10px;font-size:15px;font-weight:500;border:1px solid rgba(255,255,255,.18);transition:.2s;cursor:pointer}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.hero-note{margin-top:16px;font-size:13px;color:rgba(255,255,255,.45)}
+
+/* DEPT PILLS */
+.dept-pills{display:flex;gap:12px;margin-top:48px;flex-wrap:wrap}
+.dept-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:30px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,.8)}
+.dept-pill i{font-size:16px;color:var(--mint)}
+
+/* TRUST BAR */
+.trust-bar{background:var(--navy);padding:18px 5vw;border-bottom:1px solid rgba(255,255,255,.08)}
+.trust-bar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.65)}
+.trust-item i{color:var(--mint);font-size:16px}
+
+/* SECTIONS */
+section{padding:80px 5vw}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-tag{display:inline-block;background:var(--mint-light);color:#007a67;border:1px solid rgba(0,196,167,.25);font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+.section-title{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--navy);line-height:1.2;margin-bottom:14px}
+.section-sub{font-size:16px;color:var(--muted);max-width:560px;line-height:1.75}
+
+/* DEPARTMENTS */
+.depts{background:var(--off)}
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.dept-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px;position:relative;overflow:hidden;transition:.25s}
+.dept-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.dept-card::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%;background:var(--accent,var(--mint))}
+.dept-icon{width:52px;height:52px;background:var(--mint-light);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.dept-icon i{font-size:26px;color:#007a67}
+.dept-card h3{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:10px}
+.dept-card p{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:20px}
+.dept-finds{list-style:none;display:flex;flex-direction:column;gap:7px}
+.dept-finds li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}
+.dept-finds li::before{content:'✓';color:var(--mint);font-weight:700;font-size:14px}
+.dept-soon{position:absolute;top:16px;left:16px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:48px;position:relative}
+.steps-grid::before{content:'';position:absolute;top:36px;right:16.66%;left:16.66%;height:2px;background:linear-gradient(to left,var(--mint),rgba(0,196,167,.2));z-index:0}
+.step{text-align:center;position:relative;z-index:1}
+.step-num{width:72px;height:72px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative}
+.step-num i{font-size:30px;color:var(--mint)}
+.step-num-badge{position:absolute;top:-4px;right:-4px;width:22px;height:22px;background:var(--mint);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--navy)}
+.step h4{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.step p{font-size:14px;color:var(--muted);line-height:1.75}
+
+/* PRIVACY */
+.privacy{background:linear-gradient(135deg,var(--navy) 0%,#1a3a5c 100%);color:#fff}
+.privacy-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:48px}
+.privacy-visual{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:32px;text-align:center}
+.privacy-icon-big{width:100px;height:100px;background:rgba(0,196,167,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.privacy-icon-big i{font-size:48px;color:var(--mint)}
+.privacy-visual h3{font-size:20px;font-weight:700;color:#fff;margin-bottom:8px}
+.privacy-visual p{font-size:14px;color:rgba(255,255,255,.6)}
+.privacy-points{display:flex;flex-direction:column;gap:20px}
+.privacy-point{display:flex;align-items:flex-start;gap:16px}
+.pp-icon{width:40px;height:40px;background:rgba(0,196,167,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pp-icon i{font-size:20px;color:var(--mint)}
+.pp-title{font-size:15px;font-weight:600;color:#fff;margin-bottom:4px}
+.pp-desc{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6}
+.privacy .section-title{color:#fff}
+.privacy .section-sub{color:rgba(255,255,255,.65)}
+
+/* CTA */
+.cta-section{background:var(--mint-light);text-align:center;padding:80px 5vw}
+.cta-box{max-width:600px;margin:0 auto}
+.cta-box h2{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--navy);margin-bottom:14px}
+.cta-box p{font-size:16px;color:var(--muted);margin-bottom:36px;line-height:1.75}
+.cta-box .btn-primary{font-size:17px;padding:16px 36px;margin:0 auto}
+
+/* FOOTER */
+footer{background:var(--navy);color:rgba(255,255,255,.5);padding:40px 5vw;text-align:center;font-size:13px}
+footer strong{color:rgba(255,255,255,.8)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .dept-grid{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr;gap:24px}
+  .steps-grid::before{display:none}
+  .privacy-grid{grid-template-columns:1fr}
+  .privacy-visual{order:-1}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .trust-bar-inner{gap:20px}
+  .dept-pills{gap:8px}
+}
+
+/* ── Mobile Nav ─────────────────────── */
+.ham{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text);font-size:1.3rem}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:16px 24px;font-size:1.1rem;font-weight:700;color:var(--muted);text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.mobile-menu a:hover,.mobile-menu a.active{background:rgba(0,196,167,0.1);color:var(--mint)}
+.mobile-menu .m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mobile-menu .m-cta{background:linear-gradient(135deg,var(--mint),#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+@media(max-width:768px){.ham{display:flex}.nav-links{display:none!important}.btn-nav{display:none!important}}
+
+/* ── Page transitions ───────────────── */
+body{animation:pageFadeIn .3s ease}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Button micro-animations ────────── */
+.btn-primary,.btn-nav,.btn-pay,.btn-submit,.btn-save,.btn-upgrade{transition:transform .15s,opacity .15s,box-shadow .15s!important}
+.btn-primary:hover,.btn-nav:hover,.btn-pay:hover,.btn-submit:hover:not(:disabled),.btn-save:hover,.btn-upgrade:hover{transform:translateY(-1px)!important;box-shadow:0 6px 20px rgba(0,196,167,0.25)!important}
+.btn-primary:active,.btn-nav:active{transform:translateY(0)!important}
+
+/* ── Card hover lift ────────────────── */
+.fcard,.plan-card-wrap,.dept-card,.format-card,.tool-btn,.download-card{transition:transform .2s,box-shadow .2s!important}
+.fcard:hover,.plan-card-wrap:hover,.dept-card:hover,.format-card:hover,.tool-btn:hover,.download-card:hover{transform:translateY(-3px)!important;box-shadow:0 12px 32px rgba(0,0,0,0.25)!important}
+
+/* ── Loading skeleton ───────────────── */
+.skeleton{background:linear-gradient(90deg,rgba(255,255,255,0.05) 25%,rgba(255,255,255,0.1) 50%,rgba(255,255,255,0.05) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── Scroll reveal ──────────────────── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ═══ SCOUT UNIFIED NAV ═══ */
+#scoutNav{position:sticky;top:0;z-index:900;background:rgba(7,9,15,0.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;height:62px}
+#scoutNav .nav-inner{max-width:1160px;margin:0 auto;padding:0 5vw;width:100%;display:flex;align-items:center}
+#scoutNav .snav-logo{font-size:20px;font-weight:900;color:#e8f0fa;text-decoration:none;letter-spacing:-0.5px;flex-shrink:0;margin-left:28px}
+#scoutNav .snav-logo span{color:#00c4a7}
+#scoutNav .snav-links{display:flex;align-items:center;gap:2px;flex:1}
+#scoutNav .snav-link{color:rgba(221,232,245,0.6);font-size:14px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:7px;transition:color .15s,background .15s;white-space:nowrap}
+#scoutNav .snav-link:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+#scoutNav .snav-link.active{color:#00c4a7;background:rgba(0,196,167,0.08)}
+#scoutNav .snav-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.snav-btn-login{color:rgba(221,232,245,0.7);font-size:14px;font-weight:500;text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);transition:all .15s;white-space:nowrap}
+.snav-btn-login:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+.snav-btn-reg{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;font-size:13px;font-weight:800;text-decoration:none;padding:7px 16px;border-radius:8px;transition:opacity .15s;white-space:nowrap}
+.snav-btn-reg:hover{opacity:.88}
+.snav-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;text-decoration:none;transition:background .15s}
+.snav-chip:hover{background:rgba(255,255,255,0.08)}
+.snav-chip-av{width:26px;height:26px;border-radius:50%;background:rgba(0,196,167,0.2);color:#00c4a7;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snav-chip-nm{font-size:13px;font-weight:600;color:#e8f0fa}
+.snav-btn-out{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:rgba(221,232,245,0.6);cursor:pointer;padding:6px 12px;font-size:13px;font-family:Heebo,sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s}
+.snav-btn-out:hover{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#f87171}
+#scoutNav .snav-ham{display:none;background:none;border:none;color:#dde8f5;font-size:22px;cursor:pointer;padding:4px;margin-right:auto;align-items:center;justify-content:center}
+@media(max-width:768px){#scoutNav .snav-links,#scoutNav .snav-end{display:none!important}#scoutNav .snav-ham{display:flex!important}}
+.snav-mobile{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.snav-mobile.open{display:flex}
+.snav-mobile a{display:block;padding:14px 24px;font-size:1rem;font-weight:600;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.snav-mobile a:hover{background:rgba(0,196,167,0.1);color:#00c4a7}
+.snav-mobile .snav-m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-mobile .snav-m-cta{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+</style>
+
+<style id="scout-dark">
+/* ═══════════════════════════════════
+   SCOUT · DARK PREMIUM THEME
+   ═══════════════════════════════════ */
+:root {
+  --bg:       #07090f;
+  --bg2:      #0c1018;
+  --bg3:      #111724;
+  --bg4:      #172030;
+  --white:    #07090f;
+  --off:      #0c1018;
+  --text:     #dde8f5;
+  --muted:    #8aaac8;
+  --gray:     #8aaac8;
+  --gray-light:#111724;
+  --border:   rgba(255,255,255,0.09);
+  --card:     #111724;
+  --shadow:   0 4px 32px rgba(0,0,0,.45);
+  --shadow-lg:0 16px 64px rgba(0,0,0,.60);
+  --radius:   14px;
+  --glow-mint:0 0 48px rgba(0,196,167,0.18);
+  --glow-blue:0 0 48px rgba(37,99,235,0.18);
+}
+
+/* ── BODY ── */
+body {
+  background:#07090f!important;
+  color:#dde8f5!important;
+}
+
+/* ── NAV ── */
+nav,.nav {
+  background:rgba(7,9,15,0.88)!important;
+  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.nav-inner { max-width:1160px; }
+.logo,.nav-logo { color:#e8f0fa!important; }
+.logo span,.nav-logo { color:var(--mint)!important; }
+.logo>span:last-child { color:var(--mint)!important; }
+.nav-links a,.nav-links .nav-pill,.nav-links .nav-link {
+  color:rgba(255,255,255,0.58)!important;
+}
+.nav-links a:hover,.nav-links .nav-pill:hover,.nav-links .nav-link:hover {
+  color:#fff!important;
+  background:rgba(255,255,255,0.06)!important;
+}
+.nav-links .nav-link.active { color:#e8f0fa!important; }
+.nav-breadcrumb,.nav-breadcrumb a { color:rgba(255,255,255,0.45)!important; }
+.nav-breadcrumb .current { color:#60a5fa!important; }
+.btn-nav,.nav-cta { background:var(--navy)!important; color:#fff!important; }
+.btn-nav:hover,.nav-cta:hover { background:var(--navy2,#1a3a5c)!important; }
+.btn-nav-login {
+  background:rgba(37,99,235,0.15)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.3)!important;
+}
+.btn-nav-login:hover { background:#2563eb!important; color:#fff!important; }
+
+/* ── DEPT BAR ── */
+.dept-bar {
+  background:rgba(7,9,15,0.95)!important;
+  border-bottom:1px solid rgba(255,255,255,0.08)!important;
+}
+.dept-btn { color:rgba(255,255,255,0.4)!important; border-color:transparent!important; }
+.dept-btn:hover {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.dept-btn.active-credit {
+  background:rgba(37,99,235,0.14)!important;
+  color:#60a5fa!important;
+  border-color:rgba(37,99,235,0.28)!important;
+}
+.dept-btn.active-payslip {
+  background:rgba(217,119,6,0.14)!important;
+  color:#fbbf24!important;
+  border-color:rgba(217,119,6,0.28)!important;
+}
+.dept-btn.active-pension {
+  background:rgba(0,196,167,0.12)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.28)!important;
+}
+
+/* ── TRUST BAR ── */
+.trust-bar {
+  background:#050710!important;
+  border-bottom:1px solid rgba(255,255,255,0.07)!important;
+}
+.trust-item { color:rgba(255,255,255,0.4)!important; }
+
+/* ── SECTIONS ── */
+section,.section,.features,.section-inner-wrap,.how,.upload-section {
+  background:#07090f;
+}
+.depts,.privacy,.cta-section,.guide,.tools-section,.alt-section {
+  background:#0c1018!important;
+}
+.section-tag {
+  display:inline-block!important;
+  background:rgba(0,196,167,0.08)!important;
+  color:#00c4a7!important;
+  border:1px solid rgba(0,196,167,0.28)!important;
+  border-radius:20px!important;
+  padding:3px 13px!important;
+  font-size:.72rem!important;
+  font-weight:700!important;
+  letter-spacing:1.2px!important;
+  text-transform:uppercase!important;
+  margin-bottom:.6rem!important;
+}
+.eyebrow,.tool-eyebrow,.hero-eyebrow,.hero-badge,.hero-badge-wrap {
+  background:rgba(0,196,167,0.1)!important;
+  color:#00c4a7!important;
+  border-color:rgba(0,196,167,0.25)!important;
+}
+.section-title,.section-sub,.page-hero h1,.page-hero p { color:#e8f0fa!important; }
+.section-sub,.page-hero p { color:#8aaac8!important; }
+
+/* ── HEADINGS & TEXT ── */
+h1,h2,h3,h4,h5 { color:#e8f0fa!important; }
+h1 em,h2 em { color:var(--mint)!important; font-style:normal; }
+p,.hero-sub,.tool-desc,.dept-card p,.feat-card p,.check-card p,.guide-step p {
+  color:#8aaac8!important;
+}
+li { color:#9db8d4!important; }
+.dept-finds li,.finds-list li { color:#c0d4e8!important; }
+
+/* ── CARDS ── */
+.dept-card,.feat-card,.check-card,.guide-step,.priv-card,.step,.plan-card,
+.tool-card,.privacy-visual,.hv-row,.track-card,.what-if-card,.bcard {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:#dde8f5!important;
+}
+.dept-card:hover,.feat-card:hover,.check-card:hover,.guide-step:hover,.tool-card:hover {
+  background:rgba(255,255,255,0.055)!important;
+  border-color:rgba(255,255,255,0.15)!important;
+  box-shadow:0 8px 40px rgba(0,0,0,.4)!important;
+}
+.dept-card h3,.feat-card h3,.check-card h3,.priv-card h3,.step h4,
+.guide-step h3,.bcard-title { color:#e8f0fa!important; }
+.dept-card p,.feat-card p,.check-card p,.priv-card p,.step p { color:#8aaac8!important; }
+.dept-card::before { opacity:0.9; }
+.dept-soon { background:#1e1a08!important; border-color:#3d3310!important; color:#fbbf24!important; }
+.dept-icon { background:rgba(0,196,167,0.1)!important; }
+.dept-icon i { color:#00c4a7!important; }
+
+/* ── STEPS ── */
+.step-num,.steps-grid::before { opacity:1; }
+.step-num-badge { z-index:2; }
+
+/* ── PRIVACY SECTION ── */
+.privacy { background:#0c1018!important; }
+.pp-icon { background:rgba(0,196,167,0.1)!important; }
+.pp-title { color:#e8f0fa!important; }
+.pp-desc { color:#8aaac8!important; }
+.privacy-icon-big { background:rgba(0,196,167,0.1)!important; }
+.privacy-visual h3 { color:#e8f0fa!important; }
+.privacy-visual p { color:#8aaac8!important; }
+
+/* ── CTA SECTION ── */
+.cta-section { background:#0c1018!important; }
+.cta-box h2 { color:#e8f0fa!important; }
+.cta-box p { color:#8aaac8!important; }
+
+/* ── BUTTONS ── */
+.btn-ghost,.btn-login,.btn-secondary {
+  background:rgba(255,255,255,0.07)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.18)!important;
+}
+.btn-ghost:hover,.btn-login:hover,.btn-secondary:hover {
+  background:rgba(255,255,255,0.13)!important;
+  color:#fff!important;
+}
+.btn-primary { box-shadow:var(--glow-mint)!important; }
+.btn-primary:hover { box-shadow:0 0 60px rgba(0,196,167,0.3)!important; }
+.btn-pay { box-shadow:var(--glow-blue)!important; }
+
+/* ── FOOTER ── */
+footer { background:#04060c!important; border-top:1px solid rgba(255,255,255,0.07)!important; color:rgba(255,255,255,0.35)!important; }
+footer strong { color:rgba(255,255,255,0.65)!important; }
+footer a { color:rgba(255,255,255,0.35)!important; }
+footer a:hover { color:rgba(255,255,255,0.65)!important; }
+
+/* ── DEPARTMENTS PAGE ── */
+.tools-nav { background:#0c1018!important; border-bottom:1px solid rgba(255,255,255,0.08)!important; }
+.tnav-item {
+  background:rgba(255,255,255,0.03)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+  color:rgba(255,255,255,0.5)!important;
+}
+.tnav-item:hover { background:rgba(255,255,255,0.07)!important; }
+.tnav-credit:hover,.tnav-credit.active { border-color:rgba(37,99,235,0.4)!important; color:#60a5fa!important; background:rgba(37,99,235,0.1)!important; }
+.tnav-payslip:hover,.tnav-payslip.active { border-color:rgba(217,119,6,0.4)!important; color:#fbbf24!important; background:rgba(217,119,6,0.1)!important; }
+.tnav-pension:hover,.tnav-pension.active { border-color:rgba(0,196,167,0.4)!important; color:#00c4a7!important; background:rgba(0,196,167,0.08)!important; }
+.video-wrap,.vscreen-ui { border-color:rgba(255,255,255,0.1)!important; }
+.vui-bar { background:rgba(0,0,0,0.3)!important; }
+.tool-section+.tool-section { border-top-color:rgba(255,255,255,0.08)!important; }
+.btn-tool { box-shadow:0 0 30px rgba(0,0,0,0.3)!important; }
+.btn-credit:hover { box-shadow:var(--glow-blue)!important; }
+.btn-pension:hover { box-shadow:var(--glow-mint)!important; }
+.bcard { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.bcard-name { color:#e8f0fa!important; }
+.bcard-price { color:#e8f0fa!important; }
+.bcard-sub { color:#8aaac8!important; }
+.bcard-btn { border-color:rgba(255,255,255,0.18)!important; color:rgba(255,255,255,0.8)!important; }
+.bcard-btn.outline { background:transparent!important; }
+.bcard-btn:not(.outline) { background:var(--mint)!important; color:var(--navy)!important; }
+.bundle-hint { color:#8aaac8!important; }
+.bundle-hint a { color:var(--mint)!important; }
+
+/* ── CHECKOUT ── */
+.plan-tabs { background:rgba(255,255,255,0.04)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-tab { color:rgba(255,255,255,0.5)!important; }
+.plan-tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.plan-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.plan-card.featured { border-color:rgba(0,196,167,0.35)!important; }
+.plan-name,.plan-price { color:#e8f0fa!important; }
+.plan-sub,.plan-desc { color:#8aaac8!important; }
+.plan-feature { color:#c0d4e8!important; }
+.checkout-wrap,.checkout-form { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+input,select,textarea {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.12)!important;
+  color:#dde8f5!important;
+}
+input::placeholder,textarea::placeholder { color:rgba(255,255,255,0.3)!important; }
+input:focus,select:focus,textarea:focus { border-color:var(--mint)!important; box-shadow:0 0 0 3px rgba(0,196,167,0.15)!important; }
+label { color:#9db8d4!important; }
+
+/* ── TOOL PAGES (credit_tool, payslip_tool, pension_tool) ── */
+.tabs {
+  background:rgba(255,255,255,0.04)!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.tab { color:rgba(255,255,255,0.5)!important; }
+.tab.active { background:var(--navy)!important; color:#e8f0fa!important; }
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border-color:rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover,.upload-zone.drag-over {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:var(--mint)!important;
+}
+.card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.card-header,.ch {
+  background:rgba(37,99,235,0.08)!important;
+  color:#e8f0fa!important;
+  border-bottom-color:rgba(255,255,255,0.08)!important;
+}
+.card-body,.cb { background:#111724!important; }
+.stat-card {
+  background:#111724!important;
+  border-color:rgba(255,255,255,0.09)!important;
+}
+.stat-card .label,.stat-label { color:#8aaac8!important; }
+.stat-card .value,.stat-val { color:#e8f0fa!important; }
+.bar-track { background:rgba(255,255,255,0.08)!important; }
+.merchant-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.anomaly.high { background:rgba(239,68,68,0.08)!important; }
+.anomaly.med { background:rgba(245,158,11,0.08)!important; }
+.bracket-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.refund-box { background:rgba(0,196,167,0.08)!important; border-color:rgba(0,196,167,0.25)!important; }
+.track-card { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.track-card.active-track { background:rgba(37,99,235,0.1)!important; border-color:rgba(37,99,235,0.3)!important; }
+.gap-meter { background:rgba(255,255,255,0.08)!important; }
+.results-section { background:#07090f!important; }
+.btn-demo,.btn-demo-load {
+  background:rgba(255,255,255,0.06)!important;
+  color:rgba(255,255,255,0.8)!important;
+  border-color:rgba(255,255,255,0.14)!important;
+}
+.section-label { color:#8aaac8!important; }
+
+/* ── EXPLAINED PAGES ── */
+.hero.dark-hero,.hero,.guide,.cta-section-dark { }
+.how-section,.faq-section { background:#0c1018!important; }
+.faq-item { background:rgba(255,255,255,0.03)!important; border-color:rgba(255,255,255,0.09)!important; }
+.faq-q { color:#e8f0fa!important; }
+.faq-a { color:#8aaac8!important; }
+.sample-output { background:#111724!important; border-color:rgba(255,255,255,0.09)!important; }
+.sample-row { border-bottom-color:rgba(255,255,255,0.07)!important; }
+.sample-label { color:#8aaac8!important; }
+.sample-value { color:#e8f0fa!important; }
+.nav-pill.active,.tab.active-dept { background:#0f2744!important; color:#e8f0fa!important; }
+
+/* ── PILL BADGE IMPROVEMENTS ── */
+.hero-badge-dot,.trust-dot { animation:pulse-dark 2s infinite; }
+@keyframes pulse-dark { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,196,167,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 6px rgba(0,196,167,0)} }
+
+/* ── TABLER ICON COLOR FIX (on dark) ── */
+.feat-icon i,.dept-icon i,.pp-icon i,.step-num i { color:var(--mint)!important; }
+.cc-icon i { color:var(--blue,#2563eb)!important; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#07090f; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.25); }
+</style>
+
+
+<style id="scout-dark-refine">
+/* ═══ DARK REFINEMENTS ═══ */
+/* Make card headings clearer */
+.check-card h3,.cc-title,.cc-head { color:#c8ddf0!important; font-size:14px!important; }
+.check-card p,.cc-desc { color:#8aaac8!important; }
+.cc-icon { opacity:0.9!important; }
+/* Credit page check cards - icon squares */
+.cc-icon { background:rgba(255,255,255,0.08)!important; border-radius:10px!important; }
+
+/* Dept bar gradient - visible even without section */
+.dept-bar { border-top:1px solid rgba(37,99,235,0.3)!important; }
+
+/* Hero section — improve gradient on dark */
+.hero { background:linear-gradient(135deg,#0a1628 0%,#0d1f3f 60%,#0a1628 100%)!important; }
+.hero::before { opacity:0.6!important; }
+
+/* Credit page hero */
+section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 100%)!important; }
+
+/* Page hero (departments page) */
+.page-hero { background:linear-gradient(180deg,#0c1018 0%,#07090f 100%)!important; }
+
+/* Tools page upload area enhanced */
+.upload-zone {
+  background:rgba(255,255,255,0.025)!important;
+  border:2px dashed rgba(255,255,255,0.12)!important;
+}
+.upload-zone:hover { 
+  border-color:rgba(0,196,167,0.4)!important;
+  background:rgba(0,196,167,0.04)!important;
+}
+.upload-icon-wrap,.upload-icon { color:rgba(255,255,255,0.3)!important; }
+
+/* Tab active - visible glow */
+.tab.active { 
+  background:var(--navy)!important; 
+  color:#e8f0fa!important;
+  box-shadow:0 2px 12px rgba(15,39,68,0.5)!important;
+}
+
+/* Stat cards - keep value text bright */
+.stat-val,.sv,.kpi-val { color:#e8f0fa!important; font-weight:700!important; }
+
+/* Nav pill states */
+.nav-pill:hover { color:#e8f0fa!important; background:rgba(255,255,255,0.08)!important; }
+.nav-pill.active,.nav-pill.tnav-credit { color:#60a5fa!important; }
+.nav-pill.tnav-payslip { color:#fbbf24!important; }
+.nav-pill.tnav-pension { color:#00c4a7!important; }
+
+/* Finds check color */
+.dept-finds li::before { color:var(--mint)!important; }
+.finds-list li::before { background:rgba(0,196,167,0.15)!important; color:var(--mint)!important; }
+
+/* Plan highlight on checkout */
+.plan-card.featured,.bcard.featured {
+  background:rgba(0,196,167,0.06)!important;
+  border-color:rgba(0,196,167,0.3)!important;
+  box-shadow:0 0 40px rgba(0,196,167,0.1)!important;
+}
+</style>
+
+
+<meta property="og:url" content="https://scout.auditera.co/index.html">
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="scoutNav" data-page="index">
+  <div class="nav-inner">
+    <a href="index.html" class="snav-logo">Scout<span>.</span></a>
+    <div class="snav-links" id="snavLinksGuest">
+      <a href="index.html" class="snav-link" data-nav="index">בית</a>
+      <a href="departments.html" class="snav-link" data-nav="departments">כלים</a>
+      <a href="features.html" class="snav-link" data-nav="features">יכולות</a>
+      <a href="how.html" class="snav-link" data-nav="how">איך עובד</a>
+      <a href="pricing.html" class="snav-link" data-nav="pricing">תמחור</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-links" id="snavLinksUser" style="display:none">
+      <a href="dashboard.html" class="snav-link" data-nav="dashboard">דשבורד</a>
+      <a href="credit_tool.html" class="snav-link" data-nav="credit_tool">אשראי</a>
+      <a href="payslip_tool.html" class="snav-link" data-nav="payslip_tool">שכר</a>
+      <a href="pension_tool.html" class="snav-link" data-nav="pension_tool">פנסיה</a>
+      <a href="account.html" class="snav-link" data-nav="account">חשבון</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-end" id="snavEndGuest">
+      <a href="login.html" class="snav-btn-login">כניסה</a>
+      <a href="login.html#register" class="snav-btn-reg">הרשמה</a>
+    </div>
+    <div class="snav-end" id="snavEndUser" style="display:none">
+      <a href="account.html" class="snav-chip">
+        <div class="snav-chip-av" id="snavAv">א</div>
+        <span class="snav-chip-nm" id="snavNm">משתמש</span>
+      </a>
+      <button class="snav-btn-out" onclick="window._scoutLogout()"><i class="ti ti-logout"></i>יציאה</button>
+    </div>
+  </div>
+  <button class="snav-ham" onclick="window._snavToggle()"><i class="ti ti-menu-2"></i></button>
+</nav>
+<div class="snav-mobile" id="snavMobile">
+  <button class="snav-m-close" onclick="window._snavClose()"><i class="ti ti-x"></i></button>
+  <div id="snavMobGuest">
+    <a href="index.html" onclick="_snavClose()">בית</a>
+    <a href="departments.html" onclick="_snavClose()">כלים</a>
+    <a href="features.html" onclick="_snavClose()">יכולות</a>
+    <a href="how.html" onclick="_snavClose()">איך עובד</a>
+    <a href="pricing.html" onclick="_snavClose()">תמחור</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta">כניסה / הרשמה</a>
+  </div>
+  <div id="snavMobUser" style="display:none">
+    <a href="dashboard.html" onclick="_snavClose()">דשבורד</a>
+    <a href="credit_tool.html" onclick="_snavClose()">כלי אשראי</a>
+    <a href="payslip_tool.html" onclick="_snavClose()">כלי שכר</a>
+    <a href="pension_tool.html" onclick="_snavClose()">כלי פנסיה</a>
+    <a href="account.html" onclick="_snavClose()">חשבון</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta" onclick="sessionStorage.removeItem('scout_session')">יציאה</a>
+  </div>
+</div>
+
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><div class="hero-badge-dot"></div>הכסף שלך — בשליטה שלך</div>
+    <h1>הכסף שמגיע לך<br>לא תמיד <em>מגיע אליך.</em></h1>
+    <p class="hero-sub">Scout סורק את הקבצים שלך ומגלה חיובים כפולים, מנויים נשכחים ושגיאות בתלוש — הכל בדפדפן, בלי לשלוח שום דבר לשרת.</p>
+    <div class="hero-actions">
+      <a href="departments.html" class="btn-primary"><i class="ti ti-search"></i>התחל עכשיו</a>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})"><i class="ti ti-play"></i>ראה איך זה עובד</button>
+    </div>
+    <p class="hero-note">✓ ללא כרטיס אשראי &nbsp;·&nbsp; ✓ ללא הרשמה &nbsp;·&nbsp; ✓ הנתונים לא עוזבים את המחשב שלך</p>
+
+    <div class="dept-pills">
+      <div class="dept-pill"><i class="ti ti-credit-card"></i>אשראי ועו"ש</div>
+      <div class="dept-pill"><i class="ti ti-file-text"></i>תלושי שכר</div>
+      <div class="dept-pill"><i class="ti ti-shield-check"></i>פנסיה וביטוחים</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-bar-inner">
+    <div class="trust-item"><i class="ti ti-lock"></i>עיבוד מקומי בדפדפן בלבד</div>
+    <div class="trust-item"><i class="ti ti-eye-off"></i>אנחנו לא רואים שום דבר</div>
+    <div class="trust-item"><i class="ti ti-bolt"></i>תוצאות תוך שניות</div>
+    <div class="trust-item"><i class="ti ti-device-laptop"></i>ללא התקנה</div>
+  </div>
+</div>
+
+<!-- DEPARTMENTS -->
+<section class="depts" id="depts">
+  <div class="section-inner">
+    <div class="section-tag">3 מחלקות</div>
+    <h2 class="section-title">פתרון לכל נקודת כאב פיננסית</h2>
+    <p class="section-sub">כל מחלקה פותרת בעיה אחרת — גרור קובץ, Scout יגלה מה מסתתר.</p>
+
+    <div class="dept-grid">
+
+      <!-- CREDIT -->
+      <a href="credit.html" class="dept-card" style="display:block;text-decoration:none;color:inherit;--accent:#2563eb">
+        <div class="dept-icon" style="color:#2563eb;border-color:rgba(37,99,235,.2);background:rgba(37,99,235,.07)"><i class="ti ti-credit-card"></i></div>
+        <h3>אשראי ועו"ש</h3>
+        <p>גרור Excel מהבנק או מחברת האשראי. Scout מנתח 8 מימדים ומגלה לאן הכסף נעלם.</p>
+        <ul class="dept-finds">
+          <li>חיובים כפולים וחריגות חודשיות</li>
+          <li>מנויים שנשכחו + התייקרות שבשקט</li>
+          <li>דירוג הוצאות לפי קטגוריה</li>
+          <li>השוואה חודש מול חודש</li>
+        </ul>
+        <div style="margin-top:1.25rem;display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:700;color:#2563eb">התחל לנתח ←</div>
+      </a>
+
+      <!-- PAYSLIP -->
+      <a href="payslip.html" class="dept-card" style="display:block;text-decoration:none;color:inherit">
+        <div class="dept-icon" style="color:#059669;border-color:rgba(16,185,129,.2);background:rgba(16,185,129,.07)"><i class="ti ti-file-text"></i></div>
+        <h3>תלושי שכר</h3>
+        <p>מעלה תלוש אחד. Scout בודק אם השכר תחרותי, הניכויים נכונים, והזכויות שלך ניצלו.</p>
+        <ul class="dept-finds">
+          <li>השוואה לממוצע בענף</li>
+          <li>זיהוי ניכויים חריגים</li>
+          <li>שכר ריאלי מול ברוטו</li>
+          <li>מד ניצול זכויות</li>
+        </ul>
+        <div style="margin-top:1.25rem;display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:700;color:#059669">התחל לנתח ←</div>
+      </a>
+
+      <!-- PENSION -->
+      <a href="pension.html" class="dept-card" style="display:block;text-decoration:none;color:inherit">
+        <div class="dept-icon" style="color:#d97706;border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.07)"><i class="ti ti-shield-check"></i></div>
+        <h3>פנסיה וביטוחים</h3>
+        <p>מעלה דוח מהמסלקה. Scout בודק כיסויים, דמי ניהול, ומסלול השקעה.</p>
+        <ul class="dept-finds">
+          <li>ניתוח כיסויי ביטוחי</li>
+          <li>קרן צפוי + דמי ניהול</li>
+          <li>השוואת מסלולי השקעה</li>
+          <li>המלצות קונקרטיות</li>
+        </ul>
+        <div style="margin-top:1.25rem;display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:700;color:#d97706">התחל לנתח ←</div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-tag">3 צעדים</div>
+    <h2 class="section-title">פשוט כמו לגרור קובץ</h2>
+    <p class="section-sub">לא צריך ידע פיננסי, לא צריך לתת סיסמאות, לא צריך להוריד כלום.</p>
+
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">
+          <i class="ti ti-upload"></i>
+          <div class="step-num-badge">1</div>
+        </div>
+        <h4>גרור קובץ</h4>
+        <p>Excel מהבנק, PDF של תלוש, דוח מהמסלקה — כל פורמט מקובל.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">
+          <i class="ti ti-search"></i>
+          <div class="step-num-badge">2</div>
+        </div>
+        <h4>Scout סורק</h4>
+        <p>תוך שניות, Scout מנתח את הנתונים ישירות בדפדפן שלך — הכל מקומי.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">
+          <i class="ti ti-bulb"></i>
+          <div class="step-num-badge">3</div>
+        </div>
+        <h4>גלה מה מסתתר</h4>
+        <p>Scout מציג ממצאים ברורים בעברית: מה נמצא, כמה זה עולה לך, ומה לעשות.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section class="privacy" id="privacy">
+  <div class="section-inner">
+    <div class="section-tag" style="background:rgba(0,196,167,.12);color:var(--mint);border-color:rgba(0,196,167,.3)">Zero Knowledge</div>
+    <h2 class="section-title">הנתונים שלך לא עוזבים את המחשב שלך. אף פעם.</h2>
+    <p class="section-sub">בניגוד לאפליקציות שדורשות חיבור לחשבון הבנק — כאן אתה פשוט גורר קובץ. אנחנו לא רואים שום דבר.</p>
+
+    <div class="privacy-grid">
+      <div class="privacy-points">
+        <div class="privacy-point">
+          <div class="pp-icon"><i class="ti ti-device-laptop"></i></div>
+          <div>
+            <div class="pp-title">עיבוד מקומי בלבד</div>
+            <div class="pp-desc">כל הניתוח קורה בדפדפן שלך. לא עובר שרת, לא עובר ענן, לא עובר אותנו.</div>
+          </div>
+        </div>
+        <div class="privacy-point">
+          <div class="pp-icon"><i class="ti ti-lock-off"></i></div>
+          <div>
+            <div class="pp-title">ללא סיסמאות ורשאות</div>
+            <div class="pp-desc">אנחנו לא מבקשים גישה לחשבון הבנק שלך, לא כרטיס אשראי ולא פרטי התחברות.</div>
+          </div>
+        </div>
+        <div class="privacy-point">
+          <div class="pp-icon"><i class="ti ti-trash-off"></i></div>
+          <div>
+            <div class="pp-title">הקבצים נמחקים מיד</div>
+            <div class="pp-desc">ברגע שסגרת את הטאב — הנתונים נעלמים. אנחנו לא שומרים שום דבר.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="privacy-visual">
+        <div class="privacy-icon-big"><i class="ti ti-shield-lock"></i></div>
+        <h3>המחשב שלך = הכספת שלך</h3>
+        <p style="color:rgba(255,255,255,.55);font-size:14px;line-height:1.75;margin-top:8px">הקובץ שלך נשאר אצלך. Scout רץ אצלך. התוצאות אצלך. אנחנו רואים רק שאתה קיים.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box">
+    <div class="section-tag">מוכן לגלות?</div>
+    <h2>מוכן להתחיל?</h2>
+    <p>בחר מחלקה, גרור קובץ, וגלה תוך שניות אם הכסף שמגיע לך — באמת מגיע אליך.</p>
+    <a href="credit.html" class="btn-primary"><i class="ti ti-credit-card"></i>אשראי ועו"ש</a> <a href="payslip.html" class="btn-primary" style="background:#10b981"><i class="ti ti-file-text"></i>תלוש שכר</a> <a href="pension.html" class="btn-primary" style="background:#f59e0b;color:#0f2744"><i class="ti ti-shield-check"></i>פנסיה</a>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted)">✓ ללא כרטיס אשראי &nbsp;·&nbsp; ✓ ללא הרשמה &nbsp;·&nbsp; ✓ תוצאות מיידיות</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:1200px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:10px">
+      <strong style="font-size:1rem;color:rgba(255,255,255,.8)">Scout</strong>
+      <span style="color:rgba(255,255,255,.2)">·</span>
+      <a href="https://auditera.co" target="_blank" rel="noopener" style="font-size:.8rem;color:rgba(255,255,255,.35);text-decoration:none">מבית <strong style="color:rgba(255,255,255,.5)">Auditera</strong></a>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="departments.html">כלים</a>
+      <a href="pricing.html">מחירון</a>
+      <a href="how.html">איך זה עובד</a>
+      <a href="contact.html">צור קשר</a>
+      <a href="legal.html">תנאי שימוש</a>
+    </div>
+    <div style="font-size:.75rem;color:rgba(255,255,255,.2)">© 2026 Scout · auditera.co</div>
+  </div>
+</footer>
+
+
+<script id="scout-mobile-nav">
+// ── Hamburger menu ─────────────────────────────────
+function _scoutToggleMenu(){
+  const m=document.getElementById('scoutMobileMenu');
+  if(m)m.classList.toggle('open');
+}
+// ── Scroll reveal ──────────────────────────────────
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.section,.card,.fcard,.step-row,.plan-card-wrap,.dept-card').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+})();
+// ── Auth-aware nav ─────────────────────────────────
+(function(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem('scout_session'));
+    if(s&&s.email){
+      const name=s.name||s.email.split('@')[0];
+      const init=name.charAt(0).toUpperCase();
+      // Replace "התחל בחינם" / "כניסה" btn with avatar
+      document.querySelectorAll('.btn-nav,.nav-cta-link').forEach(btn=>{
+        btn.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#07090f;margin-left:6px">${init}</span>${name.split(' ')[0]}`;
+        btn.href='dashboard.html';
+        btn.style.background='rgba(0,196,167,0.1)';
+        btn.style.border='1px solid rgba(0,196,167,0.25)';
+        btn.style.color='var(--mint)';
+      });
+      // Show dashboard in mobile menu, hide login CTA
+      const mDash=document.getElementById('mNavDash');
+      const mLogin=document.getElementById('mNavLogin');
+      if(mDash) mDash.style.display='block';
+      if(mLogin) mLogin.style.display='none';
+    }
+  }catch(e){}
+})();
+</script>
+
+
+<script>/* SCOUT NAV INIT */
+(function(){
+  var SK='scout_session';
+  var s=null;try{s=JSON.parse(sessionStorage.getItem(SK));}catch(e){}
+  var li=s&&s.loggedIn;
+  var gL=document.getElementById('snavLinksGuest');
+  var uL=document.getElementById('snavLinksUser');
+  var gE=document.getElementById('snavEndGuest');
+  var uE=document.getElementById('snavEndUser');
+  var mG=document.getElementById('snavMobGuest');
+  var mU=document.getElementById('snavMobUser');
+  if(li){
+    if(gL)gL.style.display='none';
+    if(uL)uL.style.display='flex';
+    if(gE)gE.style.display='none';
+    if(uE)uE.style.display='flex';
+    if(mG)mG.style.display='none';
+    if(mU)mU.style.display='block';
+    var nm=s.name||s.email||'';
+    var init=nm.trim()?nm.trim()[0].toUpperCase():'?';
+    var av=document.getElementById('snavAv');var nn=document.getElementById('snavNm');
+    if(av)av.textContent=init;
+    if(nn)nn.textContent=nm.split(' ')[0];
+  }
+  var pg=document.getElementById('scoutNav');
+  if(pg&&pg.dataset.page){
+    document.querySelectorAll('[data-nav="'+pg.dataset.page+'"]').forEach(function(a){a.classList.add('active');});
+  }
+  window._snavToggle=function(){document.getElementById('snavMobile').classList.toggle('open');};
+  window._snavClose=function(){document.getElementById('snavMobile').classList.remove('open');};
+  window._scoutLogout=function(){sessionStorage.removeItem(SK);location.href='index.html';};
+  window.doLogout=window._scoutLogout;
+  window._scoutToggleMenu=window._snavToggle;
+})();</script>
+</body>
+</html>

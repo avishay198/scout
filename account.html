@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חשבון — Scout</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--card:#111724;--text:#dde8f5;--muted:#8aaac8;--mint:#00c4a7;--border:rgba(255,255,255,0.09);--red:#ef4444;--green:#10b981}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow-x:hidden;font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 5vw;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-logo{font-size:1.3rem;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:-.5px}
+.nav-logo span{color:var(--mint)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.btn-back{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 12px;color:var(--muted);font-size:.78rem;font-family:Heebo,sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .2s}
+.btn-back:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+.btn-logout{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 12px;color:var(--muted);font-size:.78rem;font-family:Heebo,sans-serif;cursor:pointer;transition:all .2s}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* Layout */
+.page-wrap{max-width:900px;margin:0 auto;padding:32px 5vw}
+.page-title{font-size:1.5rem;font-weight:800;margin-bottom:24px}
+
+/* Section grid */
+.sections{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+@media(max-width:700px){.sections{grid-template-columns:1fr}}
+
+/* Sidebar nav */
+.section-nav{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:sticky;top:76px}
+.section-nav a{display:flex;align-items:center;gap:10px;padding:13px 16px;color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;border-bottom:1px solid var(--border);transition:all .2s}
+.section-nav a:last-child{border-bottom:none}
+.section-nav a:hover,.section-nav a.active{background:rgba(0,196,167,0.07);color:var(--mint)}
+.section-nav a i{font-size:1rem;width:16px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.card-head{padding:18px 22px;border-bottom:1px solid var(--border)}
+.card-title{font-size:.95rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--mint)}
+.card-desc{font-size:.8rem;color:var(--muted);margin-top:4px}
+.card-body{padding:20px 22px}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:6px}
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-size:.875rem;font-family:Heebo,sans-serif;transition:border-color .2s;outline:none}
+.form-input:focus{border-color:rgba(0,196,167,.4)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.form-row{grid-template-columns:1fr}}
+
+/* Buttons */
+.btn-save{padding:10px 22px;background:linear-gradient(135deg,var(--mint),#009e87);border:none;border-radius:8px;color:#07090f;font-size:.875rem;font-weight:800;font-family:Heebo,sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px;transition:opacity .2s}
+.btn-save:hover{opacity:.88}
+.btn-secondary{padding:10px 20px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.875rem;font-weight:600;font-family:Heebo,sans-serif;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+.btn-danger{padding:10px 20px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:8px;color:#fca5a5;font-size:.875rem;font-weight:600;font-family:Heebo,sans-serif;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.5)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+/* Plan cards */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:600px){.plan-grid{grid-template-columns:1fr}}
+.plan-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;transition:all .2s;cursor:pointer}
+.plan-card:hover{border-color:rgba(0,196,167,0.3);background:rgba(0,196,167,0.05)}
+.plan-card.current{border-color:rgba(0,196,167,0.5);background:rgba(0,196,167,0.07)}
+.plan-name{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.plan-price{font-size:1.4rem;font-weight:900;color:var(--mint);margin-bottom:4px}
+.plan-price span{font-size:.8rem;font-weight:400;color:var(--muted)}
+.plan-tag{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(0,196,167,0.15);color:var(--mint);margin-top:6px;display:inline-block}
+.current-tag{background:rgba(0,196,167,0.2);color:var(--mint);border:1px solid rgba(0,196,167,0.4)}
+
+/* Danger zone */
+.danger-zone{border-color:rgba(239,68,68,0.2)}
+.danger-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);flex-wrap:wrap;gap:12px}
+.danger-item:last-child{border-bottom:none;padding-bottom:0}
+.danger-item-desc strong{font-size:.875rem;color:var(--text);display:block;margin-bottom:3px}
+.danger-item-desc span{font-size:.78rem;color:var(--muted)}
+
+/* Alert */
+.inline-alert{padding:10px 14px;border-radius:8px;font-size:.8rem;display:none;align-items:center;gap:8px;margin-bottom:12px}
+.inline-alert.ok{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;display:flex}
+.inline-alert.err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;display:flex}
+
+/* Avatar circle */
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;color:#07090f;margin-bottom:14px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .35s ease both}
+
+/* ═══ SCOUT UNIFIED NAV ═══ */
+#scoutNav{position:sticky;top:0;z-index:900;background:rgba(7,9,15,0.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;height:62px}
+#scoutNav .nav-inner{max-width:1160px;margin:0 auto;padding:0 5vw;width:100%;display:flex;align-items:center}
+#scoutNav .snav-logo{font-size:20px;font-weight:900;color:#e8f0fa;text-decoration:none;letter-spacing:-0.5px;flex-shrink:0;margin-left:28px}
+#scoutNav .snav-logo span{color:#00c4a7}
+#scoutNav .snav-links{display:flex;align-items:center;gap:2px;flex:1}
+#scoutNav .snav-link{color:rgba(221,232,245,0.6);font-size:14px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:7px;transition:color .15s,background .15s;white-space:nowrap}
+#scoutNav .snav-link:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+#scoutNav .snav-link.active{color:#00c4a7;background:rgba(0,196,167,0.08)}
+#scoutNav .snav-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.snav-btn-login{color:rgba(221,232,245,0.7);font-size:14px;font-weight:500;text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);transition:all .15s;white-space:nowrap}
+.snav-btn-login:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+.snav-btn-reg{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;font-size:13px;font-weight:800;text-decoration:none;padding:7px 16px;border-radius:8px;transition:opacity .15s;white-space:nowrap}
+.snav-btn-reg:hover{opacity:.88}
+.snav-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;text-decoration:none;transition:background .15s}
+.snav-chip:hover{background:rgba(255,255,255,0.08)}
+.snav-chip-av{width:26px;height:26px;border-radius:50%;background:rgba(0,196,167,0.2);color:#00c4a7;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snav-chip-nm{font-size:13px;font-weight:600;color:#e8f0fa}
+.snav-btn-out{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:rgba(221,232,245,0.6);cursor:pointer;padding:6px 12px;font-size:13px;font-family:Heebo,sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s}
+.snav-btn-out:hover{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#f87171}
+#scoutNav .snav-ham{display:none;background:none;border:none;color:#dde8f5;font-size:22px;cursor:pointer;padding:4px;margin-right:auto;align-items:center;justify-content:center}
+@media(max-width:768px){#scoutNav .snav-links,#scoutNav .snav-end{display:none!important}#scoutNav .snav-ham{display:flex!important}}
+.snav-mobile{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.snav-mobile.open{display:flex}
+.snav-mobile a{display:block;padding:14px 24px;font-size:1rem;font-weight:600;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.snav-mobile a:hover{background:rgba(0,196,167,0.1);color:#00c4a7}
+.snav-mobile .snav-m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-mobile .snav-m-cta{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+</style>
+
+<style>
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:16px 24px;font-size:1.1rem;font-weight:700;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.mobile-menu a:hover,.mobile-menu a.m-cta{background:rgba(0,196,167,0.1);color:#00c4a7}
+.mobile-menu .m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ham{background:none;border:none;cursor:pointer;padding:6px;color:#dde8f5;font-size:1.3rem;display:none}
+@media(max-width:768px){.ham{display:flex}}
+</style>
+<meta name="description" content="Scout — ניתוח פיננסי חכם. בדוק את הנתונים הפיננסיים שלך בפרטיות מלאה.">
+</head>
+<body>
+
+<nav id="scoutNav" data-page="account">
+  <div class="nav-inner">
+    <a href="index.html" class="snav-logo">Scout<span>.</span></a>
+    <div class="snav-links" id="snavLinksGuest">
+      <a href="index.html" class="snav-link" data-nav="index">בית</a>
+      <a href="departments.html" class="snav-link" data-nav="departments">כלים</a>
+      <a href="features.html" class="snav-link" data-nav="features">יכולות</a>
+      <a href="how.html" class="snav-link" data-nav="how">איך עובד</a>
+      <a href="pricing.html" class="snav-link" data-nav="pricing">תמחור</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-links" id="snavLinksUser" style="display:none">
+      <a href="dashboard.html" class="snav-link" data-nav="dashboard">דשבורד</a>
+      <a href="credit_tool.html" class="snav-link" data-nav="credit_tool">אשראי</a>
+      <a href="payslip_tool.html" class="snav-link" data-nav="payslip_tool">שכר</a>
+      <a href="pension_tool.html" class="snav-link" data-nav="pension_tool">פנסיה</a>
+      <a href="account.html" class="snav-link" data-nav="account">חשבון</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-end" id="snavEndGuest">
+      <a href="login.html" class="snav-btn-login">כניסה</a>
+      <a href="login.html#register" class="snav-btn-reg">הרשמה</a>
+    </div>
+    <div class="snav-end" id="snavEndUser" style="display:none">
+      <a href="account.html" class="snav-chip">
+        <div class="snav-chip-av" id="snavAv">א</div>
+        <span class="snav-chip-nm" id="snavNm">משתמש</span>
+      </a>
+      <button class="snav-btn-out" onclick="window._scoutLogout()"><i class="ti ti-logout"></i>יציאה</button>
+    </div>
+  </div>
+  <button class="snav-ham" onclick="window._snavToggle()"><i class="ti ti-menu-2"></i></button>
+</nav>
+<div class="snav-mobile" id="snavMobile">
+  <button class="snav-m-close" onclick="window._snavClose()"><i class="ti ti-x"></i></button>
+  <div id="snavMobGuest">
+    <a href="index.html" onclick="_snavClose()">בית</a>
+    <a href="departments.html" onclick="_snavClose()">כלים</a>
+    <a href="features.html" onclick="_snavClose()">יכולות</a>
+    <a href="how.html" onclick="_snavClose()">איך עובד</a>
+    <a href="pricing.html" onclick="_snavClose()">תמחור</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta">כניסה / הרשמה</a>
+  </div>
+  <div id="snavMobUser" style="display:none">
+    <a href="dashboard.html" onclick="_snavClose()">דשבורד</a>
+    <a href="credit_tool.html" onclick="_snavClose()">כלי אשראי</a>
+    <a href="payslip_tool.html" onclick="_snavClose()">כלי שכר</a>
+    <a href="pension_tool.html" onclick="_snavClose()">כלי פנסיה</a>
+    <a href="account.html" onclick="_snavClose()">חשבון</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta" onclick="sessionStorage.removeItem('scout_session')">יציאה</a>
+  </div>
+</div>
+
+
+<div class="page-wrap">
+  <div class="page-title">הגדרות חשבון</div>
+
+  <div class="sections">
+    <!-- Sidebar -->
+    <div class="section-nav">
+      <a href="#profile" class="active"><i class="ti ti-user"></i>פרופיל</a>
+      <a href="#security"><i class="ti ti-lock"></i>אבטחה</a>
+      <a href="#subscription"><i class="ti ti-star"></i>מנוי</a>
+      <a href="#danger"><i class="ti ti-alert-triangle"></i>אזור מסוכן</a>
+    </div>
+
+    <div>
+      <!-- PROFILE -->
+      <div class="card" id="profile">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-user"></i>פרטי פרופיל</div>
+          <div class="card-desc">השם והאימייל שלך</div>
+        </div>
+        <div class="card-body">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div id="profileAlert" class="inline-alert"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">שם פרטי</label>
+              <input class="form-input" id="fName" type="text" placeholder="ישראל">
+            </div>
+            <div class="form-group">
+              <label class="form-label">שם משפחה</label>
+              <input class="form-input" id="fLastName" type="text" placeholder="ישראלי">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">אימייל</label>
+            <input class="form-input" id="fEmail" type="email" disabled style="opacity:.5;cursor:not-allowed">
+            <div style="font-size:.73rem;color:var(--muted);margin-top:4px">לא ניתן לשנות אימייל כרגע</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-save" onclick="saveProfile()"><i class="ti ti-device-floppy"></i>שמור שינויים</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="card" id="security">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-lock"></i>אבטחה</div>
+          <div class="card-desc">שינוי סיסמה</div>
+        </div>
+        <div class="card-body">
+          <div id="passAlert" class="inline-alert"></div>
+          <div class="form-group">
+            <label class="form-label">סיסמה נוכחית</label>
+            <input class="form-input" id="pCurrent" type="password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">סיסמה חדשה</label>
+            <input class="form-input" id="pNew" type="password" placeholder="לפחות 6 תווים" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">אימות סיסמה חדשה</label>
+            <input class="form-input" id="pConfirm" type="password" placeholder="••••••••" autocomplete="new-password">
+          </div>
+          <div class="btn-row">
+            <button class="btn-save" onclick="changePassword()"><i class="ti ti-lock-check"></i>עדכן סיסמה</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSCRIPTION -->
+      <div class="card" id="subscription">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-star"></i>מנוי נוכחי</div>
+          <div class="card-desc" id="subStatusDesc">בסיסי</div>
+        </div>
+        <div class="card-body">
+          <div class="plan-grid">
+            <div class="plan-card" id="pc-trial">
+              <div class="plan-name">בסיסי</div>
+              <div class="plan-price">₪0 <span>/חודש</span></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:6px">גישה בסיסית</div>
+            </div>
+            <div class="plan-card" id="pc-credit">
+              <div class="plan-name">אשראי</div>
+              <div class="plan-price">₪29 <span>/חודש</span></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:6px">ניתוח בנק ואשראי</div>
+            </div>
+            <div class="plan-card" id="pc-bundle">
+              <div class="plan-name">חבילה מלאה</div>
+              <div class="plan-price">₪69 <span>/חודש</span></div>
+              <div class="plan-tag">מומלץ</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <a href="pricing.html" class="btn-save" style="text-decoration:none;display:flex"><i class="ti ti-external-link"></i>ראה כל המסלולים</a>
+            <button class="btn-secondary" onclick="cancelSub()">ביטול מנוי</button>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:12px"><i class="ti ti-shield-lock" style="margin-left:4px"></i>תשלומים מאובטחים · ביטול בכל עת</div>
+        </div>
+      </div>
+
+      <!-- DANGER ZONE -->
+      <div class="card danger-zone" id="danger">
+        <div class="card-head">
+          <div class="card-title" style="color:#fca5a5"><i class="ti ti-alert-triangle" style="color:#ef4444"></i>אזור מסוכן</div>
+        </div>
+        <div class="card-body">
+          <div class="danger-item">
+            <div class="danger-item-desc">
+              <strong>מחיקת היסטוריית ניתוחים</strong>
+              <span>מוחק את כל הנתונים המקומיים. לא ניתן לשחזר.</span>
+            </div>
+            <button class="btn-danger" onclick="clearHistory()">מחק היסטוריה</button>
+          </div>
+          <div class="danger-item">
+            <div class="danger-item-desc">
+              <strong>מחיקת חשבון</strong>
+              <span>מוחק את החשבון ואת כל הנתונים לצמיתות.</span>
+            </div>
+            <button class="btn-danger" onclick="deleteAccount()">מחק חשבון</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_KEY='scout_session';
+const USERS_KEY='scout_users_v1';
+
+// ── Auth guard ───────────────────────────────────────
+let _user=null,_users=[];
+try{_user=JSON.parse(sessionStorage.getItem(SESSION_KEY));}catch(e){}
+if(!_user||!_user.email){location.replace('login.html?redirect=account.html');throw 0;}
+try{_users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');}catch(e){}
+const _dbUser=_users.find(u=>u.email===_user.email)||{};
+
+// ── Populate form ────────────────────────────────────
+const nameParts=(_dbUser.name||_user.name||'').split(' ');
+document.getElementById('fName').value=nameParts[0]||'';
+document.getElementById('fLastName').value=nameParts.slice(1).join(' ')||'';
+document.getElementById('fEmail').value=_user.email;
+document.getElementById('profileAvatar').textContent=(_dbUser.name||_user.email).charAt(0).toUpperCase();
+
+// Plan highlight
+const plan=_user.plan||'trial';
+const pc=document.getElementById('pc-'+plan);
+if(pc){pc.classList.add('current');pc.innerHTML+=`<div class="plan-tag current-tag">מסלול נוכחי</div>`;}
+document.getElementById('subStatusDesc').textContent=({trial:'בסיסי',credit:'מסלול אשראי',bundle:'חבילה מלאה',pension:'מסלול פנסיה'})[plan]||'ניסיון';
+
+// ── PBKDF2 ───────────────────────────────────────────
+async function hashPass(pass,salt){
+  const enc=new TextEncoder();
+  const km=await crypto.subtle.importKey('raw',enc.encode(pass),{name:'PBKDF2'},false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},km,256);
+  return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function randSalt(){return crypto.getRandomValues(new Uint8Array(16)).reduce((a,b)=>a+b.toString(16).padStart(2,'0'),'');}
+
+// ── Save profile ─────────────────────────────────────
+function saveProfile(){
+  const fname=document.getElementById('fName').value.trim();
+  const lname=document.getElementById('fLastName').value.trim();
+  if(!fname){return flash('profileAlert','err','נא להזין שם פרטי');}
+  const fullName=(fname+' '+lname).trim();
+  const idx=_users.findIndex(u=>u.email===_user.email);
+  if(idx>-1){_users[idx].name=fullName;localStorage.setItem(USERS_KEY,JSON.stringify(_users));}
+  _user.name=fullName;
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify(_user));
+  document.getElementById('profileAvatar').textContent=fullName.charAt(0).toUpperCase();
+  flash('profileAlert','ok','הפרטים עודכנו בהצלחה');
+}
+
+// ── Change password ───────────────────────────────────
+async function changePassword(){
+  const cur=document.getElementById('pCurrent').value;
+  const nw=document.getElementById('pNew').value;
+  const conf=document.getElementById('pConfirm').value;
+  if(!cur||!nw||!conf){return flash('passAlert','err','מלא את כל השדות');}
+  if(nw.length<6){return flash('passAlert','err','הסיסמה החדשה חייבת להכיל לפחות 6 תווים');}
+  if(nw!==conf){return flash('passAlert','err','הסיסמאות אינן תואמות');}
+  const idx=_users.findIndex(u=>u.email===_user.email);
+  if(idx<0){return flash('passAlert','err','שגיאה — משתמש לא נמצא');}
+  const curHash=await hashPass(cur,_users[idx].salt||_user.email);
+  if(curHash!==_users[idx].hash){return flash('passAlert','err','הסיסמה הנוכחית שגויה');}
+  const salt=randSalt();
+  _users[idx].hash=await hashPass(nw,salt);
+  _users[idx].salt=salt;
+  localStorage.setItem(USERS_KEY,JSON.stringify(_users));
+  document.getElementById('pCurrent').value='';document.getElementById('pNew').value='';document.getElementById('pConfirm').value='';
+  flash('passAlert','ok','הסיסמה עודכנה בהצלחה');
+}
+
+// ── Cancel sub ───────────────────────────────────────
+function cancelSub(){
+  if(plan==='trial'){return flash('passAlert','ok','אתה כבר במסלול הבסיסי');}
+  if(!confirm('האם לבטל את המנוי? תישאר עם גישה עד סוף תקופת החיוב.'))return;
+  const idx=_users.findIndex(u=>u.email===_user.email);
+  if(idx>-1){_users[idx].plan='trial';localStorage.setItem(USERS_KEY,JSON.stringify(_users));}
+  _user.plan='trial';sessionStorage.setItem(SESSION_KEY,JSON.stringify(_user));
+  location.reload();
+}
+
+// ── Clear history ─────────────────────────────────────
+function clearHistory(){
+  if(!confirm('למחוק את כל היסטוריית הניתוחים? פעולה זו אינה הפיכה.'))return;
+  localStorage.removeItem('scout_analyses_'+_user.email);
+  localStorage.removeItem('scout_saved_'+_user.email);
+  localStorage.removeItem('scout_alerts_'+_user.email);
+  alert('היסטוריה נמחקה.');
+}
+
+// ── Delete account ────────────────────────────────────
+function deleteAccount(){
+  const c=prompt('כתוב "מחק" כדי לאשר מחיקת החשבון:');
+  if(c!=='מחק')return;
+  const idx=_users.findIndex(u=>u.email===_user.email);
+  if(idx>-1){_users.splice(idx,1);localStorage.setItem(USERS_KEY,JSON.stringify(_users));}
+  localStorage.removeItem('scout_analyses_'+_user.email);
+  sessionStorage.removeItem(SESSION_KEY);
+  location.replace('index.html');
+}
+
+// ── Flash message ─────────────────────────────────────
+function flash(id,type,msg){
+  const el=document.getElementById(id);
+  el.className='inline-alert '+type;
+  el.innerHTML=(type==='ok'?'<i class="ti ti-circle-check"></i>':'<i class="ti ti-alert-circle"></i>')+' '+msg;
+  setTimeout(()=>{el.className='inline-alert';},4000);
+}
+
+// ── Logout ────────────────────────────────────────────
+function doLogout(){sessionStorage.removeItem(SESSION_KEY);location.replace('index.html');}
+
+// ── Smooth scroll for sidebar nav ─────────────────────
+document.querySelectorAll('.section-nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
+    document.querySelectorAll('.section-nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+
+<footer style="background:#04060c;border-top:1px solid rgba(255,255,255,0.07);padding:20px 5vw;text-align:center;font-size:12px;color:rgba(255,255,255,0.35);margin-top:40px">
+  <strong style="color:rgba(255,255,255,0.65)">Scout</strong> &nbsp;·&nbsp; <a href="departments.html" style="color:rgba(255,255,255,.45);text-decoration:none">כל הכלים</a> &nbsp;·&nbsp; הנתונים שלך נשארים אצלך &nbsp;·&nbsp; <a href="https://auditera.co" target="_blank" style="color:rgba(255,255,255,.45);text-decoration:none">מבית Auditera</a> &nbsp;·&nbsp; © 2026
+</footer>
+<script>/* SCOUT NAV INIT */
+(function(){
+  var SK='scout_session';
+  var s=null;try{s=JSON.parse(sessionStorage.getItem(SK));}catch(e){}
+  var li=s&&s.loggedIn;
+  var gL=document.getElementById('snavLinksGuest');
+  var uL=document.getElementById('snavLinksUser');
+  var gE=document.getElementById('snavEndGuest');
+  var uE=document.getElementById('snavEndUser');
+  var mG=document.getElementById('snavMobGuest');
+  var mU=document.getElementById('snavMobUser');
+  if(li){
+    if(gL)gL.style.display='none';
+    if(uL)uL.style.display='flex';
+    if(gE)gE.style.display='none';
+    if(uE)uE.style.display='flex';
+    if(mG)mG.style.display='none';
+    if(mU)mU.style.display='block';
+    var nm=s.name||s.email||'';
+    var init=nm.trim()?nm.trim()[0].toUpperCase():'?';
+    var av=document.getElementById('snavAv');var nn=document.getElementById('snavNm');
+    if(av)av.textContent=init;
+    if(nn)nn.textContent=nm.split(' ')[0];
+  }
+  var pg=document.getElementById('scoutNav');
+  if(pg&&pg.dataset.page){
+    document.querySelectorAll('[data-nav="'+pg.dataset.page+'"]').forEach(function(a){a.classList.add('active');});
+  }
+  window._snavToggle=function(){document.getElementById('snavMobile').classList.toggle('open');};
+  window._snavClose=function(){document.getElementById('snavMobile').classList.remove('open');};
+  window._scoutLogout=function(){sessionStorage.removeItem(SK);location.href='index.html';};
+  window.doLogout=window._scoutLogout;
+  window._scoutToggleMenu=window._snavToggle;
+})();</script>
+</body>
+</html>

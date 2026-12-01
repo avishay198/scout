@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כלי תלוש שכר — Scout</title>
+<meta name="description" content="Scout מנתח את תלוש השכר שלך לפי מדרגות מס 2026, בודק ניכויים, פנסיה וביטוח לאומי — ומוצא שגיאות שהמעסיק לא תמיד מדווח עליהן.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+
+<style id="scout-dark">
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07090f;--bg2:#0c1018;--bg3:#111724;--bg4:#172030;
+  --text:#dde8f5;--muted:#8aaac8;--border:rgba(255,255,255,0.09);
+  --card:#111724;--mint:#00c4a7;--blue:#2563eb;--blue-l:#60a5fa;
+  --green:#34d399;--yellow:#fbbf24;--red:#f87171;
+  --radius:14px;--shadow:0 4px 32px rgba(0,0,0,.45);
+}
+body{font-family:'Heebo',sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* ── UNIFIED NAV (dark) ── */
+nav,#scoutNav{background:rgba(7,9,15,0.90)!important;backdrop-filter:blur(20px)!important;border-bottom:1px solid rgba(255,255,255,0.08)!important;position:sticky;top:0;z-index:100}
+.snav-logo{font-size:21px;font-weight:800;color:#e8f0fa}
+.snav-logo span{color:var(--mint)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:1160px;margin:0 auto;padding:0 5vw}
+.snav-links{display:flex;gap:4px}
+.snav-link{color:rgba(221,232,245,0.6);font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;transition:.15s}
+.snav-link:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+.snav-btn-login{color:rgba(221,232,245,0.7);font-size:14px;font-weight:500;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);transition:.15s}
+.snav-btn-login:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+.snav-btn-reg{background:var(--mint);color:#07090f;font-size:13px;font-weight:800;padding:8px 18px;border-radius:9px;transition:.15s}
+.snav-btn-reg:hover{opacity:.88}
+.snav-end{display:flex;align-items:center;gap:10px}
+.snav-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:5px 12px 5px 8px}
+.snav-chip-av{width:26px;height:26px;border-radius:50%;background:var(--mint);color:#07090f;font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.snav-chip-nm{font-size:13px;font-weight:600;color:#e8f0fa}
+.snav-btn-out{background:none;border:none;color:rgba(221,232,245,0.5);font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;transition:.15s}
+.snav-btn-out:hover{color:#f87171;background:rgba(248,113,113,0.08)}
+.snav-ham{display:none;background:none;border:none;color:#e8f0fa;font-size:1.4rem;cursor:pointer;padding:6px}
+.snav-mobile{display:none;position:fixed;inset:0;background:rgba(7,9,15,0.98);z-index:200;padding:24px 20px;flex-direction:column;gap:4px}
+.snav-mobile.open{display:flex}
+.snav-m-close{background:none;border:none;color:#8aaac8;font-size:1.3rem;cursor:pointer;align-self:flex-end;padding:4px 8px;margin-bottom:12px}
+.snav-mobile a{color:#dde8f5;font-size:1.1rem;font-weight:600;padding:14px 10px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.snav-m-cta{background:var(--mint)!important;color:#07090f!important;border-radius:10px!important;text-align:center;margin-top:12px;border:none!important}
+@media(max-width:768px){.snav-links,.snav-end{display:none}.snav-ham{display:block}}
+
+/* ── DEPT BAR ── */
+.dept-bar{background:rgba(7,9,15,0.6);border-bottom:1px solid rgba(255,255,255,0.07);padding:0 5vw}
+.dept-bar-inner{max-width:1160px;margin:0 auto;display:flex;gap:4px;padding:8px 0;overflow-x:auto}
+.dept-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;color:rgba(221,232,245,0.5);white-space:nowrap;transition:.15s}
+.dept-btn:hover{background:rgba(255,255,255,0.05);color:#dde8f5}
+.dept-btn.active-credit{background:rgba(37,99,235,0.14);color:var(--blue-l);border:1px solid rgba(37,99,235,0.25)}
+.dept-btn.active-payslip{background:rgba(5,150,105,0.14);color:var(--green);border:1px solid rgba(5,150,105,0.25)}
+.dept-btn.active-pension{background:rgba(0,196,167,0.12);color:var(--mint);border:1px solid rgba(0,196,167,0.25)}
+
+/* ── SECTION ── */
+.section{padding:72px 5vw}
+.section-inner{max-width:1160px;margin:0 auto}
+.section-tag{font-size:.72rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--mint);margin-bottom:.6rem;display:inline-block}
+.section-title{font-size:clamp(26px,4vw,38px);font-weight:800;color:#e8f0fa;line-height:1.2;margin-bottom:14px}
+.section-sub{font-size:1rem;color:#8aaac8;line-height:1.7;max-width:620px;margin-bottom:0}
+
+/* ── HERO ── */
+.dept-hero{padding:72px 5vw;background:linear-gradient(135deg,#0a1628 0%,#0d1f3f 60%,#071820 100%);position:relative;overflow:hidden}
+.dept-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 70% 50%,rgba(0,196,167,0.07),transparent);pointer-events:none}
+.dept-hero-inner{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.dept-hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.2);border-radius:20px;padding:5px 14px;font-size:.78rem;font-weight:700;color:var(--mint);letter-spacing:.8px;text-transform:uppercase;margin-bottom:20px}
+.dept-hero h1{font-size:clamp(32px,5vw,52px);font-weight:900;color:#e8f0fa;line-height:1.15;margin-bottom:18px}
+.dept-hero h1 em{font-style:normal;color:var(--mint)}
+.dept-hero p{font-size:1.05rem;color:#8aaac8;line-height:1.75;margin-bottom:28px;max-width:480px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary-dark{background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;padding:13px 28px;border-radius:12px;font-size:15px;font-weight:800;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.18s;font-family:inherit}
+.btn-primary-dark:hover{opacity:.88;transform:translateY(-1px)}
+.btn-outline-dark{background:rgba(255,255,255,0.05);color:#dde8f5;padding:13px 24px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,0.12);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.18s;font-family:inherit}
+.btn-outline-dark:hover{background:rgba(255,255,255,0.09)}
+.hero-note{font-size:.78rem;color:rgba(138,170,200,0.6);margin-top:14px}
+
+/* ── VIDEO PLACEHOLDER ── */
+.video-wrap{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.video-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,196,167,0.06),transparent)}
+.video-play{width:64px;height:64px;border-radius:50%;background:rgba(0,196,167,0.15);border:2px solid rgba(0,196,167,0.3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--mint);transition:.18s}
+.video-wrap:hover .video-play{background:rgba(0,196,167,0.25);transform:scale(1.08)}
+.video-label{font-size:.88rem;color:#8aaac8;font-weight:600}
+
+/* ── HOW IT WORKS ── */
+.how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;position:relative}
+.how-steps::before{content:'';position:absolute;top:40px;right:calc(33.33% + 12px);left:calc(33.33% + 12px);height:1px;background:linear-gradient(90deg,rgba(0,196,167,0.4),rgba(0,196,167,0.1));z-index:0}
+.how-step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;position:relative;z-index:1}
+.how-step-num{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;margin-bottom:16px}
+.how-step h3{font-size:1rem;font-weight:700;color:#e8f0fa;margin-bottom:8px}
+.how-step p{font-size:.85rem;color:#8aaac8;line-height:1.65}
+.how-step .tech-tag{display:inline-block;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:3px 8px;font-size:.72rem;color:#8aaac8;margin-top:12px}
+
+/* ── FINDS GRID ── */
+.finds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:36px}
+.find-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;transition:.18s}
+.find-card:hover{border-color:rgba(0,196,167,0.2);transform:translateY(-2px)}
+.find-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:16px}
+.find-title{font-size:.98rem;font-weight:700;color:#e8f0fa;margin-bottom:8px}
+.find-desc{font-size:.84rem;color:#8aaac8;line-height:1.65}
+.find-tag{display:inline-block;margin-top:12px;background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.18);border-radius:20px;padding:3px 10px;font-size:.72rem;color:var(--mint);font-weight:700}
+
+/* ── FORMAT GRID ── */
+.fmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:32px}
+.fmt-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px}
+.fmt-card i{font-size:1.4rem;color:var(--mint)}
+.fmt-card .fmt-name{font-size:.88rem;font-weight:700;color:#e8f0fa}
+.fmt-card .fmt-sub{font-size:.75rem;color:#8aaac8;margin-top:2px}
+
+/* ── PRICE CARD ── */
+.cta-band{background:linear-gradient(135deg,rgba(0,196,167,0.07),rgba(37,99,235,0.07));border-top:1px solid rgba(255,255,255,0.07);border-bottom:1px solid rgba(255,255,255,0.07);padding:64px 5vw}
+.cta-band-inner{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.cta-band h2{font-size:clamp(24px,3.5vw,36px);font-weight:900;color:#e8f0fa;margin-bottom:12px;line-height:1.3}
+.cta-band p{color:#8aaac8;line-height:1.7;max-width:460px}
+.price-pill{background:var(--card);border:1px solid rgba(0,196,167,0.25);border-radius:20px;padding:32px 36px;text-align:center;min-width:220px}
+.price-pill .pp-name{font-size:.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.price-pill .pp-price{font-size:3rem;font-weight:900;color:#e8f0fa;line-height:1}
+.price-pill .pp-price sup{font-size:1.2rem;vertical-align:top;margin-top:8px;font-weight:700}
+.price-pill .pp-period{font-size:.8rem;color:#8aaac8;margin-bottom:20px;margin-top:4px}
+.price-pill .pp-btn{width:100%;background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:.18s}
+.price-pill .pp-btn:hover{opacity:.88}
+.price-pill .pp-login{width:100%;background:none;border:1px solid rgba(255,255,255,0.12);color:#8aaac8;padding:10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;transition:.15s}
+.price-pill .pp-login:hover{color:#e8f0fa;border-color:rgba(255,255,255,0.22)}
+.price-pill .pp-checks{margin-top:16px;text-align:right;display:flex;flex-direction:column;gap:7px}
+.price-pill .pp-check{font-size:.8rem;color:#8aaac8;display:flex;align-items:center;gap:7px}
+.price-pill .pp-check i{color:var(--mint);font-size:.9rem}
+
+/* ── FOOTER ── */
+footer{background:#060810;border-top:1px solid rgba(255,255,255,0.07);padding:28px 5vw;text-align:center;color:rgba(138,170,200,0.5);font-size:.82rem}
+footer strong{color:#e8f0fa}
+footer a{color:rgba(138,170,200,0.45)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .dept-hero-inner,.cta-band-inner{grid-template-columns:1fr}
+  .how-steps{grid-template-columns:1fr}
+  .how-steps::before{display:none}
+  .price-pill{min-width:unset;width:100%}
+}
+@media(max-width:600px){
+  .dept-hero{padding:48px 5vw}
+  .section{padding:48px 5vw}
+}
+@media(max-width:768px){.tax-grid{grid-template-columns:repeat(2,1fr)}.fee-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.tax-grid{grid-template-columns:1fr}}
+</style>
+
+<style>
+.dept-hero{background:linear-gradient(135deg,#061a0f 0%,#0a1f14 60%,#071820 100%)}
+.dept-hero::before{background:radial-gradient(ellipse 60% 80% at 70% 50%,rgba(52,211,153,0.07),transparent)}
+.dept-hero-eyebrow{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.2);color:var(--green)}
+.dept-hero h1 em{color:var(--green)}
+.btn-primary-dark{background:linear-gradient(135deg,#059669,#047857)}
+.section-tag{color:var(--green)}
+.find-tag{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.18);color:var(--green)}
+.dept-btn.active-payslip{background:rgba(5,150,105,0.14);color:var(--green);border:1px solid rgba(5,150,105,0.25)}
+.price-pill{border-color:rgba(52,211,153,0.25)}
+.price-pill .pp-btn{background:linear-gradient(135deg,#059669,#047857)}
+.price-pill .pp-check i{color:var(--green)}
+.how-step-num{background:rgba(52,211,153,0.12)!important;color:var(--green)!important}
+.video-wrap::before{background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(52,211,153,0.06),transparent)}
+.video-play{background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.3);color:var(--green)}
+.video-wrap:hover .video-play{background:rgba(52,211,153,0.25)}
+.tax-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.tax-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;transition:border-color .2s}
+.tax-card:hover{border-color:rgba(74,222,128,0.35)}
+.tax-card::after{content:'';position:absolute;bottom:0;right:0;left:0;height:3px;background:linear-gradient(90deg,transparent,var(--green));opacity:0.5}
+.tax-range{font-size:.82rem;color:#8aaac8;margin-bottom:10px;direction:rtl}
+.tax-rate{font-size:2.4rem;font-weight:900;color:var(--green);line-height:1}
+.tax-rate-label{font-size:.78rem;color:rgba(138,170,200,0.6);margin-top:4px}
+</style>
+</head>
+<body>
+
+<nav id="scoutNav" data-page="payslip">
+  <div class="nav-inner">
+    <a href="index.html" class="snav-logo">Scout<span>.</span></a>
+    <div class="snav-links" id="snavLinksGuest">
+      <a href="index.html" class="snav-link" data-nav="index">בית</a>
+      <a href="departments.html" class="snav-link" data-nav="departments">כלים</a>
+      <a href="features.html" class="snav-link" data-nav="features">יכולות</a>
+      <a href="how.html" class="snav-link" data-nav="how">איך עובד</a>
+      <a href="pricing.html" class="snav-link" data-nav="pricing">תמחור</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-links" id="snavLinksUser" style="display:none">
+      <a href="dashboard.html" class="snav-link" data-nav="dashboard">דשבורד</a>
+      <a href="credit_tool.html" class="snav-link" data-nav="credit_tool">אשראי</a>
+      <a href="payslip_tool.html" class="snav-link" data-nav="payslip_tool">שכר</a>
+      <a href="pension_tool.html" class="snav-link" data-nav="pension_tool">פנסיה</a>
+      <a href="account.html" class="snav-link" data-nav="account">חשבון</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-end" id="snavEndGuest">
+      <a href="login.html" class="snav-btn-login">כניסה</a>
+      <a href="login.html#register" class="snav-btn-reg">הרשמה</a>
+    </div>
+    <div class="snav-end" id="snavEndUser" style="display:none">
+      <a href="account.html" class="snav-chip">
+        <div class="snav-chip-av" id="snavAv">א</div>
+        <span class="snav-chip-nm" id="snavNm">משתמש</span>
+      </a>
+      <button class="snav-btn-out" onclick="window._scoutLogout()"><i class="ti ti-logout"></i>יציאה</button>
+    </div>
+  </div>
+  <button class="snav-ham" onclick="window._snavToggle()"><i class="ti ti-menu-2"></i></button>
+</nav>
+<div class="snav-mobile" id="snavMobile">
+  <button class="snav-m-close" onclick="window._snavClose()"><i class="ti ti-x"></i></button>
+  <div id="snavMobGuest">
+    <a href="index.html" onclick="_snavClose()">בית</a>
+    <a href="departments.html" onclick="_snavClose()">כלים</a>
+    <a href="features.html" onclick="_snavClose()">יכולות</a>
+    <a href="how.html" onclick="_snavClose()">איך עובד</a>
+    <a href="pricing.html" onclick="_snavClose()">תמחור</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta">כניסה / הרשמה</a>
+  </div>
+  <div id="snavMobUser" style="display:none">
+    <a href="dashboard.html" onclick="_snavClose()">דשבורד</a>
+    <a href="credit_tool.html" onclick="_snavClose()">כלי אשראי</a>
+    <a href="payslip_tool.html" onclick="_snavClose()">כלי שכר</a>
+    <a href="pension_tool.html" onclick="_snavClose()">כלי פנסיה</a>
+    <a href="account.html" onclick="_snavClose()">חשבון</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta" onclick="sessionStorage.removeItem('scout_session')">יציאה</a>
+  </div>
+</div>
+
+<div class="dept-bar">
+  <div class="dept-bar-inner">
+    <a href="credit.html" class="dept-btn"><i class="ti ti-credit-card"></i>אשראי ועו"ש</a>
+    <a href="payslip.html" class="dept-btn active-payslip"><i class="ti ti-file-text"></i>תלושי שכר</a>
+    <a href="pension.html" class="dept-btn"><i class="ti ti-shield-check"></i>פנסיה וביטוחים</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="dept-hero">
+  <div class="dept-hero-inner">
+    <div>
+      <div class="dept-hero-eyebrow"><i class="ti ti-file-text"></i>תלוש שכר</div>
+      <h1>תלוש השכר שלך<br><em>נכון? בטוח?</em></h1>
+      <p>רוב השכירים מניחים שהמעסיק מחשב הכל נכון. Scout בודק את זה — לפי מדרגות מס 2026, ביטוח לאומי, פנסיה וקרן השתלמות.</p>
+      <div class="hero-btns">
+        <button class="btn-primary-dark" onclick="location.href='checkout.html?dept=payslip'"><i class="ti ti-lock"></i>רכוש ₪29/חודש</button>
+        <button class="btn-outline-dark" onclick="location.href='payslip_tool.html'"><i class="ti ti-login"></i>כבר מנוי? כניסה</button>
+      </div>
+      <p class="hero-note">✓ ביטול בכל עת &nbsp;·&nbsp; ✓ הנתונים לא עוזבים את המחשב שלך</p>
+    </div>
+    <div class="video-wrap" onclick="alert('הסרטון יהיה זמין בקרוב')">
+      <div class="video-play"><i class="ti ti-player-play"></i></div>
+      <div class="video-label">ראה איך Scout מנתח תלוש שכר</div>
+      <div style="font-size:.75rem;color:rgba(138,170,200,0.4);margin-top:4px">דמו חי · 3 דקות</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT FINDS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-tag">מה הכלי מגלה</div>
+    <h2 class="section-title">מה Scout בודק בתלוש שלך</h2>
+    <p class="section-sub">הכלי משווה כל ניכוי למה שאמור להיות לפי חוק — ומסמן סטיות.</p>
+    <div class="finds-grid">
+      <div class="find-card">
+        <div class="find-icon" style="background:rgba(52,211,153,0.1);color:var(--green)"><i class="ti ti-calculator"></i></div>
+        <div class="find-title">מס הכנסה — חישוב מדויק</div>
+        <div class="find-desc">Scout מחשב את המס לפי מדרגות 2026 (10%–47%) ומשווה למה שנוכה בפועל. הפרש לא תקין? מוצג בבירור.</div>
+        <span class="find-tag">מדרגות מס 2026</span>
+      </div>
+      <div class="find-card">
+        <div class="find-icon" style="background:rgba(96,165,250,0.1);color:var(--blue-l)"><i class="ti ti-heart-rate-monitor"></i></div>
+        <div class="find-title">ביטוח לאומי</div>
+        <div class="find-desc">חישוב מדויק לפי הסף של 2026: 1.04% על הכנסה עד ₪7,703, ו-7% על מה שמעל. Scout בודק אם הניכוי תואם.</div>
+        <span class="find-tag">עדכון 2026 — תיקון 252</span>
+      </div>
+      <div class="find-card">
+        <div class="find-icon" style="background:rgba(251,191,36,0.1);color:var(--yellow)"><i class="ti ti-shield-check"></i></div>
+        <div class="find-title">פנסיה וקרן השתלמות</div>
+        <div class="find-desc">בודק אם אחוזי ההפרשה לפנסיה (עובד + מעסיק + פיצויים) ולקרן ההשתלמות תואמים את מה שהוסכם ואת המינימום החוקי.</div>
+        <span class="find-tag">מינימום חוקי</span>
+      </div>
+      <div class="find-card">
+        <div class="find-icon" style="background:rgba(248,113,113,0.1);color:var(--red)"><i class="ti ti-star"></i></div>
+        <div class="find-title">נקודות זיכוי</div>
+        <div class="find-desc">נקודת זיכוי שווה ₪242 בחודש. Scout בודק כמה נקודות רשומות לך ואם אתה מנצל את כולן — ילדים, נקודות להטבה ועוד.</div>
+        <span class="find-tag">₪242 לנקודה · 2026</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAX BRACKETS -->
+<section class="section" style="background:rgba(255,255,255,0.015);border-top:1px solid rgba(255,255,255,0.07);border-bottom:1px solid rgba(255,255,255,0.07);padding-top:64px;padding-bottom:64px">
+  <div class="section-inner">
+    <div class="section-tag">נתונים אמיתיים</div>
+    <h2 class="section-title">מדרגות המס 2026 שהכלי מחשב</h2>
+    <p class="section-sub">Scout משתמש במדרגות הרשמיות שעודכנו בחוק ההתייעלות הכלכלית. לא ממוצע — חישוב מדויק לשקל.</p>
+    <div class="tax-grid">
+      <div class="tax-card">
+        <div class="tax-range">עד ₪7,010 לחודש</div>
+        <div class="tax-rate">10%</div>
+        <div class="tax-rate-label">מדרגה ראשונה</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-range">₪7,011 – ₪10,060</div>
+        <div class="tax-rate">14%</div>
+        <div class="tax-rate-label">מדרגה שנייה</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-range">₪10,061 – ₪19,000</div>
+        <div class="tax-rate">20%</div>
+        <div class="tax-rate-label">מדרגה שלישית</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-range">₪19,001 – ₪25,100</div>
+        <div class="tax-rate">31%</div>
+        <div class="tax-rate-label">מדרגה רביעית</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-range">₪25,101 – ₪46,690</div>
+        <div class="tax-rate">35%</div>
+        <div class="tax-rate-label">מדרגה חמישית</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-range">מעל ₪46,690 לחודש</div>
+        <div class="tax-rate">47%</div>
+        <div class="tax-rate-label">מדרגה עליונה</div>
+      </div>
+    </div>
+    <p style="margin-top:16px;font-size:.8rem;color:rgba(138,170,200,0.5)">ביטוח לאומי 2026: 1.04% עד ₪7,703 · 7% מעל · נקודת זיכוי: ₪242/חודש</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="padding-top:64px;padding-bottom:64px">
+  <div class="section-inner">
+    <div class="section-tag">איך זה עובד</div>
+    <h2 class="section-title">מקובץ לניתוח — תוך שניות</h2>
+    <p class="section-sub">תלוש כ-PDF, תמונה, או הזנה ידנית — Scout מחלץ, מחשב, ומדווח.</p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-step-num"><i class="ti ti-upload"></i></div>
+        <h3>העלה PDF או תמונה</h3>
+        <p>גרור את תלוש השכר — Scout מחלץ את הנתונים אוטומטית. אין PDF? אפשר להזין ידנית בכמה שדות פשוטים.</p>
+        <span class="tech-tag">PDF · JPG · PNG · הזנה ידנית</span>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num"><i class="ti ti-bolt"></i></div>
+        <h3>חישוב אוטומטי</h3>
+        <p>הכלי מחשב מדרגות מס, ביטוח לאומי, פנסיה וקרן השתלמות — ומשווה כל ניכוי למה שהיה צריך להיות.</p>
+        <span class="tech-tag">מדרגות מס 2026 · עיבוד מקומי</span>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num"><i class="ti ti-report-analytics"></i></div>
+        <h3>דוח מפורט</h3>
+        <p>ממצאים ברורים: מה נוכה, מה היה צריך להינכות, והאם יש סטייה שכדאי לבדוק מול המעסיק או רשות המסים.</p>
+        <span class="tech-tag">ייצוא PDF · השוואה חודשית</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band" style="background:linear-gradient(135deg,rgba(5,150,105,0.07),rgba(37,99,235,0.05))">
+  <div class="cta-band-inner">
+    <div>
+      <div class="section-tag">מוכן?</div>
+      <h2>תלוש השכר שלך<br>תקין?</h2>
+      <p>הצטרף, העלה תלוש — ותדע בוודאות אם כל הניכויים תקינים.</p>
+    </div>
+    <div class="price-pill">
+      <div class="pp-name">תלוש שכר</div>
+      <div class="pp-price"><sup>₪</sup>29</div>
+      <div class="pp-period">לחודש · ביטול בכל עת</div>
+      <button class="pp-btn" onclick="location.href='checkout.html?dept=payslip'"><i class="ti ti-lock"></i> רכוש עכשיו</button>
+      <button class="pp-login" onclick="location.href='payslip_tool.html'"><i class="ti ti-login"></i> כבר מנוי? כניסה</button>
+      <div class="pp-checks">
+        <div class="pp-check"><i class="ti ti-check"></i>חישוב מס לפי מדרגות 2026</div>
+        <div class="pp-check"><i class="ti ti-check"></i>ביטוח לאומי + פנסיה</div>
+        <div class="pp-check"><i class="ti ti-check"></i>השוואה עד 12 חודשים</div>
+        <div class="pp-check"><i class="ti ti-check"></i>100% פרטי — ללא שרת</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Scout</strong> &nbsp;·&nbsp; <a href="departments.html" style="color:rgba(255,255,255,.45)">כל הכלים</a> &nbsp;·&nbsp; הנתונים שלך נשארים אצלך &nbsp;·&nbsp; <a href="https://auditera.co" target="_blank" style="color:rgba(255,255,255,.45)">מבית Auditera</a> &nbsp;·&nbsp; © 2026
+</footer>
+
+<script>
+function showBank(bank) {
+  document.querySelectorAll('.steps-box').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.bank-pill').forEach(el => el.classList.remove('active'));
+  document.getElementById('bank-' + bank).classList.add('active');
+  event.target.closest('.bank-pill').classList.add('active');
+}
+</script>
+
+<script id="scout-mobile-nav">
+// ── Hamburger menu ─────────────────────────────────
+function _scoutToggleMenu(){
+  const m=document.getElementById('scoutMobileMenu');
+  if(m)m.classList.toggle('open');
+}
+// ── Scroll reveal ──────────────────────────────────
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.section,.card,.fcard,.step-row,.plan-card-wrap,.dept-card').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+})();
+// ── Auth-aware nav ─────────────────────────────────
+(function(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem('scout_session'));
+    if(s&&s.email){
+      const name=s.name||s.email.split('@')[0];
+      const init=name.charAt(0).toUpperCase();
+      // Replace "התחל בחינם" / "כניסה" btn with avatar
+      document.querySelectorAll('.btn-nav,.nav-cta-link').forEach(btn=>{
+        btn.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#07090f;margin-left:6px">${init}</span>${name.split(' ')[0]}`;
+        btn.href='dashboard.html';
+        btn.style.background='rgba(0,196,167,0.1)';
+        btn.style.border='1px solid rgba(0,196,167,0.25)';
+        btn.style.color='var(--mint)';
+      });
+      // Show dashboard in mobile menu, hide login CTA
+      const mDash=document.getElementById('mNavDash');
+      const mLogin=document.getElementById('mNavLogin');
+      if(mDash) mDash.style.display='block';
+      if(mLogin) mLogin.style.display='none';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(s&&s.loggedIn){
+    var l=document.getElementById('navLoginLink');if(l){l.href='dashboard.html';l.textContent='הדשבורד שלי';}
+    var b=document.getElementById('navCtaBtn');if(b){b.href='departments.html';b.textContent='הכלים שלי';}
+    var md=document.getElementById('mNavDash');if(md)md.style.display='';
+    var ml=document.getElementById('mNavLogin');if(ml){ml.href='dashboard.html';ml.textContent='הדשבורד שלי';}
+  }
+})();
+</script>
+<script>/* SCOUT NAV INIT */
+(function(){
+  var SK='scout_session';
+  var s=null;try{s=JSON.parse(sessionStorage.getItem(SK));}catch(e){}
+  var li=s&&s.loggedIn;
+  var gL=document.getElementById('snavLinksGuest');
+  var uL=document.getElementById('snavLinksUser');
+  var gE=document.getElementById('snavEndGuest');
+  var uE=document.getElementById('snavEndUser');
+  var mG=document.getElementById('snavMobGuest');
+  var mU=document.getElementById('snavMobUser');
+  if(li){
+    if(gL)gL.style.display='none';
+    if(uL)uL.style.display='flex';
+    if(gE)gE.style.display='none';
+    if(uE)uE.style.display='flex';
+    if(mG)mG.style.display='none';
+    if(mU)mU.style.display='block';
+    var nm=s.name||s.email||'';
+    var init=nm.trim()?nm.trim()[0].toUpperCase():'?';
+    var av=document.getElementById('snavAv');var nn=document.getElementById('snavNm');
+    if(av)av.textContent=init;
+    if(nn)nn.textContent=nm.split(' ')[0];
+  }
+  var pg=document.getElementById('scoutNav');
+  if(pg&&pg.dataset.page){
+    document.querySelectorAll('[data-nav="'+pg.dataset.page+'"]').forEach(function(a){a.classList.add('active');});
+  }
+  window._snavToggle=function(){document.getElementById('snavMobile').classList.toggle('open');};
+  window._snavClose=function(){document.getElementById('snavMobile').classList.remove('open');};
+  window._scoutLogout=function(){sessionStorage.removeItem(SK);location.href='index.html';};
+  window.doLogout=window._scoutLogout;
+  window._scoutToggleMenu=window._snavToggle;
+})();</script>
+</body>
+</html>

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<meta name="description" content="כלי ניתוח פנסיה של Scout — הזן נתוני חיסכון פנסיוני וקבל תחזית, ניתוח פער, דמי ניהול, וטיפים לשיפור. ללא שרתים.">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Scout — ניתוח פנסיה</title>
+<script>
+(function(){
+  // Allow demo mode via ?demo=1 URL param
+  if(new URLSearchParams(location.search).get('demo')==='1'){
+    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo'}));
+    history.replaceState({},'',location.pathname);
+  }
+  var s;
+  try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s||!s.loggedIn){location.replace('login.html?redirect=pension_tool.html');return;}
+  var ok=s.plan==='pension'||s.plan==='all'||(s.plan==='duo'&&Array.isArray(s.depts)&&s.depts.includes('pension'));
+  if(!ok){document.addEventListener('DOMContentLoaded',function(){showAccessDenied('pension','פנסיה');});return;}
+})();
+</script>
+<style>
+/* ═══════════════════════════════════════════════
+   SCOUT · PENSION TOOL — DARK PREMIUM
+   Accent: Mint #00c4a7  Tool color: Teal-Green
+   ═══════════════════════════════════════════════ */
+:root{
+  --mint:#00c4a7; --mint-l:rgba(0,196,167,.12);
+  --teal:#00a896; --teal-l:rgba(0,168,150,.12);
+  --red:#ef4444; --red-l:rgba(239,68,68,.12);
+  --green:#10b981; --green-l:rgba(16,185,129,.12);
+  --amber:#f59e0b; --amber-l:rgba(245,158,11,.12);
+  --bg:#07090f; --bg2:#0c1018; --bg3:#111724; --bg4:#1a2235;
+  --card:#111724; --border:rgba(255,255,255,.08);
+  --text:#dde8f5; --muted:#8aaac8;
+  --shadow:0 2px 24px rgba(0,0,0,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow-x:hidden;font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);direction:rtl;min-height:100vh;padding-bottom:48px}
+/* ── PAGE ── */
+.page{max-width:1300px;margin:0 auto;padding:20px 28px}
+.page-header{margin-bottom:20px}
+.page-title{font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted)}
+/* ── UPLOAD BANNER ── */
+.upload-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;flex-wrap:wrap}
+.ub-info{display:flex;align-items:center;gap:12px}
+.ub-icon{font-size:22px;color:var(--mint);flex-shrink:0}
+.ub-title{font-size:14px;font-weight:800;color:var(--text)}
+.ub-sep{color:rgba(255,255,255,.18);margin:0 2px}
+.ub-sub{font-size:12px;color:var(--muted)}
+.ub-actions{display:flex;gap:8px;flex-shrink:0}
+.ub-btn{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;border:1px solid rgba(0,196,167,.35);background:rgba(0,196,167,.08);color:#00c4a7}
+.ub-btn:hover{background:rgba(0,196,167,.18);border-color:#00c4a7}
+.ub-btn-alt{border-color:rgba(0,168,150,.35);background:rgba(0,168,150,.1);color:#34d399}
+.ub-btn-alt:hover{background:rgba(0,168,150,.2);border-color:var(--teal)}
+/* ── PARSE BANNER ── */
+.parse-banner{border-radius:10px;padding:10px 14px;font-size:12px;display:none;align-items:center;gap:8px;margin-bottom:12px}
+.parse-banner.active{display:flex}
+.parse-banner.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#34d399}
+.parse-banner.loading{background:rgba(0,196,167,.1);border:1px solid rgba(0,196,167,.25);color:#00c4a7}
+.parse-banner.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:#fbbf24}
+.spinner-sm{width:14px;height:14px;border:2px solid rgba(255,255,255,.1);border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+/* ── CARD ── */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.ch{padding:11px 16px;background:rgba(0,196,167,.06);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.cb{padding:16px}
+/* ── FORM ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:12px;font-weight:700;color:var(--text)}
+.form-label span{color:var(--muted);font-weight:400}
+.form-input{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg4);transition:border-color .2s,box-shadow .2s;direction:ltr;text-align:right}
+.form-input::placeholder{color:#4a6080}.form-input:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,196,167,.12)}
+.section-title{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;letter-spacing:.6px;text-transform:uppercase}
+/* Sliders */
+.range-row{display:flex;align-items:center;gap:8px}
+.range-input{flex:1;accent-color:var(--mint)}
+.range-val{font-size:13px;font-weight:700;color:var(--text);min-width:40px}
+/* Btn calc */
+.btn-calc{width:100%;background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .2s;margin-top:12px;box-shadow:0 4px 20px rgba(0,196,167,.25)}
+.btn-calc:hover{opacity:.88}
+/* ── RESULTS ── */
+.results{display:none}.results.active{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+/* Stat cards */
+.stat-card{background:var(--bg4);border-radius:var(--radius);padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,.3);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%}
+.stat-card.sc-green::before{background:linear-gradient(180deg,#10b981,#6ee7b7)}.stat-card.sc-red::before{background:linear-gradient(180deg,#ef4444,#fca5a5)}.stat-card.sc-blue::before{background:linear-gradient(180deg,#00c4a7,#6ee7b7)}.stat-card.sc-navy::before{background:linear-gradient(180deg,#334155,#64748b)}.stat-card.sc-mint::before{background:linear-gradient(180deg,#00c4a7,#6ee7b7)}
+.stat-card.sc-green{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.06))}
+.stat-card.sc-red{background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06))}
+.stat-card.sc-blue{background:linear-gradient(135deg,rgba(0,196,167,.12),rgba(0,196,167,.06))}
+.stat-card.sc-navy{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.03))}
+.stat-card.sc-mint{background:linear-gradient(135deg,rgba(0,196,167,.12),rgba(0,196,167,.06))}
+.stat-label{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase}
+.stat-value{font-size:22px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
+.stat-card.sc-green .stat-value{color:#34d399}
+.stat-card.sc-red .stat-value{color:#f87171}
+.stat-card.sc-blue .stat-value{color:#00c4a7}
+.stat-card.sc-mint .stat-value{color:#00c4a7}
+.stat-sub{font-size:11px;margin-top:4px;font-weight:600;color:var(--muted)}
+/* Inflation toggle */
+.inflation-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);margin-bottom:12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.inflation-toggle input[type=checkbox]{accent-color:var(--mint);cursor:pointer}
+/* ── TABS ── */
+.tabs-nav{display:flex;gap:3px;background:var(--card);border-radius:var(--radius);padding:5px;margin-bottom:16px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:8px 10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .18s;white-space:nowrap;font-family:inherit;overflow:hidden;text-overflow:ellipsis}
+.tab-btn:hover:not(.active){background:rgba(0,196,167,.1);color:var(--mint)}
+.tab-btn.active{background:var(--bg4);color:#dde8f5;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid rgba(0,196,167,.22)}
+.tab-content{display:none}.tab-content.active{display:block}
+/* ── FORECAST CHART ── */
+.chart-wrap{position:relative;width:100%;height:280px}
+/* ── GAP METER ── */
+.gap-meter{background:linear-gradient(135deg,rgba(0,196,167,.1),rgba(0,196,167,.05));border:1px solid rgba(0,196,167,.2);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.gap-title{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.gap-row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.gap-item .label{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.gap-item .val{font-size:26px;font-weight:900;color:var(--text)}
+.gap-item .val.mint{color:var(--mint)}.gap-item .val.warn{color:#fca5a5}.gap-item .val.ok{color:#86efac}
+.gap-track{height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.gap-fill{height:100%;border-radius:6px;transition:width .6s}
+.gap-note{font-size:12px;color:var(--muted)}
+/* ── TRACKS ── */
+.track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.track-grid{grid-template-columns:1fr}}
+.track-card{border-radius:var(--radius);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden;transition:all .2s;background:var(--bg4)}
+.track-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.track-card.recommended{border-color:var(--mint);box-shadow:0 0 0 1px rgba(0,196,167,.3)}
+.track-rec-badge{position:absolute;top:0;left:0;background:var(--mint);color:#07090f;font-size:10px;font-weight:800;padding:3px 10px;border-radius:0 0 var(--radius) 0}
+.track-name{font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px;margin-top:4px}
+.track-return{font-size:12px;color:var(--muted);margin-bottom:12px}
+.track-amount{font-size:24px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;margin-bottom:3px}
+.track-pension{font-size:13px;color:var(--muted);margin-bottom:10px}
+.track-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.track-fill{height:100%;border-radius:3px}
+.track-fee{font-size:11px;color:var(--muted);font-weight:600}
+/* ── WHAT-IF ── */
+.whatif-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.whatif-row:last-child{border-bottom:none}
+.whatif-label{flex:1;font-size:13px;font-weight:600;color:var(--text)}
+.whatif-delta{min-width:90px;text-align:left;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.whatif-delta.pos{color:#34d399}.whatif-delta.neg{color:#f87171}
+.sensitivity-title{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}
+/* ── INFO ROWS ── */
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--muted);font-weight:600}.info-value{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+/* ── TOOLTIP ── */
+.tooltip-wrap{position:relative;display:inline-flex;align-items:center;gap:4px}
+.tooltip-icon{width:14px;height:14px;border-radius:50%;background:var(--border);color:var(--muted);font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex-shrink:0}
+.tooltip-text{position:absolute;top:calc(100% + 6px);right:0;background:#1a2235;color:#dde8f5;border:1px solid var(--border);font-size:11px;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:100;pointer-events:none;opacity:0;transition:opacity .15s;min-width:180px;line-height:1.5;font-weight:400}
+.tooltip-wrap:hover .tooltip-text{opacity:1}
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px;max-width:520px;margin:0 auto}
+.empty-icon{font-size:3.5rem;color:rgba(0,196,167,.4);margin-bottom:16px}
+.empty-state h3{font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:10px}
+.empty-state p{font-size:.875rem;color:var(--muted);line-height:1.75;margin-bottom:28px}
+.empty-steps{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.empty-step{display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:100px}
+.empty-step i{font-size:1.4rem;color:var(--mint)}
+.empty-step span{font-size:.8rem;color:var(--muted);text-align:center}
+/* ── DOWNLOAD ── */
+.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:700px){.download-grid{grid-template-columns:1fr}}
+.download-card{background:var(--bg4);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:all .2s}
+.download-card:hover{border-color:rgba(0,196,167,.4);box-shadow:0 4px 20px rgba(0,196,167,.12);transform:translateY(-2px)}
+.download-icon{font-size:2rem;color:var(--mint);margin-bottom:10px}
+.download-format{font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px}
+.download-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.btn-dl{background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .2s;width:100%}
+.btn-dl:hover{opacity:.88}
+/* ── MOBILE NAV ── */
+.ham{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text);font-size:1.3rem}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:16px 24px;font-size:1.1rem;font-weight:700;color:var(--muted);text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.mobile-menu a:hover,.mobile-menu a.active,.mobile-menu .m-cta{background:rgba(0,196,167,.1);color:var(--mint)}
+.mobile-menu .m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,.08);border:none;border-radius:50%;width:40px;height:40px;color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* ── ANIMATIONS ── */
+body{animation:pageFadeIn .3s ease}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.results.active .stat-card{animation:fadeUp .35s ease both}
+.results.active .stat-card:nth-child(1){animation-delay:.05s}
+.results.active .stat-card:nth-child(2){animation-delay:.1s}
+.results.active .stat-card:nth-child(3){animation-delay:.15s}
+.results.active .stat-card:nth-child(4){animation-delay:.2s}
+.results.active .card{animation:fadeUp .4s ease both;animation-delay:.25s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#07090f}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.25)}
+/* ── INPUTS ── */
+input,select{background:var(--bg4)!important;border-color:rgba(255,255,255,.12)!important;color:var(--text)!important}
+input::placeholder{color:#4a6080!important}
+input:focus,select:focus{border-color:var(--mint)!important;box-shadow:0 0 0 3px rgba(0,196,167,.12)!important}
+/* ── INTRO BAND ── */
+.intro-band{display:flex;gap:24px;align-items:flex-start;background:var(--bg3);border:1px solid rgba(0,196,167,.18);border-radius:var(--radius);padding:24px 28px;margin-bottom:20px}
+.intro-band-icon{width:52px;height:52px;border-radius:16px;background:rgba(0,196,167,.12);border:1px solid rgba(0,196,167,.25);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mint);flex-shrink:0}
+.intro-band-content{flex:1}
+.intro-band-content h2{font-size:18px;font-weight:800;color:var(--text);margin-bottom:6px}
+.intro-band-content p{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:16px}
+.intro-steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.intro-step{display:flex;align-items:center;gap:6px;background:rgba(0,196,167,.08);border:1px solid rgba(0,196,167,.18);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--mint)}
+.intro-step i{font-size:14px}
+.law-note{font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:6px}
+.law-note i{color:var(--mint);flex-shrink:0}
+/* ── FORM MULTI-COL ── */
+.form-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:900px){.form-row-4{grid-template-columns:repeat(2,1fr)}.form-row-2{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.form-row-4{grid-template-columns:1fr 1fr}.form-row-2{grid-template-columns:1fr}}
+.btn-calc-wrap{display:flex;justify-content:flex-end;margin-top:16px}
+.btn-calc{width:auto;min-width:200px;padding:12px 32px}
+
+/* ── ACCESS DENIED OVERLAY ── */
+#accessDeniedOverlay{position:fixed;inset:0;background:rgba(7,9,15,0.97);z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px;font-family:Heebo,'Segoe UI',system-ui,sans-serif}
+#accessDeniedOverlay.show{display:flex}
+.ad-icon{width:72px;height:72px;border-radius:50%;background:rgba(248,113,113,.12);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#f87171;margin-bottom:8px}
+.ad-title{font-size:1.5rem;font-weight:800;color:#dde8f5}
+.ad-sub{font-size:.95rem;color:#8aaac8;max-width:360px;line-height:1.6}
+.ad-btn-upgrade{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;padding:13px 32px;border-radius:10px;font-weight:800;font-size:1rem;font-family:inherit;text-decoration:none;display:inline-block;margin-top:8px;cursor:pointer;border:none}
+.ad-btn-back{color:#8aaac8;font-size:.85rem;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit;margin-top:4px}
+
+</style>
+
+
+<meta property="og:url" content="https://scout.auditera.co/pension_tool.html">
+
+<style id="nav-final-override">
+/* ══ FINAL NAV OVERRIDE — beats all earlier rules ══ */
+nav.nav {
+  background: #09111f !important;
+  border-bottom: 1px solid rgba(0,196,167,0.22) !important;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.6) !important;
+  backdrop-filter: blur(16px) !important;
+  height: 62px !important;
+  padding: 0 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 300 !important;
+}
+nav.nav .nav-section {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+nav.nav .nav-logo {
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  color: #e8f0fa !important;
+  text-decoration: none !important;
+  letter-spacing: -0.5px !important;
+  flex-shrink: 0 !important;
+}
+nav.nav .nav-logo span { color: #00c4a7 !important; }
+nav.nav .nav-divider {
+  width: 1px !important;
+  height: 24px !important;
+  background: rgba(255,255,255,0.14) !important;
+  margin: 0 2px !important;
+  flex-shrink: 0 !important;
+}
+nav.nav .nav-tool-id {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+nav.nav .nav-tool-icon { font-size: 16px !important; color: #00c4a7 !important; }
+nav.nav .nav-tool-name {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: rgba(255,255,255,0.82) !important;
+}
+nav.nav .nav-privacy {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: rgba(0,196,167,0.12) !important;
+  color: #00c4a7 !important;
+  padding: 5px 13px !important;
+  border-radius: 20px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(0,196,167,0.25) !important;
+  white-space: nowrap !important;
+}
+nav.nav .nav-btn-dash {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 14px !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  border-radius: 8px !important;
+  color: rgba(255,255,255,0.68) !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  background: rgba(255,255,255,0.03) !important;
+  transition: all 0.2s !important;
+}
+nav.nav .nav-btn-dash:hover {
+  background: rgba(255,255,255,0.09) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
+nav.nav .btn-nav-logout {
+  background: rgba(255,255,255,0.05) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 8px !important;
+  color: rgba(221,232,245,0.5) !important;
+  cursor: pointer !important;
+  padding: 7px 11px !important;
+  font-size: 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  transition: all 0.15s !important;
+}
+nav.nav .btn-nav-logout:hover {
+  background: rgba(239,68,68,0.15) !important;
+  border-color: rgba(239,68,68,0.3) !important;
+  color: #f87171 !important;
+}
+nav.nav .ham {
+  display: none !important;
+  background: none !important;
+  border: none !important;
+  color: #dde8f5 !important;
+  font-size: 20px !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+}
+@media (max-width: 700px) {
+  nav.nav .nav-tool-id,
+  nav.nav .nav-divider,
+  nav.nav .nav-privacy,
+  nav.nav .nav-btn-dash span { display: none !important; }
+  nav.nav .ham { display: block !important; }
+}
+/* mobile menu hidden by default */
+.mobile-menu { display: none !important; }
+.mobile-menu.open { display: flex !important; }
+
+/* ══ FOOTER OVERRIDE ══ */
+.site-footer {
+  background: #04060c !important;
+  border-top: 1px solid rgba(255,255,255,0.09) !important;
+  padding: 30px 28px !important;
+  margin-top: 48px !important;
+}
+.site-footer-inner {
+  max-width: 1300px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+.sf-brand { display: flex !important; flex-direction: column !important; gap: 5px !important; }
+.sf-logo { font-size: 18px !important; font-weight: 900 !important; color: #dde8f5 !important; letter-spacing: -0.5px !important; }
+.sf-logo span { color: #00c4a7 !important; }
+.sf-tagline { font-size: 13px !important; color: #8aaac8 !important; }
+.sf-links { display: flex !important; gap: 24px !important; }
+.sf-links a { color: rgba(255,255,255,0.5) !important; text-decoration: none !important; font-size: 13px !important; font-weight: 600 !important; transition: color 0.2s !important; }
+.sf-links a:hover { color: rgba(255,255,255,0.85) !important; }
+.sf-copy { font-size: 12px !important; color: rgba(255,255,255,0.3) !important; display: flex !important; align-items: center !important; gap: 5px !important; }
+@media (max-width: 600px) {
+  .site-footer-inner { flex-direction: column !important; align-items: flex-end !important; gap: 16px !important; }
+}
+</style>
+
+</head><body>
+<nav class="nav">
+  <div class="nav-section nav-right">
+    <a href="index.html" class="nav-logo">sc<span>out</span></a>
+    <div class="nav-divider"></div>
+    <div class="nav-tool-id">
+      <i class="ti ti-building-bank nav-tool-icon"></i>
+      <span class="nav-tool-name">ניתוח פנסיה</span>
+    </div>
+  </div>
+  <div class="nav-section nav-left">
+    <span class="nav-privacy"><i class="ti ti-lock"></i> פרטי לחלוטין</span>
+    <a href="dashboard.html" class="nav-btn-dash"><i class="ti ti-layout-dashboard"></i> <span>דשבורד</span></a>
+    <button class="btn-nav-logout" onclick="_scoutLogout()"><i class="ti ti-logout"></i></button>
+    <button class="ham" onclick="_scoutToggleMenu()"><i class="ti ti-menu-2"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="scoutMobileMenu">
+  <button class="m-close" onclick="_scoutToggleMenu()">✕</button>
+  <a href="dashboard.html"><i class="ti ti-layout-dashboard"></i> דשבורד</a>
+  <a href="departments.html"><i class="ti ti-stack-2"></i> כל הכלים</a>
+  <a href="#" class="m-cta" onclick="_scoutLogout()"><i class="ti ti-logout"></i> יציאה</a>
+</div>
+<div class="page">
+<input type="file" id="penFileInput" accept=".csv,.xlsx,.xls,.pdf,.png,.jpg,.jpeg,.webp,image/*" style="display:none" onchange="handlePensionFile(event)">
+  <div id="penBanner" class="parse-banner"></div>
+  <!-- INTRO BAND -->
+  <div class="intro-band" id="introBand">
+    <div class="intro-band-icon"><i class="ti ti-building-bank"></i></div>
+    <div class="intro-band-content">
+      <h2>מלא את הפרטים או העלה קובץ / תמונה וגלה מה מחכה לך</h2>
+      <p>הזן שכר, גיל, ויתרה קיימת — Scout יחשב את הצבירה הצפויה, הקצבה החודשית והפער הפנסיוני שלך.</p>
+      <div class="intro-steps">
+        <div class="intro-step"><i class="ti ti-user"></i><span>גיל ופרטים אישיים</span></div>
+        <div class="intro-step"><i class="ti ti-coin"></i><span>שכר ואחוזי הפקדה</span></div>
+        <div class="intro-step"><i class="ti ti-trending-up"></i><span>תשואה ודמי ניהול</span></div>
+        <div class="intro-step"><i class="ti ti-bolt"></i><span>חשב תחזית</span></div>
+      </div>
+      <div class="law-note"><i class="ti ti-info-circle"></i> אחוז הפרשה מינימלי לפי חוק (2026): עובד 6% · מעסיק 6.5% · פיצויים 8.33%</div>
+    </div>
+  </div>
+
+  <div class="upload-banner">
+    <div class="ub-info">
+      <i class="ti ti-wand ub-icon"></i>
+      <span class="ub-title">ניתוח אוטומטי</span>
+      <span class="ub-sep">|</span>
+      <span class="ub-sub">העלה דוח פנסיה לזיהוי שדות אוטומטי</span>
+    </div>
+    <div class="ub-actions">
+      <button class="ub-btn" onclick="document.getElementById('penFileInput').click()"><i class="ti ti-upload"></i> העלה קובץ</button>
+    </div>
+  </div>
+
+
+  <!-- FORM CARD (full-width) -->
+  <div class="card">
+    <div class="ch">
+      <span class="ct"><i class="ti ti-building-bank" style="color:var(--mint);margin-left:4px"></i> נתוני הפנסיה</span>
+    </div>
+    <div class="cb">
+      <div class="section-title"><i class="ti ti-user" style="color:var(--mint)"></i> פרטים אישיים ופיננסיים</div>
+      <div class="form-row-4">
+        <div class="form-group"><div class="form-label">גיל נוכחי</div><input class="form-input" id="pAge" type="number" placeholder="35" min="18" max="67" oninput="syncSlider('pAge','sAge',18,67)"></div>
+        <div class="form-group"><div class="form-label">גיל פרישה</div><input class="form-input" id="pRetire" type="number" placeholder="67" min="50" max="75" oninput="syncSlider('pRetire','sRetire',50,75)"></div>
+        <div class="form-group"><div class="form-label">שכר ברוטו חודשי <span>(₪)</span></div><input class="form-input" id="pSalary" type="number" placeholder="15000" oninput="updateCalc()"></div>
+        <div class="form-group"><div class="form-label">צבירה קיימת <span>(₪)</span></div><input class="form-input" id="pSaved" type="number" placeholder="50000" oninput="updateCalc()"></div>
+      </div>
+      <div class="section-title" style="margin-top:4px"><i class="ti ti-arrows-transfer-down" style="color:var(--mint)"></i> הפרשות חודשיות ונתונים נוספים</div>
+      <div class="form-row-4">
+        <div class="form-group"><div class="form-label">הפרשת עובד <span>(%)</span></div><input class="form-input" id="pEmpPct" type="number" placeholder="6" step="0.5" oninput="updateCalc()"></div>
+        <div class="form-group"><div class="form-label">הפרשת מעסיק <span>(%)</span></div><input class="form-input" id="pEmrPct" type="number" placeholder="14.833" step="0.5" oninput="updateCalc()"></div>
+        <div class="form-group"><div class="form-label">עליית שכר שנתית <span>(%)</span></div><input class="form-input" id="pRaise" type="number" placeholder="2" step="0.5" oninput="updateCalc()"></div>
+        <div class="form-group"><div class="form-label">תוחלת חיים לאחר פרישה <span>(שנים)</span></div><input class="form-input" id="pLifeExp" type="number" placeholder="20" oninput="updateCalc()"></div>
+      </div>
+      <div class="section-title" style="margin-top:4px"><i class="ti ti-trending-up" style="color:var(--mint);margin-left:4px"></i> ביצועים ועלויות</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <div class="form-label tooltip-wrap">תשואה שנתית ממוצעת <span>(%)</span><span class="tooltip-icon">?</span><span class="tooltip-text">ממוצע שוק מניות ישראלי לאורך זמן: 7-8%. מסלול אג"ח: 3-4%. מאוזן: 5-6%</span></div>
+          <div class="range-row"><input type="range" class="range-input" id="sReturn" min="2" max="12" step="0.5" value="5" oninput="document.getElementById('pReturn').value=this.value;updateCalc()"><span class="range-val" id="dReturn">5%</span></div>
+          <input class="form-input" id="pReturn" type="number" placeholder="5" step="0.5" value="5" style="margin-top:4px" oninput="document.getElementById('sReturn').value=this.value||5;document.getElementById('dReturn').textContent=(this.value||5)+'%';updateCalc()">
+        </div>
+        <div class="form-group">
+          <div class="form-label tooltip-wrap">דמי ניהול שנתיים <span>(%)</span><span class="tooltip-icon">?</span><span class="tooltip-text">ממוצע בישראל: 0.5-1%. הפחתת 0.5% בדמי ניהול = עשרות אלפי שקלים לאורך 30 שנה</span></div>
+          <div class="range-row"><input type="range" class="range-input" id="sFee" min="0" max="2" step="0.1" value="0.5" oninput="document.getElementById('pFee').value=this.value;updateCalc()"><span class="range-val" id="dFee">0.5%</span></div>
+          <input class="form-input" id="pFee" type="number" placeholder="0.5" step="0.1" value="0.5" style="margin-top:4px" oninput="document.getElementById('sFee').value=this.value||0.5;document.getElementById('dFee').textContent=(this.value||0.5)+'%';updateCalc()">
+        </div>
+      </div>
+      <div class="btn-calc-wrap" style="gap:10px">
+        <button class="btn-calc" style="background:rgba(0,196,167,.12);color:#00c4a7;border:1px solid rgba(0,196,167,.35);box-shadow:none" onclick="loadDemo()"><i class="ti ti-player-play" style="margin-left:6px"></i> טען דמו</button>
+        <button class="btn-calc" onclick="calculate()"><i class="ti ti-calculator" style="margin-left:6px"></i> חשב תחזית פנסיה</button>
+      </div>
+    </div>
+  </div>
+  <div id="emptyState" style="display:none"></div>
+      <!-- RESULTS -->
+    <div class="results" id="results">
+      <div class="stats-row">
+        <div class="stat-card sc-green"><div class="stat-label">צבירה בפרישה</div><div class="stat-value" id="rTotal">₪0</div><div class="stat-sub" id="rTotalSub"></div></div>
+        <div class="stat-card sc-mint"><div class="stat-label">קצבה חודשית</div><div class="stat-value" id="rPension">₪0</div><div class="stat-sub">לפי תוחלת חיים</div></div>
+        <div class="stat-card sc-blue"><div class="stat-label">שנים לפרישה</div><div class="stat-value" id="rYears">0</div><div class="stat-sub" id="rYearsSub"></div></div>
+        <div class="stat-card sc-red"><div class="stat-label">פער פנסיוני</div><div class="stat-value" id="rGap">₪0</div><div class="stat-sub" id="rGapSub"></div></div>
+      </div>
+      <div class="inflation-toggle">
+        <input type="checkbox" id="inflationToggle" onchange="calculate()">
+        <label for="inflationToggle">הצג ערכים ריאליים (מותאם אינפלציה 3%)</label>
+      </div>
+      <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('forecast')"><i class="ti ti-trending-up" style="margin-left:4px"></i> תחזית צבירה</button>
+        <button class="tab-btn" onclick="switchTab('performance')"><i class="ti ti-bolt" style="margin-left:4px"></i> ניתוח ביצועים</button>
+        <button class="tab-btn" onclick="switchTab('tracks')"><i class="ti ti-git-branch"></i> מסלולים</button>
+        <button class="tab-btn" onclick="switchTab('gap')"><i class="ti ti-target" style="margin-left:4px"></i> פער פנסיוני</button>
+        <button class="tab-btn" onclick="switchTab('whatif')"><i class="ti ti-adjustments"></i> מה-אם</button>
+        <button class="tab-btn" onclick="switchTab('download')"><i class="ti ti-download" style="margin-left:4px"></i> הורדה</button>
+      </div>
+      <div class="tab-content active" id="tab-forecast">
+        <div class="card"><div class="ch"><span class="ct"><i class="ti ti-trending-up" style="margin-left:4px"></i> תחזית צבירה עד פרישה</span></div><div class="cb"><div class="chart-wrap" id="forecastChart"><canvas id="forecastCanvas" style="display:block;width:100%!important;height:100%!important"></canvas></div><div style="display:flex;justify-content:center;gap:20px;margin-top:12px;font-size:15px;font-weight:700;color:var(--muted)"><span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:14px;border-radius:3px;background:rgba(0,196,167,0.75);display:inline-block"></span>תשואה מצטברת</span><span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:14px;border-radius:3px;background:rgba(37,99,235,0.7);display:inline-block"></span>הפקדות מצטברות</span><span style="display:flex;align-items:center;gap:6px"><span style="width:24px;height:3px;background:#dde8f5;display:inline-block;border-radius:2px"></span>סה"כ צבירה</span></div></div></div>
+      </div>
+      <div class="tab-content" id="tab-performance">
+        <!-- KPI strip -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px" id="perfKpis"></div>
+        <!-- Donut + breakdown side by side -->
+        <div class="card">
+          <div class="ch"><span class="ct"><i class="ti ti-bolt" style="margin-left:4px"></i> פירוק מקורות הצבירה</span></div>
+          <div class="cb">
+            <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+              <div style="flex:0 0 200px"><canvas id="perfDonut" height="200" style="display:block;width:200px;height:200px"></canvas></div>
+              <div style="flex:1;min-width:200px" id="perfList"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Milestones + fee impact -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px" id="perfExtra"></div>
+      </div>
+      <div class="tab-content" id="tab-tracks">
+        <div class="card"><div class="ch"><span class="ct"><i class="ti ti-git-branch"></i> השוואת מסלולי השקעה</span></div><div class="cb"><div class="track-grid" id="trackGrid"></div></div></div>
+      </div>
+      <div class="tab-content" id="tab-whatif">
+        <div class="card"><div class="ch"><span class="ct"><i class="ti ti-adjustments"></i> ניתוח רגישות — "מה-אם"</span></div><div class="cb" id="whatifContent"></div></div>
+      </div>
+      <div class="tab-content" id="tab-gap">
+        <div id="gapContent"></div>
+      </div>
+      <div class="tab-content" id="tab-download">
+        <div class="card">
+          <div class="ch"><span class="ct"><i class="ti ti-download"></i> הורדת דוח פנסיה</span></div>
+          <div class="cb">
+            <div class="download-grid">
+              <div class="download-card">
+                <div class="download-icon"><i class="ti ti-file-text"></i></div>
+                <div class="download-format">CSV</div>
+                <div class="download-desc">פורמט אוניברסלי — נתוני הפנסיה בעמודות מסודרות.</div>
+                <button class="btn-dl" onclick="dlPensionCSV()">הורד CSV</button>
+              </div>
+              <div class="download-card">
+                <div class="download-icon"><i class="ti ti-file-spreadsheet"></i></div>
+                <div class="download-format">Excel</div>
+                <div class="download-desc">קובץ XLSX מעוצב עם תחזיות ונתוני הצבירה.</div>
+                <button class="btn-dl" onclick="dlPensionExcel()">הורד Excel</button>
+              </div>
+              <div class="download-card">
+                <div class="download-icon"><i class="ti ti-file-description"></i></div>
+                <div class="download-format">PDF</div>
+                <div class="download-desc">דוח מסכם עם תחזית צבירה ופרמטרים עיקריים.</div>
+                <button class="btn-dl" onclick="dlPensionPDF()">הורד PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n){const abs=Math.abs(n);return(n<0?'-':'')+'₪'+abs.toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function syncSlider(inpId,sldId,min,max){
+  const v=Math.min(max,Math.max(min,gv(inpId)));
+  const s=document.getElementById(sldId);if(s)s.value=v;
+}
+function updateCalc(){
+  const r=gv('pReturn');const f=gv('pFee');
+  document.getElementById('dReturn').textContent=(r||5)+'%';
+  document.getElementById('dFee').textContent=(f||0.5)+'%';
+}
+
+let _result=null;
+let _fcChart=null, _perfChart=null;
+
+function projectAccumulation(params){
+  const{age,retire,salary,saved,empPct,emrPct,ret,fee,raise,lifeExp}=params;
+  const years=Math.max(0,retire-age);
+  const netRet=(ret-fee)/100;
+  const raiseRate=(raise||2)/100;
+  const monthlyTotal=(empPct+emrPct)/100;
+
+  let acc=saved;
+  let totalContrib=0;
+  let totalReturn=0;
+  const timeline=[];
+
+  let curSalary=salary;
+  for(let y=0;y<years;y++){
+    const monthlyContrib=curSalary*monthlyTotal;
+    const yearContrib=monthlyContrib*12;
+    const yearReturn=acc*netRet+(yearContrib/2)*netRet;
+    totalContrib+=yearContrib;
+    totalReturn+=yearReturn;
+    acc=acc*(1+netRet)+yearContrib;
+    if(y===0||y===Math.floor(years/4)||y===Math.floor(years/2)||y===Math.floor(3*years/4)||y===years-1){
+      timeline.push({year:age+y+1,acc,contrib:totalContrib+saved,ret:totalReturn});
+    }
+    curSalary*=(1+raiseRate);
+  }
+  const monthlyPension=lifeExp>0?(acc/(lifeExp*12)):0;
+  return{acc,totalContrib,totalReturn,timeline,years,monthlyPension,acc0:saved};
+}
+
+function loadDemo(){
+  // Fill form with realistic demo data
+  var fields = {
+    pAge: 35, pRetire: 67, pSalary: 15000, pSaved: 50000,
+    pEmpPct: 6, pEmrPct: 14.833, pReturn: 6, pFee: 0.5,
+    pRaise: 2, pLifeExp: 22
+  };
+  Object.keys(fields).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = fields[id];
+  });
+  // Sync sliders
+  if(document.getElementById('sReturn')){document.getElementById('sReturn').value=6;document.getElementById('dReturn').textContent='6%';}
+  if(document.getElementById('sFee')){document.getElementById('sFee').value=0.5;document.getElementById('dFee').textContent='0.5%';}
+  calculate();
+}
+
+function calculate(){
+  const age=gv('pAge')||35;
+  const retire=gv('pRetire')||67;
+  const salary=gv('pSalary')||15000;
+  const saved=gv('pSaved')||0;
+  const empPct=gv('pEmpPct')||6;
+  const emrPct=gv('pEmrPct')||14.833; // מינימום מעסיק 2026: 6.5% פנסיה + 8.333% פיצויים
+  const ret=gv('pReturn')||5;
+  const fee=gv('pFee')||0.5;
+  const raise=gv('pRaise')||2;
+  const lifeExp=gv('pLifeExp')||20;
+
+  const params={age,retire,salary,saved,empPct,emrPct,ret,fee,raise,lifeExp};
+  const proj=projectAccumulation(params);
+
+  // Gap: how much monthly pension vs current salary
+  const targetPension=salary*0.7; // 70% replacement
+  const gap=targetPension-proj.monthlyPension;
+
+  _result={...params,...proj,gap,targetPension};
+
+  // Stats
+  document.getElementById('rTotal').textContent=fmt(proj.acc);
+  document.getElementById('rTotalSub').textContent='מתוכם '+fmt(proj.totalContrib)+' הפקדות';
+  document.getElementById('rPension').textContent=fmt(proj.monthlyPension);
+  document.getElementById('rYears').textContent=proj.years;
+  document.getElementById('rYearsSub').textContent='גיל פרישה '+retire;
+  document.getElementById('rGap').textContent=fmt(Math.max(0,gap));
+  document.getElementById('rGapSub').textContent=gap>0?'חסר מ-70% שכר':'מכסה 70% שכר ✓';
+  if(gap<=0)document.querySelector('#rGap').closest('.stat-card').className='stat-card sc-green';
+
+  // Show results immediately — before charts render (charts may fail if CDN is slow)
+  scoutNotify('pension');
+  document.getElementById('results').classList.add('active');
+  document.getElementById('results').style.display='block';
+  document.getElementById('emptyState').style.display='none';
+  var ib=document.getElementById('introBand');if(ib)ib.style.display='none';
+  var ub=document.querySelector('.upload-banner');if(ub)ub.style.display='none';
+  // Render charts inside try-catch so a CDN failure can't break the page
+  try{renderForecast(proj);}catch(e){console.warn('renderForecast:',e);}
+  try{renderPerformance(proj);}catch(e){console.warn('renderPerformance:',e);}
+  try{renderTracks(params);}catch(e){console.warn('renderTracks:',e);}
+  try{renderGap(_result);}catch(e){console.warn('renderGap:',e);}
+  try{renderWhatIf();}catch(e){console.warn('renderWhatIf:',e);}
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderForecast(proj){
+  const canvas = document.getElementById('forecastCanvas');
+  const el = document.getElementById('forecastChart');
+  if(!canvas || !proj.timeline.length || typeof Chart==='undefined') return;
+  if(_fcChart){_fcChart.destroy();}
+  const labels = proj.timeline.map(t=>'גיל '+t.year);
+  const contribs = proj.timeline.map(t=>Math.round(t.contrib));
+  const returns  = proj.timeline.map(t=>Math.round(t.ret));
+  const totals   = proj.timeline.map(t=>Math.round(t.acc));
+  _fcChart = new Chart(canvas,{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'הפקדות מצטברות', data:contribs, backgroundColor:'rgba(37,99,235,0.7)', borderRadius:4, stack:'s'},
+        {label:'תשואה מצטברת',   data:returns,  backgroundColor:'rgba(0,196,167,0.75)', borderRadius:4, stack:'s'},
+        {label:'סה"כ צבירה',    data:totals,   type:'line', borderColor:'#dde8f5', backgroundColor:'transparent',
+          borderWidth:2, pointRadius:5, pointBackgroundColor:'#dde8f5', tension:0.3, yAxisID:'y'}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}
+      },
+      scales:{
+        x:{stacked:true, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#8aaac8',font:{family:'Heebo'}}},
+        y:{stacked:true, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#8aaac8',font:{family:'Heebo'},callback:v=>'₪'+v.toLocaleString()}, beginAtZero:true},
+      }
+    }
+  });
+}
+
+function renderPerformance(proj){
+  const donutCtx = document.getElementById('perfDonut');
+  const listEl   = document.getElementById('perfList');
+  const kpisEl   = document.getElementById('perfKpis');
+  const extraEl  = document.getElementById('perfExtra');
+  if(!donutCtx || !proj.acc || typeof Chart==='undefined') return;
+  if(_perfChart){_perfChart.destroy();}
+
+  const items=[
+    {label:'הפקדות מצטברות', amount:proj.totalContrib, color:'rgba(37,99,235,0.8)'},
+    {label:'תשואה על ההשקעה', amount:proj.totalReturn,  color:'rgba(0,196,167,0.85)'},
+    {label:'צבירה התחלתית',  amount:proj.acc0,          color:'rgba(139,92,246,0.75)'},
+  ].filter(it=>it.amount>0);
+
+  _perfChart = new Chart(donutCtx,{
+    type:'doughnut',
+    data:{
+      labels: items.map(it=>it.label),
+      datasets:[{data:items.map(it=>Math.round(it.amount)), backgroundColor:items.map(it=>it.color), borderWidth:0, hoverOffset:6}]
+    },
+    options:{
+      cutout:'68%', responsive:false, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt(ctx.raw)}}
+      }
+    }
+  });
+
+  // List with pct bar
+  if(listEl){
+    const total=proj.acc||1;
+    listEl.innerHTML=items.map(it=>{
+      const pct=Math.round((it.amount/total)*100);
+      const barColor=it.color;
+      return `<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="color:#8aaac8;font-size:13px">${it.label}</span>
+          <span style="font-weight:700;color:#dde8f5;font-size:13px">${fmt(it.amount)}<span style="color:var(--mint);font-size:11px;margin-right:5px"> ${pct}%</span></span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:2px">
+          <div style="height:4px;width:${pct}%;background:${barColor};border-radius:2px;transition:width .5s"></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Efficiency note
+    const mult=(proj.acc/Math.max(proj.totalContrib,1)).toFixed(1);
+    listEl.innerHTML+=`<div style="margin-top:12px;padding:10px;background:rgba(0,196,167,0.08);border-radius:8px;border:1px solid rgba(0,196,167,0.18);font-size:12px;color:#8aaac8;line-height:1.6">
+      <span style="color:var(--mint);font-weight:700">מכפיל השקעה × ${mult}</span> — על כל ₪1 שהפקדת, תקבל בפרישה ₪${mult}<br>
+      <span style="color:var(--mint);font-weight:700">יחס תשואה/הפקדה: ${Math.round((proj.totalReturn/Math.max(proj.totalContrib,1))*100)}%</span> — חלק מהצבירה שנוצר מתשואה
+    </div>`;
+  }
+
+  // KPI strip
+  if(kpisEl){
+    const monthlyContrib=proj.totalContrib/(proj.years*12);
+    const annualGrowth=Math.pow(proj.acc/Math.max((proj.acc0||0)+proj.totalContrib,1),1/Math.max(proj.years,1))-1;
+    const kpis=[
+      {icon:'ti-coins',label:'הפקדה חודשית ממוצעת',val:fmt(monthlyContrib),sub:'עובד + מעסיק'},
+      {icon:'ti-chart-line',label:'צמיחה שנתית ממוצעת',val:(annualGrowth*100).toFixed(1)+'%',sub:'אחרי דמי ניהול'},
+      {icon:'ti-calendar-stats',label:'שנות חיסכון',val:proj.years+' שנים',sub:'עד גיל פרישה'},
+    ];
+    kpisEl.innerHTML=kpis.map(k=>`
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">
+        <i class="ti ${k.icon}" style="font-size:20px;color:var(--mint);display:block;margin-bottom:6px"></i>
+        <div style="font-size:17px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums">${k.val}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${k.label}</div>
+        <div style="font-size:10px;color:rgba(138,170,200,0.6);margin-top:1px">${k.sub}</div>
+      </div>`).join('');
+  }
+
+  // Milestones + fee impact
+  if(extraEl && proj.timeline && proj.timeline.length){
+    // Milestone table: every ~5 years
+    const step=Math.max(1,Math.round(proj.years/5));
+    const milestones=proj.timeline.filter((_,i)=>i%step===0||i===proj.timeline.length-1);
+    const milesHtml=milestones.map(m=>`
+      <tr>
+        <td style="padding:6px 8px;color:#8aaac8;font-size:12px">גיל ${m.year}</td>
+        <td style="padding:6px 8px;text-align:left;font-size:12px;font-weight:700;color:#dde8f5">${fmt(m.acc)}</td>
+        <td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--mint)">${fmt(m.contrib)}</td>
+        <td style="padding:6px 8px;text-align:left;font-size:11px;color:rgba(0,196,167,0.7)">${fmt(m.ret)}</td>
+      </tr>`).join('');
+
+    // Fee impact: calc what acc would be at fee=0
+    const totalFeeImpact=proj.totalReturn*(proj.fee/(proj.ret||5));
+
+    extraEl.innerHTML=`
+      <div class="card" style="margin-top:0">
+        <div class="ch"><span class="ct"><i class="ti ti-calendar-event" style="margin-left:4px"></i> אבני דרך בצבירה</span></div>
+        <div class="cb" style="padding:0 4px">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr style="border-bottom:1px solid var(--border)">
+              <th style="padding:6px 8px;text-align:right;font-size:11px;color:var(--muted);font-weight:600">גיל</th>
+              <th style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:600">סה"כ</th>
+              <th style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:600">הפקדות</th>
+              <th style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:600">תשואה</th>
+            </tr></thead>
+            <tbody>${milesHtml}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="ch"><span class="ct"><i class="ti ti-receipt" style="margin-left:4px"></i> עלות דמי ניהול</span></div>
+        <div class="cb">
+          <div style="font-size:28px;font-weight:900;color:#fca5a5;font-variant-numeric:tabular-nums;margin-bottom:4px">${fmt(Math.round(totalFeeImpact))}</div>
+          <div style="font-size:12px;color:#8aaac8;margin-bottom:14px">עלות דמי הניהול לאורך ${proj.years} שנות חיסכון</div>
+          <div style="background:rgba(252,165,165,0.08);border:1px solid rgba(252,165,165,0.2);border-radius:8px;padding:10px;font-size:12px;color:#8aaac8;line-height:1.7">
+            <span style="color:#fca5a5;font-weight:700">הורדה ב-0.5%</span> תחסוך כ-${fmt(Math.round(totalFeeImpact*0.4))}<br>
+            <span style="color:#fca5a5;font-weight:700">הורדה ב-1%</span> תחסוך כ-${fmt(Math.round(totalFeeImpact*0.8))}
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function renderTracks(params){
+  const tracks=[
+    {name:'שמרן',ret:3.5,fee:0.9,color:'var(--blue)',cls:''},
+    {name:'מאוזן (מומלץ)',ret:5.5,fee:0.5,color:'var(--mint)',cls:'recommended',badge:true},
+    {name:'מניות',ret:7.5,fee:0.7,color:'#8b5cf6',cls:''},
+  ];
+  const grid=document.getElementById('trackGrid');grid.innerHTML='';
+  const best=Math.max(...tracks.map(t=>projectAccumulation({...params,ret:t.ret,fee:t.fee}).acc));
+  for(const t of tracks){
+    const p=projectAccumulation({...params,ret:t.ret,fee:t.fee});
+    const pct=Math.round((p.acc/best)*100);
+    const card=document.createElement('div');card.className='track-card '+(t.cls||'');
+    card.innerHTML=`${t.badge?'<div class="track-rec-badge">מומלץ</div>':''}<div class="track-name">${t.name}</div><div class="track-return">תשואה ${t.ret}% · דמי ניהול ${t.fee}%</div><div class="track-amount">${fmt(p.acc)}</div><div class="track-pension">קצבה: ${fmt(p.monthlyPension)}/חודש</div><div class="track-bar"><div class="track-fill" style="width:${pct}%;background:${t.color}"></div></div><div class="track-fee">עלות דמי ניהול: ${fmt(p.totalReturn*(t.fee/(t.ret||5)))}</div>`;
+    grid.append(card);
+  }
+}
+
+function renderGap(r){
+  const el=document.getElementById('gapContent');
+  const coverPct=Math.min(100,Math.round((r.monthlyPension/r.targetPension)*100));
+  const gapPos=r.gap>0;
+  el.innerHTML='';
+  const meter=document.createElement('div');meter.className='gap-meter';
+  meter.innerHTML=`<div class="gap-title"><i class="ti ti-target" style="margin-left:4px"></i> פער פנסיוני — כיסוי שכר בפרישה</div>
+  <div class="gap-row">
+    <div class="gap-item"><div class="label">שכר יעד (70%)</div><div class="val">${fmt(r.targetPension)}</div></div>
+    <div class="gap-item"><div class="label">קצבה צפויה</div><div class="val ${gapPos?'warn':'ok'}">${fmt(r.monthlyPension)}</div></div>
+    <div class="gap-item"><div class="label">${gapPos?'חסר':'עודף'}</div><div class="val ${gapPos?'warn':'ok'}">${fmt(Math.abs(r.gap))}</div></div>
+  </div>
+  <div class="gap-track"><div class="gap-fill" style="width:${coverPct}%;background:${gapPos?'#fca5a5':'var(--mint)'}"></div></div>
+  <div class="gap-note">הקצבה הצפויה מכסה ${coverPct}% מהיעד של 70% שכר</div>`;
+  el.append(meter);
+
+  // Advice card
+  const advCard=document.createElement('div');advCard.className='card';
+  let tips=[];
+  if(gapPos){
+    const extraMonthly=Math.ceil(r.gap*r.lifeExp*12/(r.years*12*Math.pow(1+(r.ret-r.fee)/100,r.years/2)));
+    tips=[
+      `<i class="ti ti-bulb" style="color:var(--mint)"></i> כדי לסגור את הפער, הוסף כ-${fmt(extraMonthly)}/חודש להפקדות`,
+      `📈 העלאת התשואה ב-1% (מעבר מסלול) תוסיף כ-${fmt(r.acc*0.15)} לצבירה`,
+      `📉 הורדת דמי ניהול ב-0.5% תחסוך עשרות אלפי שקלים`,
+      `⏰ כל שנת עבודה נוספת מוסיפה כ-${fmt(r.salary*0.14*12)} לצבירה`,
+    ];
+  } else {
+    tips=[
+      `✅ הצבירה הצפויה מכסה את יעד 70% השכר!`,
+      `🔮 בשיעור הנוכחי תפרוש עם ${fmt(r.acc)} שמבטיח קצבה נאה`,
+      `💎 שקול מסלול מניות להגדלה נוספת של הצבירה`,
+    ];
+  }
+  advCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-bulb" style="margin-left:4px"></i> המלצות אישיות</span></div><div class="cb">${tips.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6">${t}</div>`).join('')}</div>`;
+  el.append(advCard);
+
+  // Detailed breakdown
+  const detCard=document.createElement('div');detCard.className='card';
+  detCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-chart-bar" style="margin-left:4px"></i> פירוט מלא</span></div><div class="cb">
+    <div class="info-row"><span class="info-label">צבירה נוכחית</span><span class="info-value">${fmt(r.acc0)}</span></div>
+    <div class="info-row"><span class="info-label">הפקדות חודשיות כיום</span><span class="info-value">${fmt(r.salary*(r.empPct+r.emrPct)/100)}</span></div>
+    <div class="info-row"><span class="info-label">הפקדות מצטברות (${r.years} שנים)</span><span class="info-value">${fmt(r.totalContrib)}</span></div>
+    <div class="info-row"><span class="info-label">תשואה מצטברת</span><span class="info-value" style="color:var(--green)">${fmt(r.totalReturn)}</span></div>
+    <div class="info-row"><span class="info-label">צבירה כוללת בפרישה</span><span class="info-value" style="font-size:16px;color:var(--navy)">${fmt(r.acc)}</span></div>
+    <div class="info-row" style="margin-top:4px"><span class="info-label">חלוקה ל-${r.lifeExp} שנות פרישה</span><span class="info-value">${fmt(r.monthlyPension)}/חודש</span></div>
+  </div>`;
+  el.append(detCard);
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ---- File Upload & Parsing ----
+if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function showPenBanner(type,msg){const b=document.getElementById('penBanner');b.className='parse-banner active '+type;b.innerHTML=msg;}
+
+async function extractSpreadsheetTextPen(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      try{
+        const data=new Uint8Array(e.target.result);
+        if(typeof XLSX!=='undefined'){
+          const wb=XLSX.read(data,{type:'array'});
+          let text='';
+          wb.SheetNames.forEach(name=>{text+=XLSX.utils.sheet_to_csv(wb.Sheets[name])+'\n';});
+          resolve(text);
+        } else {resolve(new TextDecoder().decode(data));}
+      }catch(err){reject(err);}
+    };
+    reader.onerror=()=>reject(new Error('שגיאה בקריאת הקובץ'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handlePensionFile(e){
+  const file=e.target.files[0];if(!file)return;
+  showPenBanner('loading','<div class="spinner-sm"></div>מעבד את הקובץ...');
+  try{
+    let text='';
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(file.type==='application/pdf'||ext==='pdf'){
+      text=await extractPDFTextPen(file);
+    } else if(['csv','xlsx','xls'].includes(ext)){
+      text=await extractSpreadsheetTextPen(file);
+    } else {
+      text=await ocrImagePen(file);
+    }
+    if(!text.trim()){showPenBanner('warn','⚠️ לא ניתן לחלץ טקסט. נסה קובץ אחר.');return;}
+    const fields=extractPensionFields(text);
+    const filled=fillPensionForm(fields);
+    if(filled===0){showPenBanner('warn','⚠️ לא זוהו שדות — ודא שזהו דוח פנסיה.');
+    } else {
+      showPenBanner('ok','✅ זוהו ומולאו '+filled+' שדות — בדוק ותקן לפי הצורך');
+    }
+  }catch(err){showPenBanner('warn','⚠️ שגיאה: '+err.message);}
+}
+
+async function extractPDFTextPen(file){
+  const ab=await file.arrayBuffer();
+  if(typeof pdfjsLib==='undefined')throw new Error('PDF.js לא נטען');
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(ab)}).promise;
+  let text='';
+  for(let i=1;i<=Math.min(pdf.numPages,10);i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    text+=content.items.map(it=>it.str).join(' ')+'\n';
+  }
+  return text;
+}
+
+async function ocrImagePen(file){
+  if(typeof Tesseract==='undefined'){
+    await loadScriptPen('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
+  }
+  showPenBanner('loading','<div class="spinner-sm"></div>מריץ OCR... (כ-30 שניות)');
+  const result=await Tesseract.recognize(file,['heb','eng'],{logger:m=>{}});
+  return result.data.text;
+}
+
+function loadScriptPen(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=res;s.onerror=()=>rej(new Error('נכשל בטעינת '+src));
+    document.head.append(s);
+  });
+}
+
+function findNumPen(text,patterns){
+  for(const p of patterns){
+    const escaped=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=new RegExp(escaped+'[\\s:,]*([\\d,\\.]+)','i');
+    const m=text.match(re);
+    if(m){const n=parseFloat(m[1].replace(/,/g,''));if(!isNaN(n)&&n>0&&n<999999999)return n;}
+  }
+  return null;
+}
+function findPctPen(text,patterns){
+  // Also try signed percentage (negative returns)
+  for(const p of patterns){
+    const escaped=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=new RegExp(escaped+'[^0-9]*?(-?[\\d\\.]+)\\s*%','i');
+    const m=text.match(re);
+    if(m){const n=parseFloat(m[1]);if(!isNaN(n)&&Math.abs(n)<100)return n;}
+  }
+  return null;
+}
+
+function extractPensionFields(raw){
+  const t=raw.replace(/\r/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ');
+  return{
+    saved:findNumPen(t,['יתרה לצבירה','צבירה כוללת','יתרה צבורה','סה"כ צבירה','שווי קופה','יתרה']),
+    salary:findNumPen(t,['שכר מבוטח','שכר ממוצע','שכר ברוטו','שכר בסיס','שכר']),
+    empPct:findPctPen(t,['הפרשת עובד','עובד %','חלק עובד']),
+    emrPct:findPctPen(t,['הפרשת מעסיק','מעסיק %','חלק מעסיק']),
+    ret:findPctPen(t,['תשואה שנתית','תשואה ל','תשואה']),
+    fee:findPctPen(t,['דמי ניהול','ד. ניהול']),
+  };
+}
+
+function fillPensionForm(fields){
+  const map={saved:'pSaved',salary:'pSalary',empPct:'pEmpPct',emrPct:'pEmrPct',ret:'pReturn',fee:'pFee'};
+  let count=0;
+  for(const[k,id]of Object.entries(map)){
+    if(fields[k]!=null&&fields[k]!==0){
+      document.getElementById(id).value=fields[k];
+      document.getElementById(id).style.borderColor='var(--green)';
+      // sync sliders
+      if(id==='pReturn'){document.getElementById('sReturn').value=fields[k];document.getElementById('dReturn').textContent=fields[k]+'%';}
+      if(id==='pFee'){document.getElementById('sFee').value=fields[k];document.getElementById('dFee').textContent=fields[k]+'%';}
+      count++;
+    }
+  }
+  return count;
+}
+
+// Tesseract pre-init for pension tool
+let _pensTessWorker=null;
+(async function preInitTesseractPen(){
+  try{
+    await new Promise(r=>setTimeout(r,3000));
+    if(typeof Tesseract==='undefined'){
+      await loadScriptPen('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
+    }
+    _pensTessWorker=await Tesseract.createWorker(['heb','eng'],1,{logger:()=>{}});
+  }catch(e){}
+})();
+
+// Inflation adjustment
+function getInflationFactor(years){
+  if(!document.getElementById('inflationToggle')?.checked)return 1;
+  return Math.pow(1/1.03,years); // deflate by 3% inflation
+}
+
+// Render what-if analysis
+function renderWhatIf(){
+  const r=_result;if(!r)return;
+  const el=document.getElementById('whatifContent');if(!el)return;
+  
+  const scenarios=[
+    {label:'העלאת הפרשה ב-2% (עובד+מעסיק)',change:{empPct:r.empPct+1,emrPct:r.emrPct+1}},
+    {label:'הורדת דמי ניהול ב-0.5%',change:{fee:Math.max(0,r.fee-0.5)}},
+    {label:'מסלול מניות (תשואה 7.5%)',change:{ret:7.5,fee:0.7}},
+    {label:'פרישה בגיל 70 (3 שנים נוספות)',change:{retire:r.retire+3}},
+    {label:'עליית שכר 3% לשנה (במקום 2%)',change:{raise:3}},
+    {label:'התחלה מגיל 25 (10 שנים מוקדם יותר)',change:{age:Math.max(18,r.age-10),saved:r.acc0/2}},
+  ];
+
+  el.innerHTML='<div class="sensitivity-title">השפעה על הצבירה הסופית בהשוואה לתרחיש הנוכחי</div>';
+  for(const sc of scenarios){
+    const newParams={...r,...sc.change};
+    const newProj=projectAccumulation(newParams);
+    const diff=newProj.acc-r.acc;
+    const pct=Math.round((diff/r.acc)*100);
+    const row=document.createElement('div');row.className='whatif-row';
+    row.innerHTML=`<div class="whatif-label">${sc.label}</div><div class="whatif-delta ${diff>=0?'pos':'neg'}">${diff>=0?'+':''}${fmt(diff)}<span style="font-size:10px;font-weight:500;color:var(--muted)"> (${pct>0?'+':''}${pct}%)</span></div>`;
+    el.append(row);
+  }
+}
+
+// whatif rendered on calculate() and on tab switch
+const _origSwitchTab2=window.switchTab;
+window.switchTab=function(id){
+  _origSwitchTab2(id);
+  if(id==='whatif')try{renderWhatIf();}catch(e){}
+};
+</script><footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="sf-brand">
+      <span class="sf-logo">sc<span>out</span></span>
+      <span class="sf-tagline">הנתונים שלך נשארים אצלך — תמיד</span>
+    </div>
+    <div class="sf-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="dashboard.html">הדשבורד שלי</a>
+      <a href="https://auditera.co" target="_blank">מבית Auditera</a>
+    </div>
+    <div class="sf-copy">© 2026 Scout · <i class="ti ti-lock"></i> פרטיות מלאה</div>
+  </div>
+</footer>
+<script>
+function dlBlob(content,type,filename){
+  const blob=new Blob([content],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function _getPensionData(){
+  const r=_result;
+  if(!r){
+    // Try to build from form values
+    return{
+      salary:gv('pSalary'),age:gv('pAge'),retireAge:gv('pRetireAge'),
+      current:gv('pCurrent'),empPct:gv('pEmpPct'),emrPct:gv('pEmrPct'),
+      sevPct:gv('pSevPct'),studPct:gv('pStudEmp'),studEmrPct:gv('pStudEmr'),
+      retAge:gv('pRetireAge'),ret:null
+    };
+  }
+  return r;
+}
+
+function dlPensionCSV(){
+  const r=_getPensionData();
+  const rows=[
+    ['פרמטר','ערך'],
+    ['שכר חודשי',r.salary||gv('pSalary')],
+    ['גיל נוכחי',r.age||gv('pAge')],
+    ['גיל פרישה',r.retireAge||gv('pRetireAge')],
+    ['צבירה נוכחית',r.current||gv('pCurrent')],
+    ['הפרשת עובד',r.empPct||gv('pEmpPct'),'%'],
+    ['הפרשת מעסיק',r.emrPct||gv('pEmrPct'),'%'],
+    ['פיצויים',r.sevPct||gv('pSevPct'),'%'],
+  ];
+  if(r&&r.projected)rows.push(['צבירה צפויה בפרישה',r.projected]);
+  if(r&&r.monthly)rows.push(['קצבה חודשית משוערת',r.monthly]);
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  dlBlob('﻿'+csv,'text/csv','scout_pension.csv');
+}
+
+function dlPensionExcel(){
+  if(typeof XLSX==='undefined'){alert('Excel לא זמין');return;}
+  try{
+    const r=_getPensionData();
+    const data=[
+      {פרמטר:'שכר חודשי',ערך:r.salary||gv('pSalary')},
+      {פרמטר:'גיל נוכחי',ערך:r.age||gv('pAge')},
+      {פרמטר:'גיל פרישה',ערך:r.retireAge||gv('pRetireAge')},
+      {פרמטר:'צבירה נוכחית',ערך:r.current||gv('pCurrent')},
+      {פרמטר:'הפרשת עובד %',ערך:r.empPct||gv('pEmpPct')},
+      {פרמטר:'הפרשת מעסיק %',ערך:r.emrPct||gv('pEmrPct')},
+      {פרמטר:'פיצויים %',ערך:r.sevPct||gv('pSevPct')},
+    ];
+    if(r&&r.projected)data.push({פרמטר:'צבירה צפויה',ערך:r.projected});
+    if(r&&r.monthly)data.push({פרמטר:'קצבה חודשית',ערך:r.monthly});
+    const ws=XLSX.utils.json_to_sheet(data);
+    ws['!cols']=[{wch:28},{wch:16}];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,'ניתוח פנסיה',ws);
+    XLSX.writeFile(wb,'scout_pension.xlsx');
+  }catch(e){alert('שגיאה: '+e.message);}
+}
+
+function dlPensionPDF(){
+  const r=_getPensionData();
+  const salary=r.salary||gv('pSalary');
+  const age=r.age||gv('pAge');
+  const retAge=r.retireAge||gv('pRetireAge');
+  const current=r.current||gv('pCurrent');
+  const html=`<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><title>Scout — דוח פנסיה</title>
+  <style>body{font-family:Arial,sans-serif;direction:rtl;padding:30px;color:#0f172a;font-size:13px}
+  h1{color:#0f172a;font-size:22px;margin-bottom:4px}
+  .sub{color:#64748b;font-size:12px;margin-bottom:22px}
+  .kpis{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 16px;min-width:130px}
+  .kl{font-size:11px;color:#64748b;margin-bottom:3px}.kv{font-size:20px;font-weight:800}
+  h2{font-size:14px;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin:18px 0 10px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:#0f172a;color:#fff;padding:7px 10px;text-align:right;font-size:11px}
+  td{padding:6px 10px;border-bottom:1px solid #e2e8f0}
+  tr:nth-child(even) td{background:#f8fafc}
+  .footer{margin-top:24px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px}
+  </style></head><body>
+  <h1>Scout — ניתוח פנסיה</h1>
+  <div class="sub">דוח אישי · ${new Date().toLocaleDateString('he-IL')}</div>
+  <div class="kpis">
+    <div class="kpi"><div class="kl">שכר חודשי</div><div class="kv" style="color:#0369a1">₪${(salary||0).toLocaleString()}</div></div>
+    <div class="kpi"><div class="kl">גיל נוכחי</div><div class="kv">${age||'—'}</div></div>
+    <div class="kpi"><div class="kl">גיל פרישה</div><div class="kv">${retAge||67}</div></div>
+    <div class="kpi"><div class="kl">צבירה נוכחית</div><div class="kv" style="color:#15803d">₪${(current||0).toLocaleString()}</div></div>
+    ${r&&r.projected?'<div class="kpi"><div class="kl">צבירה בפרישה</div><div class="kv" style="color:#7c3aed">₪'+Math.round(r.projected).toLocaleString()+'</div></div>':''}
+    ${r&&r.monthly?'<div class="kpi"><div class="kl">קצבה חודשית</div><div class="kv" style="color:#15803d">₪'+Math.round(r.monthly).toLocaleString()+'</div></div>':''}
+  </div>
+  <h2>פרמטרי הפרשה</h2>
+  <table><thead><tr><th>פרמטר</th><th>ערך</th></tr></thead><tbody>
+    <tr><td>הפרשת עובד</td><td>${r.empPct||gv('pEmpPct')}%</td></tr>
+    <tr><td>הפרשת מעסיק</td><td>${r.emrPct||gv('pEmrPct')}%</td></tr>
+    <tr><td>פיצויים</td><td>${r.sevPct||gv('pSevPct')}%</td></tr>
+    <tr><td>קרן השתלמות עובד</td><td>${gv('pStudEmp')}%</td></tr>
+    <tr><td>קרן השתלמות מעסיק</td><td>${gv('pStudEmr')}%</td></tr>
+  </tbody></table>
+  <div class="footer">דוח זה נוצר על ידי Scout · כל הנתונים עובדו מקומית בדפדפן שלך בלבד · scout.auditera.co</div>
+  
+<!-- ACCESS DENIED OVERLAY -->
+<div id="accessDeniedOverlay">
+  <div class="ad-icon"><i class="ti ti-lock"></i></div>
+  <div class="ad-title">אין לך גישה לכלי זה</div>
+  <div class="ad-sub" id="adSub">כלי <strong>פנסיה</strong> אינו כלול במסלול הנוכחי שלך. שדרג כדי לפתוח גישה.</div>
+  <a class="ad-btn-upgrade" href="checkout.html?dept=pension"><i class="ti ti-star" style="margin-left:6px"></i>שדרג עכשיו</a>
+  <button class="ad-btn-back" onclick="history.back()">חזור אחורה</button>
+</div>
+
+
+<script>
+function showAccessDenied(dept, label){
+  var el = document.getElementById('accessDeniedOverlay');
+  if(el) el.classList.add('show');
+  // Update upgrade link with correct dept
+  var btn = document.querySelector('.ad-btn-upgrade');
+  if(btn) btn.href = 'checkout.html?dept=' + dept;
+}
+<\/script>
+
+<\/body><\/html>`;
+  const w=window.open('','_blank');
+  if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400);}
+  else{dlBlob(html,'text/html','scout_pension.html');}
+}
+</script>
+<script id="scout-mobile-nav">
+// ── Hamburger menu ─────────────────────────────────
+function _scoutToggleMenu(){
+  const m=document.getElementById('scoutMobileMenu');
+  if(m)m.classList.toggle('open');
+}
+// ── Scroll reveal ──────────────────────────────────
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.section,.card,.fcard,.step-row,.plan-card-wrap,.dept-card').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+})();
+// ── Auth-aware nav ─────────────────────────────────
+(function(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem('scout_session'));
+    if(s&&s.email){
+      const name=s.name||s.email.split('@')[0];
+      const init=name.charAt(0).toUpperCase();
+      // Replace "התחל בחינם" / "כניסה" btn with avatar
+      document.querySelectorAll('.btn-nav,.nav-cta-link').forEach(btn=>{
+        btn.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#07090f;margin-left:6px">${init}</span>${name.split(' ')[0]}`;
+        btn.href='dashboard.html';
+        btn.style.background='rgba(0,196,167,0.1)';
+        btn.style.border='1px solid rgba(0,196,167,0.25)';
+        btn.style.color='var(--mint)';
+      });
+      // Show dashboard in mobile menu, hide login CTA
+      const mDash=document.getElementById('mNavDash');
+      const mLogin=document.getElementById('mNavLogin');
+      if(mDash) mDash.style.display='block';
+      if(mLogin) mLogin.style.display='none';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+// ── Tool nav + logout ──────────────────────────────
+(function(){
+  var TOOLS={
+    credit: {href:'credit_tool.html', icon:'ti-building-bank', label:'אשראי'},
+    payslip:{href:'payslip_tool.html',icon:'ti-file-text',     label:'שכר'},
+    pension:{href:'pension_tool.html',icon:'ti-shield-check',  label:'פנסיה'},
+  };
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s)return;
+  var depts=[];
+  if(s.plan==='all')depts=['credit','payslip','pension'];
+  else if(s.plan==='duo'&&Array.isArray(s.depts))depts=s.depts;
+  else if(TOOLS[s.plan])depts=[s.plan];
+  if(depts.length<2)return;
+  var grid=document.getElementById('navTools');
+  if(!grid)return;
+  var current=location.pathname.split('/').pop();
+  var html=depts.map(function(d){
+    var t=TOOLS[d];if(!t)return '';
+    var active=(current===t.href)?'active-tool':'';
+    return '<a href="'+t.href+'" class="nav-tool-link '+active+'"><i class="ti '+t.icon+'"></i> '+t.label+'</a>';
+  }).join('');
+  grid.innerHTML=html;
+})();
+
+function _scoutLogout(){
+  sessionStorage.removeItem('scout_session');
+  location.replace('login.html');
+}
+</script>
+
+<!-- ACCESS DENIED OVERLAY -->
+<div id="accessDeniedOverlay">
+  <div class="ad-icon"><i class="ti ti-lock"></i></div>
+  <div class="ad-title">אין לך גישה לכלי זה</div>
+  <div class="ad-sub" id="adSub">כלי <strong>פנסיה</strong> אינו כלול במסלול הנוכחי שלך. שדרג כדי לפתוח גישה.</div>
+  <a class="ad-btn-upgrade" href="checkout.html?dept=pension"><i class="ti ti-star" style="margin-left:6px"></i>שדרג עכשיו</a>
+  <button class="ad-btn-back" onclick="history.back()">חזור אחורה</button>
+</div>
+
+
+<script>
+function scoutNotify(tool){
+  try{
+    var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+    if(!s.email) return;
+    fetch('https://scout-tracker.auditera.workers.dev/track',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event:'tool_run',email:s.email,tool:tool,ran_at:new Date().toISOString()})
+    }).catch(function(){});
+  }catch(e){}
+}
+</script>
+</body></html>

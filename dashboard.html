@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דשבורד — Scout</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--card:#111724;--card2:#161f30;--text:#dde8f5;--muted:#8aaac8;--mint:#00c4a7;--border:rgba(255,255,255,0.09);--red:#ef4444;--green:#10b981;--blue:#3b82f6;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow-x:hidden;font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+
+/* Upgrade toast */
+#upgradedToast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;padding:12px 24px;border-radius:40px;font-size:.875rem;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,196,167,.35);z-index:500;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
+#upgradedToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Nav */
+nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 5vw;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-logo{font-size:1.3rem;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:-.5px}
+.nav-logo span{color:var(--mint)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#009e87);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#07090f;flex-shrink:0}
+.btn-logout{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 12px;color:var(--muted);font-size:.78rem;font-family:Heebo,sans-serif;cursor:pointer;transition:all .2s}
+.btn-logout:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+
+/* Layout */
+.dash-wrap{max-width:1200px;margin:0 auto;padding:32px 5vw}
+
+/* Greeting */
+.greeting{margin-bottom:28px}
+.greeting h1{font-size:1.6rem;font-weight:800;color:var(--text);margin-bottom:4px}
+.greeting p{font-size:.9rem;color:var(--muted)}
+
+/* Plan badge */
+.plan-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700;margin-top:6px}
+.plan-trial{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:#fcd34d}
+.plan-credit{background:rgba(0,196,167,0.12);border:1px solid rgba(0,196,167,0.3);color:#5eead4}
+.plan-bundle{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:#93c5fd}
+.plan-pension{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:#c4b5fd}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.stats-row{grid-template-columns:1fr 1fr}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;border-radius:0 14px 14px 0}
+.stat-card.mint::before{background:var(--mint)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.green::before{background:var(--green)}
+.stat-icon{font-size:1.4rem;margin-bottom:10px}
+.stat-card.mint .stat-icon{color:var(--mint)}
+.stat-card.blue .stat-icon{color:var(--blue)}
+.stat-card.amber .stat-icon{color:var(--amber)}
+.stat-card.green .stat-icon{color:var(--green)}
+.stat-val{font-size:1.6rem;font-weight:800;color:var(--text);line-height:1}
+.stat-lbl{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* Main grid */
+.main-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+
+/* Card */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.9rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--mint)}
+.card-body{padding:16px 20px}
+
+/* Quick tools */
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:500px){.tools-grid{grid-template-columns:1fr 1fr}}
+.tool-btn{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;text-decoration:none;display:block;transition:all .25s;cursor:pointer}
+.tool-btn:hover{background:rgba(0,196,167,0.07);border-color:rgba(0,196,167,0.3);transform:translateY(-2px)}
+.tool-btn i{font-size:1.6rem;color:var(--mint);display:block;margin-bottom:8px}
+.tool-btn span{font-size:.8rem;color:var(--muted);font-weight:600;display:block}
+
+/* History table */
+.history-empty{text-align:center;padding:32px;color:var(--muted);font-size:.875rem}
+.history-empty i{font-size:2.5rem;display:block;margin-bottom:10px;opacity:.4}
+.hist-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.hist-row:last-child{border-bottom:none}
+.hist-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.hist-icon.credit{background:rgba(0,196,167,0.12);color:var(--mint)}
+.hist-icon.payslip{background:rgba(59,130,246,0.12);color:var(--blue)}
+.hist-icon.pension{background:rgba(139,92,246,0.12);color:#a78bfa}
+.hist-body{flex:1}
+.hist-title{font-size:.85rem;font-weight:600;color:var(--text)}
+.hist-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+.hist-badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(0,196,167,0.12);color:var(--mint)}
+
+/* Subscription card */
+.sub-card{background:linear-gradient(135deg,rgba(0,196,167,0.08),rgba(0,158,135,0.04));border:1px solid rgba(0,196,167,0.2);border-radius:16px;padding:20px;margin-bottom:16px}
+.sub-plan-name{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:4px}
+.sub-plan-desc{font-size:.8rem;color:var(--muted);margin-bottom:16px}
+.sub-features{list-style:none;margin-bottom:16px}
+.sub-features li{font-size:.8rem;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.sub-features li i{color:var(--mint);font-size:.9rem}
+.btn-upgrade{width:100%;padding:11px;background:linear-gradient(135deg,var(--mint),#009e87);border:none;border-radius:9px;color:#07090f;font-size:.875rem;font-weight:800;font-family:Heebo,sans-serif;cursor:pointer;text-decoration:none;display:block;text-align:center;transition:opacity .2s}
+.btn-upgrade:hover{opacity:.88}
+.btn-manage{width:100%;padding:9px;background:transparent;border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.8rem;font-family:Heebo,sans-serif;cursor:pointer;text-decoration:none;display:block;text-align:center;margin-top:8px;transition:all .2s}
+.btn-manage:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+
+/* Tips */
+.tip{background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.tip i{color:var(--mint);font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.tip-body p{font-size:.8rem;color:var(--muted);line-height:1.65}
+.tip-body strong{color:var(--text);font-size:.825rem;display:block;margin-bottom:3px}
+
+/* Onboarding wizard */
+.onboarding{background:rgba(0,196,167,0.06);border:1px solid rgba(0,196,167,0.2);border-radius:16px;padding:24px;margin-bottom:24px}
+.onboarding h2{font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:6px}
+.onboarding p{font-size:.85rem;color:var(--muted);margin-bottom:18px}
+.ob-steps{display:flex;flex-direction:column;gap:10px}
+.ob-step{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;text-decoration:none;transition:background .2s}
+.ob-step:hover{background:rgba(255,255,255,0.04)}
+.ob-step-num{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,196,167,0.4);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:var(--mint);flex-shrink:0}
+.ob-step.done .ob-step-num{background:rgba(0,196,167,0.15);border-color:var(--mint)}
+.ob-step-body strong{font-size:.85rem;color:var(--text);display:block}
+.ob-step-body span{font-size:.77rem;color:var(--muted)}
+.ob-dismiss{background:none;border:none;font-size:.78rem;color:var(--muted);cursor:pointer;font-family:Heebo,sans-serif;margin-top:14px;padding:0;text-decoration:underline}
+
+/* Fade in */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.dash-wrap>*{animation:fadeUp .4s ease both}
+.greeting{animation-delay:.05s}.stats-row{animation-delay:.1s}.main-grid{animation-delay:.15s}
+
+/* ── My Dept Cards (prominent) ── */
+.my-tools-section{margin-bottom:20px}
+.my-tools-label{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.my-tools-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.dept-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:800px){.dept-cards{grid-template-columns:1fr}}
+.dept-entry{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:22px 20px;text-decoration:none;display:flex;flex-direction:column;gap:0;
+  transition:all .22s;position:relative;overflow:hidden;
+}
+.dept-entry::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--dept-color,var(--mint)),transparent);
+  opacity:0;transition:opacity .22s;
+}
+.dept-entry:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.35);border-color:rgba(255,255,255,.18)}
+.dept-entry:hover::before{opacity:1}
+.dept-entry-icon{font-size:1.8rem;margin-bottom:12px}
+.dept-entry-name{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:4px}
+.dept-entry-desc{font-size:.8rem;color:var(--muted);line-height:1.55;flex:1;margin-bottom:16px}
+.dept-entry-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--mint),#009e87);
+  color:#07090f;font-size:.82rem;font-weight:800;
+  padding:9px 16px;border-radius:8px;width:fit-content;
+  transition:opacity .15s;
+}
+.dept-entry:hover .dept-entry-btn{opacity:.88}
+
+
+/* ═══ SCOUT UNIFIED NAV ═══ */
+#scoutNav{position:sticky;top:0;z-index:900;background:rgba(7,9,15,0.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;height:62px}
+#scoutNav .nav-inner{max-width:1160px;margin:0 auto;padding:0 5vw;width:100%;display:flex;align-items:center}
+#scoutNav .snav-logo{font-size:20px;font-weight:900;color:#e8f0fa;text-decoration:none;letter-spacing:-0.5px;flex-shrink:0;margin-left:28px}
+#scoutNav .snav-logo span{color:#00c4a7}
+#scoutNav .snav-links{display:flex;align-items:center;gap:2px;flex:1}
+#scoutNav .snav-link{color:rgba(221,232,245,0.6);font-size:14px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:7px;transition:color .15s,background .15s;white-space:nowrap}
+#scoutNav .snav-link:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+#scoutNav .snav-link.active{color:#00c4a7;background:rgba(0,196,167,0.08)}
+#scoutNav .snav-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.snav-btn-login{color:rgba(221,232,245,0.7);font-size:14px;font-weight:500;text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);transition:all .15s;white-space:nowrap}
+.snav-btn-login:hover{color:#e8f0fa;background:rgba(255,255,255,0.07)}
+.snav-btn-reg{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;font-size:13px;font-weight:800;text-decoration:none;padding:7px 16px;border-radius:8px;transition:opacity .15s;white-space:nowrap}
+.snav-btn-reg:hover{opacity:.88}
+.snav-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;text-decoration:none;transition:background .15s}
+.snav-chip:hover{background:rgba(255,255,255,0.08)}
+.snav-chip-av{width:26px;height:26px;border-radius:50%;background:rgba(0,196,167,0.2);color:#00c4a7;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snav-chip-nm{font-size:13px;font-weight:600;color:#e8f0fa}
+.snav-btn-out{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:rgba(221,232,245,0.6);cursor:pointer;padding:6px 12px;font-size:13px;font-family:Heebo,sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s}
+.snav-btn-out:hover{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#f87171}
+#scoutNav .snav-ham{display:none;background:none;border:none;color:#dde8f5;font-size:22px;cursor:pointer;padding:4px;margin-right:auto;align-items:center;justify-content:center}
+@media(max-width:768px){#scoutNav .snav-links,#scoutNav .snav-end{display:none!important}#scoutNav .snav-ham{display:flex!important}}
+.snav-mobile{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.snav-mobile.open{display:flex}
+.snav-mobile a{display:block;padding:14px 24px;font-size:1rem;font-weight:600;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.snav-mobile a:hover{background:rgba(0,196,167,0.1);color:#00c4a7}
+.snav-mobile .snav-m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snav-mobile .snav-m-cta{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+</style>
+
+<style>
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:16px 24px;font-size:1.1rem;font-weight:700;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.mobile-menu a:hover,.mobile-menu a.m-cta{background:rgba(0,196,167,0.1);color:#00c4a7}
+.mobile-menu .m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ham{background:none;border:none;cursor:pointer;padding:6px;color:#dde8f5;font-size:1.3rem;display:none}
+@media(max-width:768px){.ham{display:flex}}
+
+/* ── Footer ─────────────────────────────────────── */
+.site-footer{background:#04060c;border-top:1px solid rgba(255,255,255,0.08);margin-top:48px;padding:28px 5vw}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer-brand{display:flex;flex-direction:column;gap:4px}
+.footer-logo{font-size:1.1rem;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.footer-tagline{font-size:.72rem;color:var(--muted)}
+.footer-links{display:flex;gap:20px;align-items:center}
+.footer-links a{color:rgba(255,255,255,.45);text-decoration:none;font-size:.8rem;transition:color .2s}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:.72rem;color:rgba(255,255,255,.3)}
+@media(max-width:600px){.footer-inner{flex-direction:column;align-items:flex-end;gap:12px}.footer-links{gap:12px}}
+</style>
+<meta name="description" content="Scout — ניתוח פיננסי חכם. בדוק את הנתונים הפיננסיים שלך בפרטיות מלאה.">
+</head>
+<body>
+
+<nav id="scoutNav" data-page="dashboard">
+  <div class="nav-inner">
+    <a href="index.html" class="snav-logo">Scout<span>.</span></a>
+    <div class="snav-links" id="snavLinksGuest">
+      <a href="index.html" class="snav-link" data-nav="index">בית</a>
+      <a href="departments.html" class="snav-link" data-nav="departments">כלים</a>
+      <a href="features.html" class="snav-link" data-nav="features">יכולות</a>
+      <a href="how.html" class="snav-link" data-nav="how">איך עובד</a>
+      <a href="pricing.html" class="snav-link" data-nav="pricing">תמחור</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-links" id="snavLinksUser" style="display:none">
+      <a href="dashboard.html" class="snav-link" data-nav="dashboard">דשבורד</a>
+      <a href="credit_tool.html" class="snav-link" data-nav="credit_tool">אשראי</a>
+      <a href="payslip_tool.html" class="snav-link" data-nav="payslip_tool">שכר</a>
+      <a href="pension_tool.html" class="snav-link" data-nav="pension_tool">פנסיה</a>
+      <a href="account.html" class="snav-link" data-nav="account">חשבון</a>
+      <a href="contact.html" class="snav-link" data-nav="contact">צור קשר</a>
+    </div>
+    <div class="snav-end" id="snavEndGuest">
+      <a href="login.html" class="snav-btn-login">כניסה</a>
+      <a href="login.html#register" class="snav-btn-reg">הרשמה</a>
+    </div>
+    <div class="snav-end" id="snavEndUser" style="display:none">
+      <a href="account.html" class="snav-chip">
+        <div class="snav-chip-av" id="snavAv">א</div>
+        <span class="snav-chip-nm" id="snavNm">משתמש</span>
+      </a>
+      <button class="snav-btn-out" onclick="window._scoutLogout()"><i class="ti ti-logout"></i>יציאה</button>
+    </div>
+  </div>
+  <button class="snav-ham" onclick="window._snavToggle()"><i class="ti ti-menu-2"></i></button>
+</nav>
+<div class="snav-mobile" id="snavMobile">
+  <button class="snav-m-close" onclick="window._snavClose()"><i class="ti ti-x"></i></button>
+  <div id="snavMobGuest">
+    <a href="index.html" onclick="_snavClose()">בית</a>
+    <a href="departments.html" onclick="_snavClose()">כלים</a>
+    <a href="features.html" onclick="_snavClose()">יכולות</a>
+    <a href="how.html" onclick="_snavClose()">איך עובד</a>
+    <a href="pricing.html" onclick="_snavClose()">תמחור</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta">כניסה / הרשמה</a>
+  </div>
+  <div id="snavMobUser" style="display:none">
+    <a href="dashboard.html" onclick="_snavClose()">דשבורד</a>
+    <a href="credit_tool.html" onclick="_snavClose()">כלי אשראי</a>
+    <a href="payslip_tool.html" onclick="_snavClose()">כלי שכר</a>
+    <a href="pension_tool.html" onclick="_snavClose()">כלי פנסיה</a>
+    <a href="account.html" onclick="_snavClose()">חשבון</a>
+    <a href="contact.html" onclick="_snavClose()">צור קשר</a>
+    <a href="legal.html" onclick="_snavClose()">משפטי</a>
+    <a href="login.html" class="snav-m-cta" onclick="sessionStorage.removeItem('scout_session')">יציאה</a>
+  </div>
+</div>
+
+
+
+<div id="upgradedToast"><i class="ti ti-check-circle"></i> <span id="toastMsg">המנוי שלך עודכן בהצלחה!</span></div>
+<div class="dash-wrap">
+
+  <!-- ONBOARDING (shown after first register) -->
+  <div class="onboarding" id="onboardingBox" style="display:none">
+    <h2>🎉 ברוך הבא ל-Scout!</h2>
+    <p>כמה צעדים קטנים כדי להתחיל לחסוך:</p>
+    <div class="ob-steps">
+      <a href="credit_tool.html" class="ob-step">
+        <div class="ob-step-num">1</div>
+        <div class="ob-step-body">
+          <strong>נתח את תנועות הבנק שלך</strong>
+          <span>גרור קובץ Excel מהבנק — יקח דקה</span>
+        </div>
+        <i class="ti ti-arrow-left" style="color:var(--muted);margin-right:auto"></i>
+      </a>
+      <a href="payslip_tool.html" class="ob-step">
+        <div class="ob-step-num">2</div>
+        <div class="ob-step-body">
+          <strong>בדוק את תלוש השכר שלך</strong>
+          <span>גלה אם מנוכים לך יותר ממה שצריך</span>
+        </div>
+        <i class="ti ti-arrow-left" style="color:var(--muted);margin-right:auto"></i>
+      </a>
+      <a href="pension_tool.html" class="ob-step">
+        <div class="ob-step-num">3</div>
+        <div class="ob-step-body">
+          <strong>בדוק את מצב הפנסיה שלך</strong>
+          <span>חשב כמה תקבל בפרישה ומה הפער</span>
+        </div>
+        <i class="ti ti-arrow-left" style="color:var(--muted);margin-right:auto"></i>
+      </a>
+    </div>
+    <button class="ob-dismiss" onclick="dismissOnboarding()">הסתר — אני מכיר את הכלים</button>
+  </div>
+
+  <!-- GREETING -->
+  <div class="greeting">
+    <h1><span id="greetTime">שלום</span>, <span id="greetName">משתמש</span> 👋</h1>
+    <p id="greetDate"></p>
+    <div class="plan-badge plan-trial" id="planBadge"><i class="ti ti-star"></i> בסיסי</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card mint">
+      <div class="stat-icon"><i class="ti ti-chart-bar"></i></div>
+      <div class="stat-val" id="statAnalyses">0</div>
+      <div class="stat-lbl">ניתוחים שבוצעו</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon"><i class="ti ti-calendar-month"></i></div>
+      <div class="stat-val" id="statDays">-</div>
+      <div class="stat-lbl">ימים במערכת</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-icon"><i class="ti ti-coin"></i></div>
+      <div class="stat-val" id="statSaved">₪0</div>
+      <div class="stat-lbl">חיסכון שזוהה</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon"><i class="ti ti-shield-check"></i></div>
+      <div class="stat-val" id="statAlerts">0</div>
+      <div class="stat-lbl">חריגות שנמצאו</div>
+    </div>
+  </div>
+
+
+  <!-- MY DEPT TOOLS — prominent cards -->
+  <div class="my-tools-section" id="myToolsSection" style="display:none">
+    <div class="my-tools-label"><i class="ti ti-bolt"></i> הכלים שלי</div>
+    <div class="dept-cards" id="deptCardsGrid"></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <div>
+      <!-- QUICK TOOLS -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-bolt"></i> כלים מהירים</div>
+        </div>
+        <div class="card-body">
+          <div class="tools-grid" id="toolsGrid">
+            <!-- dept tools inserted by renderDeptTools() -->
+            <a href="credit_tool.html" class="tool-btn">
+              <i class="ti ti-building-bank"></i>
+              <span>כלי אשראי</span>
+            </a>
+            <a href="departments.html" class="tool-btn">
+              <i class="ti ti-layout-grid"></i>
+              <span>כל הכלים</span>
+            </a>
+            <a href="account.html" class="tool-btn">
+              <i class="ti ti-settings"></i>
+              <span>הגדרות</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-history"></i> ניתוחים אחרונים</div>
+          <span style="font-size:.75rem;color:var(--muted)">נשמר מקומית</span>
+        </div>
+        <div class="card-body" id="historyBody">
+          <div class="history-empty">
+            <i class="ti ti-inbox"></i>
+            עדיין לא בוצעו ניתוחים.<br>
+            <a href="departments.html" style="color:var(--mint);text-decoration:none;margin-top:8px;display:inline-block">התחל עכשיו →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <!-- SUBSCRIPTION -->
+      <div class="sub-card">
+        <div class="sub-plan-name" id="subPlanName">בסיסי</div>
+        <div class="sub-plan-desc" id="subPlanDesc">גישה מוגבלת לכל הכלים</div>
+        <ul class="sub-features" id="subFeatures"></ul>
+        <a href="upgrade.html" class="btn-upgrade" id="btnUpgrade"><i class="ti ti-star" style="margin-left:6px"></i>שדרג עכשיו</a>
+        <a href="account.html" class="btn-manage"><i class="ti ti-settings" style="margin-left:6px"></i>נהל חשבון</a>
+      </div>
+
+      <!-- TIPS -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="ti ti-bulb"></i> טיפים</div>
+        </div>
+        <div class="card-body">
+          <div class="tip">
+            <i class="ti ti-search"></i>
+            <div class="tip-body">
+              <strong>חפש מנויים נסתרים</strong>
+              <p>ב-70% מהמקרים מוצאים לפחות מנוי אחד שנשכח — ממוצע ₪85/חודש</p>
+            </div>
+          </div>
+          <div class="tip">
+            <i class="ti ti-certificate"></i>
+            <div class="tip-body">
+              <strong>החזר מס שכר</strong>
+              <p>אם שילמת יותר מס ממה שחייב, ניתן לתבוע החזר עד 6 שנים אחורה</p>
+            </div>
+          </div>
+          <div class="tip">
+            <i class="ti ti-trending-up"></i>
+            <div class="tip-body">
+              <strong>דמי ניהול בפנסיה</strong>
+              <p>הפרש של 0.5% בדמי ניהול = הפרש של מאות אלפי ₪ בפרישה</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SESSION_KEY='scout_session';
+const USERS_KEY='scout_users_v1';
+
+// ── Auth guard ──────────────────────────────────────
+let _user=null;
+try{_user=JSON.parse(sessionStorage.getItem(SESSION_KEY));}catch(e){}
+if(!_user||!_user.email){location.replace('login.html?redirect=dashboard.html');throw 0;}
+
+// ── Populate UI ─────────────────────────────────────
+const name=_user.name||_user.email.split('@')[0];
+document.getElementById('greetName').textContent=name;
+var sn=document.getElementById('snavNm');if(sn)sn.textContent=name.split(' ')[0];
+var sa=document.getElementById('snavAv');if(sa)sa.textContent=name.charAt(0).toUpperCase();
+
+// Date greeting
+const h=new Date().getHours();
+const timeGreet=h<12?'בוקר טוב':h<17?'צהריים טובים':'ערב טוב';
+document.getElementById('greetDate').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('greetTime').textContent=timeGreet;
+
+// ── Merge session with localStorage (always use freshest plan data) ──
+(function(){
+  try{
+    const users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
+    const lu=users.find(u=>u.email===_user.email);
+    if(lu&&lu.plan){
+      _user.plan=lu.plan;
+      _user.depts=lu.depts||[];
+      _user.planTier=lu.planTier||lu.plan;
+      _user.planDate=lu.planDate||null;
+      sessionStorage.setItem(SESSION_KEY,JSON.stringify(_user));
+    }
+  }catch(e){}
+})();
+
+// Plan badge + subscription card
+const plan=_user.plan||'trial';
+const depts=Array.isArray(_user.depts)?_user.depts:[];
+const DEPT_NAMES={credit:'אשראי ועו\"ש',payslip:'תלוש שכר',pension:'פנסיה'};
+const planMap={trial:{cls:'plan-trial',txt:'בסיסי',icon:'ti-star'},credit:{cls:'plan-credit',txt:'מסלול אשראי',icon:'ti-building-bank'},payslip:{cls:'plan-credit',txt:'מסלול שכר',icon:'ti-file-text'},pension:{cls:'plan-pension',txt:'מסלול פנסיה',icon:'ti-shield-check'},duo:{cls:'plan-bundle',txt:'שתי מחלקות',icon:'ti-buildings'},all:{cls:'plan-bundle',txt:'חבילה מלאה',icon:'ti-package'},bundle:{cls:'plan-bundle',txt:'מסלול מלא',icon:'ti-package'}};
+const pm=planMap[plan]||planMap.trial;
+const badge=document.getElementById('planBadge');
+badge.className='plan-badge '+pm.cls;
+badge.innerHTML='<i class="ti '+pm.icon+'"></i> '+pm.txt;
+
+// ── Subscription card ──
+(function(){
+  const subName=document.getElementById('subPlanName');
+  const subDesc=document.getElementById('subPlanDesc');
+  const subFeat=document.getElementById('subFeatures');
+  const btnUp=document.getElementById('btnUpgrade');
+  subName.textContent=pm.txt;
+
+  if(plan==='trial'){
+    subDesc.textContent='גישה מוגבלת — שדרג כדי לפתוח את הכלים';
+    subFeat.innerHTML='<li><i class="ti ti-x" style="color:#ef4444"></i>ניתוח אשראי</li><li><i class="ti ti-x" style="color:#ef4444"></i>ניתוח תלוש שכר</li><li><i class="ti ti-x" style="color:#ef4444"></i>ניתוח פנסיה</li>';
+    btnUp.href='upgrade.html';
+    btnUp.innerHTML='<i class="ti ti-star" style="margin-left:6px"></i>שדרג עכשיו';
+  } else {
+    // Build dept list
+    let activeDepts=[];
+    if(plan==='all'||plan==='bundle') activeDepts=['credit','payslip','pension'];
+    else if(plan==='duo') activeDepts=depts;
+    else if(DEPT_NAMES[plan]) activeDepts=[plan];
+
+    const dateStr=_user.planDate?new Date(_user.planDate).toLocaleDateString('he-IL'):'';
+    subDesc.textContent='גישה מלאה'+(dateStr?' · מאז '+dateStr:'');
+
+    let feats=activeDepts.map(d=>'<li><i class="ti ti-check"></i>'+DEPT_NAMES[d]+'</li>').join('');
+    feats+='<li><i class="ti ti-check"></i>היסטוריית ניתוחים</li>';
+    feats+='<li><i class="ti ti-check"></i>ייצוא PDF מלא</li>';
+    subFeat.innerHTML=feats;
+
+    if(plan==='all'||plan==='bundle'){
+      btnUp.href='account.html';
+      btnUp.innerHTML='<i class="ti ti-settings" style="margin-left:6px"></i>נהל מנוי';
+    } else {
+      btnUp.href='upgrade.html';
+      btnUp.innerHTML='<i class="ti ti-arrow-up-circle" style="margin-left:6px"></i>שדרג מסלול';
+    }
+  }
+})();
+
+// Plan-aware tools grid
+renderDeptTools();
+
+// ── Upgraded toast ──
+(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get('upgraded')==='1'){
+    var t=document.getElementById('upgradedToast');
+    if(t){
+      var planLabel=pm.txt||'המנוי שלך';
+      document.getElementById('toastMsg').textContent='שדרגת ל'+planLabel+' בהצלחה!';
+      setTimeout(function(){t.classList.add('show');},300);
+      setTimeout(function(){t.classList.remove('show');},4000);
+      history.replaceState({},'',location.pathname);
+    }
+  }
+})();
+
+// Days in system
+const users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
+const dbUser=users.find(u=>u.email===_user.email);
+if(dbUser&&dbUser.createdAt){
+  const days=Math.floor((Date.now()-new Date(dbUser.createdAt))/86400000);
+  document.getElementById('statDays').textContent=days===0?'היום':days+'d';
+}
+
+// Analysis history from localStorage
+const analyses=JSON.parse(localStorage.getItem('scout_analyses_'+_user.email)||'[]');
+document.getElementById('statAnalyses').textContent=analyses.length;
+
+// Render history
+const hbody=document.getElementById('historyBody');
+if(analyses.length){
+  const typeMap={credit:{icon:'ti-building-bank',cls:'credit',lbl:'ניתוח אשראי'},payslip:{icon:'ti-file-text',cls:'payslip',lbl:'תלוש שכר'},pension:{icon:'ti-shield-check',cls:'pension',lbl:'פנסיה'}};
+  hbody.innerHTML='';
+  analyses.slice(-6).reverse().forEach(a=>{
+    const t=typeMap[a.type]||typeMap.credit;
+    const row=document.createElement('div');
+    row.className='hist-row';
+    row.innerHTML=`<div class="hist-icon ${t.cls}"><i class="ti ${t.icon}"></i></div><div class="hist-body"><div class="hist-title">${a.title||t.lbl}</div><div class="hist-meta">${new Date(a.date).toLocaleDateString('he-IL')} ${a.meta||''}</div></div><span class="hist-badge">${t.lbl}</span>`;
+    hbody.append(row);
+  });
+}
+
+// Fake saved/alerts for demo
+const saved=parseInt(localStorage.getItem('scout_saved_'+_user.email)||'0');
+const alerts=parseInt(localStorage.getItem('scout_alerts_'+_user.email)||'0');
+document.getElementById('statSaved').textContent=saved?'₪'+saved.toLocaleString():'₪0';
+document.getElementById('statAlerts').textContent=alerts;
+
+// ── Onboarding ──────────────────────────────────────
+const isNewUser=new URLSearchParams(location.search).get('onboarding')==='1';
+const dismissed=localStorage.getItem('scout_ob_dismissed_'+_user.email);
+if(isNewUser&&!dismissed){
+  document.getElementById('onboardingBox').style.display='block';
+}
+function dismissOnboarding(){
+  localStorage.setItem('scout_ob_dismissed_'+_user.email,'1');
+  document.getElementById('onboardingBox').style.display='none';
+}
+
+// ── Logout ──────────────────────────────────────────
+
+function renderDeptTools(){
+  var s;
+  try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s) return;
+  var depts = [];
+  if(s.plan==='all') depts=['credit','payslip','pension'];
+  else if(s.plan==='duo' && Array.isArray(s.depts)) depts=s.depts;
+  else if(s.plan==='credit') depts=['credit'];
+  else if(s.plan==='payslip') depts=['payslip'];
+  else if(s.plan==='pension') depts=['pension'];
+  
+  var DEPT_CFG = {
+    credit:  {
+      href:'credit_tool.html', icon:'ti-building-bank', label:'ניתוח אשראי ועו"ש',
+      desc:'גלה חיובים כפולים, מנויים נשכחים ואנומליות מתנועות הבנק שלך', color:'#00c4a7',
+      emoji:'🏦'
+    },
+    payslip: {
+      href:'payslip_tool.html', icon:'ti-file-text', label:'ניתוח תלוש שכר',
+      desc:'ניתוח מס, ביטוח לאומי ופנסיה — ודא שאתה מקבל את מה שמגיע לך', color:'#3b82f6',
+      emoji:'📋'
+    },
+    pension: {
+      href:'pension_tool.html', icon:'ti-shield-check', label:'ניתוח פנסיה וביטוחים',
+      desc:'בדוק דמי ניהול, מסלול השקעה ותחזית צבירה עד פרישה', color:'#a78bfa',
+      emoji:'🛡️'
+    },
+  };
+
+  // ── Big cards ──────────────────────────────────────────
+  var bigGrid = document.getElementById('deptCardsGrid');
+  var section = document.getElementById('myToolsSection');
+  if(bigGrid && depts.length){
+    var bigHtml = depts.map(function(d){
+      var c=DEPT_CFG[d]; if(!c)return '';
+      return '<a href="'+c.href+'" class="dept-entry" style="--dept-color:'+c.color+'">'+
+        '<div class="dept-entry-icon"><i class="ti '+c.icon+'" style="color:'+c.color+'"></i></div>'+
+        '<div class="dept-entry-name">'+c.label+'</div>'+
+        '<div class="dept-entry-desc">'+c.desc+'</div>'+
+        '<div class="dept-entry-btn"><i class="ti ti-arrow-left"></i> כנס לכלי</div>'+
+      '</a>';
+    }).join('');
+    bigGrid.innerHTML=bigHtml;
+    if(section) section.style.display='block';
+  }
+
+  // ── Quick tools (small) ────────────────────────────────
+  var grid = document.getElementById('toolsGrid');
+  if(!grid) return;
+  var SMALL_CFG = {
+    credit:  {href:'credit_tool.html',  icon:'ti-building-bank',  label:'אשראי'},
+    payslip: {href:'payslip_tool.html', icon:'ti-file-text',      label:'שכר'},
+    pension: {href:'pension_tool.html', icon:'ti-shield-check',   label:'פנסיה'},
+  };
+  var html='';
+  for(var d of depts){
+    var c=SMALL_CFG[d];
+    if(c) html+='<a href="'+c.href+'" class="tool-btn"><i class="ti '+c.icon+'"></i><span>'+c.label+'</span></a>';
+  }
+  grid.insertAdjacentHTML('afterbegin', html);
+}
+function doLogout(){
+  sessionStorage.removeItem(SESSION_KEY);
+  location.replace('index.html');
+}
+</script>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">sc<span style="color:var(--mint)">out</span></span>
+      <span class="footer-tagline">הנתונים שלך נשארים אצלך — תמיד</span>
+    </div>
+    <div class="footer-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="account.html">החשבון שלי</a>
+      <a href="https://auditera.co" target="_blank">מבית Auditera</a>
+    </div>
+    <div class="footer-copy">© 2026 Scout · <span style="color:var(--mint)">🔒</span> פרטיות מלאה</div>
+  </div>
+</footer>
+<script>/* SCOUT NAV INIT */
+(function(){
+  var SK='scout_session';
+  var s=null;try{s=JSON.parse(sessionStorage.getItem(SK));}catch(e){}
+  var li=s&&s.loggedIn;
+  var gL=document.getElementById('snavLinksGuest');
+  var uL=document.getElementById('snavLinksUser');
+  var gE=document.getElementById('snavEndGuest');
+  var uE=document.getElementById('snavEndUser');
+  var mG=document.getElementById('snavMobGuest');
+  var mU=document.getElementById('snavMobUser');
+  if(li){
+    if(gL)gL.style.display='none';
+    if(uL)uL.style.display='flex';
+    if(gE)gE.style.display='none';
+    if(uE)uE.style.display='flex';
+    if(mG)mG.style.display='none';
+    if(mU)mU.style.display='block';
+    var nm=s.name||s.email||'';
+    var init=nm.trim()?nm.trim()[0].toUpperCase():'?';
+    var av=document.getElementById('snavAv');var nn=document.getElementById('snavNm');
+    if(av)av.textContent=init;
+    if(nn)nn.textContent=nm.split(' ')[0];
+  }
+  var pg=document.getElementById('scoutNav');
+  if(pg&&pg.dataset.page){
+    document.querySelectorAll('[data-nav="'+pg.dataset.page+'"]').forEach(function(a){a.classList.add('active');});
+  }
+  window._snavToggle=function(){document.getElementById('snavMobile').classList.toggle('open');};
+  window._snavClose=function(){document.getElementById('snavMobile').classList.remove('open');};
+  window._scoutLogout=function(){sessionStorage.removeItem(SK);location.href='index.html';};
+  window.doLogout=window._scoutLogout;
+  window._scoutToggleMenu=window._snavToggle;
+})();</script>
+</body>
+</html>

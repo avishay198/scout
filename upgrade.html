@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout — שדרוג מנוי</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<script>
+(function(){
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s||!s.loggedIn){location.replace('login.html?redirect=upgrade.html');return;}
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--card:#111724;--card2:#0d1420;
+  --text:#dde8f5;--muted:#8aaac8;--faint:#3a5068;
+  --mint:#00c4a7;--mint-d:#009e87;
+  --border:rgba(255,255,255,0.08);--rad:14px;
+}
+body{overflow-x:hidden;font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 24px}
+.nav-inner{max-width:860px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:600;transition:color .2s}
+.nav-back:hover{color:var(--text)}
+.nav-logo{font-size:1.4rem;font-weight:900;letter-spacing:-1px}
+.nav-logo span{color:var(--mint)}
+
+/* PAGE */
+.page{max-width:800px;margin:0 auto;padding:40px 20px 80px}
+
+/* CURRENT PLAN BANNER */
+.current-banner{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:20px 24px;margin-bottom:36px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cb-left{display:flex;align-items:center;gap:14px}
+.cb-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.cb-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.cb-plan{font-size:1.05rem;font-weight:800}
+.cb-depts{font-size:.8rem;color:var(--muted);margin-top:2px}
+.cb-right{font-size:.8rem;color:var(--muted)}
+.cb-price{font-size:1.3rem;font-weight:900;color:var(--mint)}
+.cb-price small{font-size:.75rem;font-weight:500;color:var(--muted)}
+
+/* SECTION TITLE */
+.section-title{font-size:1.3rem;font-weight:800;margin-bottom:6px}
+.section-sub{font-size:.875rem;color:var(--muted);margin-bottom:24px}
+
+/* UPGRADE CARDS */
+.upgrade-grid{display:grid;gap:16px}
+.uc{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:24px;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.uc:hover{border-color:rgba(0,196,167,.4);box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.uc.best{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 8px 32px rgba(0,196,167,.12)}
+.uc-badge{position:absolute;top:0;right:0;background:var(--mint);color:#07090f;font-size:10px;font-weight:800;letter-spacing:1px;padding:5px 14px;border-radius:0 var(--rad) 0 10px}
+.uc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.uc-name{font-size:1.05rem;font-weight:800;margin-bottom:4px}
+.uc-desc{font-size:.8rem;color:var(--muted)}
+.uc-price-wrap{text-align:left;flex-shrink:0}
+.uc-price{font-size:2rem;font-weight:900;color:var(--mint);line-height:1}
+.uc-price sup{font-size:.85rem;font-weight:600;vertical-align:top;margin-top:.35rem}
+.uc-price-mo{font-size:.7rem;color:var(--muted);text-align:center}
+.uc-save{font-size:.7rem;font-weight:700;color:var(--mint);text-align:center;min-height:14px}
+.uc-features{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.uc-feat{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.uc-feat i{color:var(--mint);font-size:1rem;flex-shrink:0}
+.uc-feat .dept-tag{background:rgba(0,196,167,.1);color:var(--mint);border:1px solid rgba(0,196,167,.2);border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.uc-feat .new-tag{background:rgba(59,130,246,.1);color:#93c5fd;border:1px solid rgba(59,130,246,.2);border-radius:20px;padding:2px 8px;font-size:.7rem;font-weight:700;margin-right:4px}
+.btn-upgrade-plan{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--mint),var(--mint-d));color:#07090f;font-family:'Heebo',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:opacity .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-upgrade-plan:hover{opacity:.9;transform:translateY(-1px)}
+.btn-upgrade-plan.secondary{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-upgrade-plan.secondary:hover{border-color:var(--muted)}
+
+/* ALREADY MAX */
+.max-state{text-align:center;padding:48px 24px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad)}
+.max-icon{width:64px;height:64px;border-radius:50%;background:rgba(0,196,167,.12);border:2px solid rgba(0,196,167,.25);display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--mint);margin:0 auto 16px}
+.max-title{font-size:1.2rem;font-weight:800;margin-bottom:8px}
+.max-sub{font-size:.875rem;color:var(--muted);margin-bottom:24px}
+.btn-dash{background:var(--mint);color:#07090f;padding:12px 28px;border-radius:10px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s}
+.btn-dash:hover{opacity:.88}
+
+/* GUARANTEE */
+.guarantee{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.8rem;color:var(--muted);margin-top:28px}
+
+@media(max-width:580px){
+  .current-banner{flex-direction:column;align-items:flex-start}
+  .uc-top{flex-direction:column}
+  .uc-price-wrap{text-align:right}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="dashboard.html" class="nav-back"><i class="ti ti-arrow-right"></i> חזרה לדשבורד</a>
+    <a href="index.html" class="nav-logo">Scout<span>.</span></a>
+    <div style="width:80px"></div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- CURRENT PLAN BANNER -->
+  <div class="current-banner" id="currentBanner">
+    <div class="cb-left">
+      <div class="cb-icon" id="cbIcon" style="background:rgba(0,196,167,.1)">
+        <i class="ti ti-star" style="color:var(--mint)"></i>
+      </div>
+      <div>
+        <div class="cb-label">המסלול הנוכחי שלך</div>
+        <div class="cb-plan" id="cbPlan">בסיסי</div>
+        <div class="cb-depts" id="cbDepts">גישה מוגבלת</div>
+      </div>
+    </div>
+    <div class="cb-right">
+      <div class="cb-price" id="cbPrice"><span>₪0</span> <small>/חודש</small></div>
+    </div>
+  </div>
+
+  <!-- UPGRADE OPTIONS (injected by JS) -->
+  <div id="upgradeContent"></div>
+
+  <div class="guarantee">
+    <i class="ti ti-shield-check"></i>
+    ביטול בכל עת
+  </div>
+</div>
+
+<script>
+const SESSION_KEY = 'scout_session';
+var _sess;
+try{_sess=JSON.parse(sessionStorage.getItem(SESSION_KEY));}catch(e){}
+if(!_sess||!_sess.loggedIn){location.replace('login.html');throw '';}
+
+const plan  = _sess.plan  || 'trial';
+const depts = Array.isArray(_sess.depts) ? _sess.depts : [];
+
+const DEPT_NAMES = {credit:'אשראי ועו"ש', payslip:'תלוש שכר', pension:'פנסיה'};
+const DEPT_ICONS = {credit:'ti-building-bank', payslip:'ti-file-text', pension:'ti-shield-check'};
+const DEPT_COLORS= {credit:'#00c4a7', payslip:'#3b82f6', pension:'#a78bfa'};
+
+const PLAN_PRICES = {trial:0, single:29, credit:29, payslip:29, pension:29, duo:49, all:69, bundle:69};
+const PLAN_LABELS = {trial:'בסיסי', credit:'מסלול אשראי', payslip:'מסלול שכר', pension:'מסלול פנסיה', duo:'שתי מחלקות', all:'חבילה מלאה', bundle:'חבילה מלאה'};
+
+// ── Populate current plan banner ──────────────────────────
+(function(){
+  const price = PLAN_PRICES[plan] ?? 0;
+  const label = PLAN_LABELS[plan] || 'בסיסי';
+
+  document.getElementById('cbPlan').textContent = label;
+  document.getElementById('cbPrice').innerHTML = '<span>₪'+price+'</span> <small>/חודש</small>';
+
+  // Dept description
+  let deptsStr = 'גישה מוגבלת';
+  if(plan==='all'||plan==='bundle') deptsStr = 'אשראי · תלוש שכר · פנסיה';
+  else if(plan==='duo') deptsStr = depts.map(d=>DEPT_NAMES[d]||d).join(' · ');
+  else if(DEPT_NAMES[plan]) deptsStr = DEPT_NAMES[plan];
+  document.getElementById('cbDepts').textContent = deptsStr;
+
+  // Icon color
+  const col = plan==='trial' ? '#fcd34d' : plan==='all'||plan==='bundle' ? '#00c4a7' : DEPT_COLORS[plan] || DEPT_COLORS[depts[0]] || '#00c4a7';
+  const icon = plan==='trial' ? 'ti-star' : plan==='all'||plan==='bundle' ? 'ti-package' : plan==='duo' ? 'ti-buildings' : DEPT_ICONS[plan] || 'ti-star';
+  document.getElementById('cbIcon').style.background = col+'22';
+  document.getElementById('cbIcon').innerHTML = '<i class="ti '+icon+'" style="color:'+col+'"></i>';
+})();
+
+// ── Build upgrade options ─────────────────────────────────
+function allDepts(){ return ['credit','payslip','pension']; }
+
+function deptTags(arr){
+  return arr.map(d=>'<span class="dept-tag">'+DEPT_NAMES[d]+'</span>').join(' ');
+}
+
+function upgradeCard({tier, name, price, oldPrice, save, desc, features, badge, isBest, checkoutParam}){
+  const saveHtml = save ? '<div class="uc-save">חיסכון של ₪'+save+'/חודש</div>' : '<div class="uc-save"></div>';
+  const origHtml = oldPrice ? '<div style="font-size:.7rem;color:var(--faint);text-decoration:line-through;text-align:center">₪'+oldPrice+'</div>' : '';
+  const badgeHtml = badge ? '<div class="uc-badge">'+badge+'</div>' : '';
+  const featHtml = features.map(f=>'<div class="uc-feat"><i class="ti ti-check"></i><span>'+f+'</span></div>').join('');
+  return `
+<div class="uc${isBest?' best':''}">
+  ${badgeHtml}
+  <div class="uc-top">
+    <div>
+      <div class="uc-name">${name}</div>
+      <div class="uc-desc">${desc}</div>
+    </div>
+    <div class="uc-price-wrap">
+      ${origHtml}
+      <div class="uc-price"><sup>₪</sup>${price}</div>
+      <div class="uc-price-mo">לחודש</div>
+      ${saveHtml}
+    </div>
+  </div>
+  <div class="uc-features">${featHtml}</div>
+  <button class="btn-upgrade-plan${isBest?'':' secondary'}" onclick="goUpgrade('${checkoutParam}')">
+    <i class="ti ti-arrow-left"></i> שדרג ל${name}
+  </button>
+</div>`;
+}
+
+function goUpgrade(param){
+  location.href = 'checkout.html?' + param;
+}
+
+function renderUpgrade(){
+  const el = document.getElementById('upgradeContent');
+
+  // ── Already on max plan ──
+  if(plan==='all'||plan==='bundle'){
+    el.innerHTML = `
+<div class="max-state">
+  <div class="max-icon"><i class="ti ti-trophy"></i></div>
+  <div class="max-title">אתה כבר בחבילה המלאה!</div>
+  <div class="max-sub">יש לך גישה לכל 3 כלי הניתוח של Scout.<br>תוכל לנהל את המנוי שלך מדף החשבון.</div>
+  <a href="dashboard.html" class="btn-dash"><i class="ti ti-layout-dashboard"></i> לדשבורד שלי</a>
+</div>`;
+    return;
+  }
+
+  let cards = [];
+
+  // ── Trial → show all 3 options ──
+  if(plan==='trial'){
+    el.innerHTML = '<div class="section-title">בחר מסלול</div><div class="section-sub">ביטול בכל עת</div>';
+    cards.push(upgradeCard({
+      name:'מחלקה אחת', price:29, desc:'ניתוח ממוקד במחלקה אחת',
+      features:['בחר מחלקה אחת: '+deptTags(allDepts()),'ניתוח מלא + גרפים','היסטוריית ניתוחים','ייצוא PDF'],
+      checkoutParam:'tier=single', isBest:false
+    }));
+    cards.push(upgradeCard({
+      name:'שתי מחלקות', price:49, oldPrice:58, save:9, badge:'הכי פופולרי', desc:'שני כלים לבחירתך במחיר מוזל',
+      features:['בחר 2 מחלקות: '+deptTags(allDepts()),'חיסכון של ₪9 לעומת שני מסלולים נפרדים','כל היכולות המלאות'],
+      checkoutParam:'tier=duo', isBest:true
+    }));
+    cards.push(upgradeCard({
+      name:'חבילה מלאה', price:69, oldPrice:87, save:18, desc:'גישה לכל 3 המחלקות',
+      features:['כל המחלקות: '+deptTags(allDepts()),'חיסכון של ₪18 לעומת רכישה נפרדת','<span class="new-tag">מלא</span> עדיפות בתמיכה'],
+      checkoutParam:'tier=all', isBest:false
+    }));
+  }
+
+  // ── Single dept → offer duo and all ──
+  else if(plan==='credit'||plan==='payslip'||plan==='pension'){
+    const currentDept = plan;
+    const otherDepts = allDepts().filter(d=>d!==currentDept);
+    el.innerHTML = '<div class="section-title">הוסף מחלקות</div><div class="section-sub">שדרג ובחר את המחלקות הנוספות שמעניינות אותך</div>';
+    cards.push(upgradeCard({
+      name:'שתי מחלקות', price:49, oldPrice:58, save:9, badge:'הכי משתלם', desc:'הוסף מחלקה נוספת במחיר מוזל',
+      features:[
+        'ממשיך עם: '+deptTags([currentDept]),
+        'הוסף מחלקה מתוך: '+deptTags(otherDepts),
+        'חיסכון של ₪9 לעומת שני מסלולים',
+      ],
+      checkoutParam:'tier=duo&keep='+currentDept, isBest:true
+    }));
+    cards.push(upgradeCard({
+      name:'חבילה מלאה', price:69, oldPrice:87, save:18, desc:'גישה לכל 3 המחלקות',
+      features:['כל המחלקות: '+deptTags(allDepts()),'חיסכון של ₪18 לעומת רכישה נפרדת'],
+      checkoutParam:'tier=all', isBest:false
+    }));
+  }
+
+  // ── Duo → offer all ──
+  else if(plan==='duo'){
+    const missingDept = allDepts().find(d=>!depts.includes(d));
+    el.innerHTML = '<div class="section-title">שדרג לחבילה המלאה</div><div class="section-sub">הוסף את המחלקה האחרונה וקבל גישה לכל הכלים</div>';
+    cards.push(upgradeCard({
+      name:'חבילה מלאה', price:69, oldPrice:87, save:18, badge:'שדרוג מומלץ', desc:'הוסף את '+( missingDept ? DEPT_NAMES[missingDept] : 'המחלקה האחרונה')+' וקבל גישה מלאה',
+      features:[
+        'ממשיך עם: '+deptTags(depts),
+        'מוסיף: '+(missingDept ? deptTags([missingDept]) : ''),
+        'חיסכון של ₪18 לעומת 3 מסלולים נפרדים',
+      ],
+      checkoutParam:'tier=all', isBest:true
+    }));
+  }
+
+  el.innerHTML += '<div class="upgrade-grid">'+cards.join('')+'</div>';
+}
+
+renderUpgrade();
+</script>
+</body>
+</html>

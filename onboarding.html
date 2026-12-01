@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout — ברוך הבא!</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<script>
+(function(){
+  var s;try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
+  if(!s||!s.loggedIn){location.replace('login.html');return;}
+  // If already has a paid plan, skip onboarding
+  if(s.plan&&s.plan!=='trial'){location.replace('dashboard.html');return;}
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--card:#111724;--card2:#0d1420;
+  --text:#dde8f5;--muted:#8aaac8;--faint:#3a5068;
+  --mint:#00c4a7;--mint-d:#009e87;
+  --border:rgba(255,255,255,0.08);--rad:14px;
+}
+html,body{overflow-x:hidden;height:100%}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+.topbar{padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.3rem;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--mint)}
+.skip-btn{font-size:.8rem;color:var(--muted);cursor:pointer;background:none;border:none;font-family:inherit;transition:color .2s}
+.skip-btn:hover{color:var(--text)}
+
+/* ── PROGRESS ── */
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--mint),var(--mint-d));transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* ── STAGE ── */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px 60px;max-width:640px;margin:0 auto;width:100%}
+
+/* ── STEP TRANSITION ── */
+.step{display:none;width:100%;animation:fadeUp .4s ease}
+.step.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STEP 1 — WELCOME ── */
+.welcome-emoji{font-size:3.5rem;text-align:center;margin-bottom:16px;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+.welcome-title{font-size:2rem;font-weight:900;text-align:center;line-height:1.2;margin-bottom:10px}
+.welcome-title span{color:var(--mint)}
+.welcome-sub{font-size:1rem;color:var(--muted);text-align:center;line-height:1.6;margin-bottom:32px;max-width:460px;margin-left:auto;margin-right:auto}
+.value-props{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:36px;width:100%}
+@media(max-width:500px){.value-props{grid-template-columns:1fr}}
+.vp{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.vp-icon{font-size:1.4rem;color:var(--mint);margin-bottom:6px}
+.vp-title{font-size:.85rem;font-weight:700;margin-bottom:3px}
+.vp-desc{font-size:.75rem;color:var(--muted)}
+
+/* ── STEP 2 — DEPT PICKER ── */
+.step-title{font-size:1.5rem;font-weight:800;text-align:center;margin-bottom:8px}
+.step-sub{font-size:.9rem;color:var(--muted);text-align:center;margin-bottom:28px}
+.dept-cards{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:28px}
+.dc{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:18px 20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:16px}
+.dc:hover{border-color:rgba(0,196,167,.4);transform:translateX(-3px)}
+.dc.selected{border-color:var(--mint);background:rgba(0,196,167,.06);box-shadow:0 0 0 1px var(--mint)}
+.dc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;transition:all .2s}
+.dc-body{flex:1}
+.dc-name{font-size:.95rem;font-weight:800;margin-bottom:3px}
+.dc-desc{font-size:.8rem;color:var(--muted)}
+.dc-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:transparent;transition:all .2s;flex-shrink:0}
+.dc.selected .dc-check{background:var(--mint);border-color:var(--mint);color:#07090f}
+.hint-multi{font-size:.75rem;color:var(--faint);text-align:center}
+
+/* ── STEP 3 — RECOMMENDATION ── */
+.rec-card{background:var(--card);border:1.5px solid var(--mint);border-radius:var(--rad);padding:24px;width:100%;margin-bottom:20px;position:relative;overflow:hidden}
+.rec-badge{position:absolute;top:0;right:0;background:var(--mint);color:#07090f;font-size:10px;font-weight:800;padding:5px 14px;border-radius:0 var(--rad) 0 10px;letter-spacing:1px}
+.rec-title{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.rec-desc{font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.rec-price{font-size:2rem;font-weight:900;color:var(--mint);line-height:1}
+.rec-price sup{font-size:.8rem;vertical-align:top;margin-top:.4rem}
+.rec-price-mo{font-size:.75rem;color:var(--muted)}
+.rec-save{font-size:.75rem;font-weight:700;color:var(--mint);min-height:16px;margin-top:2px}
+.rec-feats{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.rec-feat{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.rec-feat i{color:var(--mint)}
+.dept-pill{background:rgba(0,196,167,.1);color:var(--mint);border:1px solid rgba(0,196,167,.2);border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.rec-other{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--rad);padding:16px 20px;width:100%;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .2s}
+.rec-other:hover{border-color:rgba(255,255,255,.2)}
+.rec-other-label{font-size:.85rem;font-weight:600}
+.rec-other-price{font-size:.85rem;color:var(--mint);font-weight:700}
+.rec-other-arrow{color:var(--muted);font-size:1rem}
+
+/* ── BUTTONS ── */
+.btn-main{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--mint),var(--mint-d));color:#07090f;font-family:'Heebo',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:opacity .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-main:hover{opacity:.9;transform:translateY(-1px)}
+.btn-main:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-ghost{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:'Heebo',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:10px;transition:all .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.25);color:var(--text)}
+
+/* ── STEP INDICATOR ── */
+.step-dots{display:flex;gap:6px;justify-content:center;margin-top:28px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--faint);transition:all .3s}
+.dot.active{background:var(--mint);width:18px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Scout<span>.</span></div>
+  <button class="skip-btn" onclick="skipToDashboard()">דלג לדשבורד ←</button>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:33%"></div></div>
+
+<div class="stage">
+
+  <!-- STEP 1: WELCOME -->
+  <div class="step active" id="step1">
+    <div class="welcome-emoji">👋</div>
+    <div class="welcome-title">ברוך הבא ל-Scout,<br><span id="welcomeName">...</span>!</div>
+    <div class="welcome-sub">Scout עוזר לך לגלות כסף שמגיע לך — בבנק, בתלוש ובפנסיה. בואו נגדיר לך חשבון תוך דקה.</div>
+    <div class="value-props">
+      <div class="vp"><div class="vp-icon"><i class="ti ti-building-bank"></i></div><div class="vp-title">ניתוח אשראי</div><div class="vp-desc">חיובים כפולים ומנויים נשכחים</div></div>
+      <div class="vp"><div class="vp-icon"><i class="ti ti-file-text"></i></div><div class="vp-title">תלוש שכר</div><div class="vp-desc">ודא שמנוכה לך נכון</div></div>
+      <div class="vp"><div class="vp-icon"><i class="ti ti-shield-check"></i></div><div class="vp-title">פנסיה</div><div class="vp-desc">בדוק דמי ניהול ותחזית</div></div>
+    </div>
+    <button class="btn-main" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> בואו נתחיל</button>
+  </div>
+
+  <!-- STEP 2: DEPT SELECTION -->
+  <div class="step" id="step2">
+    <div class="step-title">מה הכי מעניין אותך?</div>
+    <div class="step-sub">בחר מחלקה אחת או יותר — נמליץ לך על המסלול המתאים</div>
+    <div class="dept-cards">
+      <div class="dc" id="dc-credit" onclick="toggleDept('credit')">
+        <div class="dc-icon" style="background:rgba(0,196,167,.12)"><i class="ti ti-building-bank" style="color:#00c4a7"></i></div>
+        <div class="dc-body">
+          <div class="dc-name">אשראי ועו"ש</div>
+          <div class="dc-desc">גלה חיובים כפולים, מנויים שנשכחו ואנומליות בחשבון הבנק</div>
+        </div>
+        <div class="dc-check"><i class="ti ti-check"></i></div>
+      </div>
+      <div class="dc" id="dc-payslip" onclick="toggleDept('payslip')">
+        <div class="dc-icon" style="background:rgba(59,130,246,.12)"><i class="ti ti-file-text" style="color:#3b82f6"></i></div>
+        <div class="dc-body">
+          <div class="dc-name">תלוש שכר</div>
+          <div class="dc-desc">ניתוח מס, ביטוח לאומי ופנסיה — ודא שאתה מקבל את מה שמגיע לך</div>
+        </div>
+        <div class="dc-check"><i class="ti ti-check"></i></div>
+      </div>
+      <div class="dc" id="dc-pension" onclick="toggleDept('pension')">
+        <div class="dc-icon" style="background:rgba(167,139,250,.12)"><i class="ti ti-shield-check" style="color:#a78bfa"></i></div>
+        <div class="dc-body">
+          <div class="dc-name">פנסיה וביטוחים</div>
+          <div class="dc-desc">בדוק דמי ניהול, מסלול השקעה ותחזית צבירה עד פרישה</div>
+        </div>
+        <div class="dc-check"><i class="ti ti-check"></i></div>
+      </div>
+    </div>
+    <div class="hint-multi">ניתן לבחור יותר מאחד</div>
+    <div style="height:20px"></div>
+    <button class="btn-main" id="btnNext2" onclick="goStep(3)" disabled>המשך <i class="ti ti-arrow-left"></i></button>
+  </div>
+
+  <!-- STEP 3: RECOMMENDATION -->
+  <div class="step" id="step3">
+    <div class="step-title">המסלול המומלץ לך</div>
+    <div class="step-sub" id="recSub">על בסיס הבחירות שלך</div>
+
+    <div class="rec-card">
+      <div class="rec-badge" id="recBadge">מומלץ</div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:4px">
+        <div>
+          <div class="rec-title" id="recTitle">חבילה מלאה</div>
+          <div class="rec-desc" id="recDesc">גישה לכל 3 המחלקות</div>
+        </div>
+        <div style="text-align:left;flex-shrink:0">
+          <div class="rec-price"><sup>₪</sup><span id="recPrice">69</span></div>
+          <div class="rec-price-mo">לחודש</div>
+          <div class="rec-save" id="recSave"></div>
+        </div>
+      </div>
+      <div class="rec-feats" id="recFeats"></div>
+    </div>
+
+    <div class="rec-other" id="recOtherWrap" style="display:none" onclick="goOther()">
+      <div>
+        <div class="rec-other-label" id="recOtherLabel">או — מסלול קטן יותר</div>
+        <div style="font-size:.75rem;color:var(--muted)" id="recOtherDesc"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="rec-other-price" id="recOtherPrice"></div>
+        <i class="ti ti-chevron-left rec-other-arrow"></i>
+      </div>
+    </div>
+
+    <button class="btn-main" id="btnStartTrial" onclick="startTrial()">
+      <i class="ti ti-star"></i> הצטרף עכשיו
+    </button>
+    <button class="btn-ghost" onclick="skipToCheckout()">עבור ישירות לרכישה</button>
+  </div>
+
+</div>
+
+<div class="step-dots" id="stepDots">
+  <div class="dot active" id="dot1"></div>
+  <div class="dot" id="dot2"></div>
+  <div class="dot" id="dot3"></div>
+</div>
+
+<script>
+const SESSION_KEY = 'scout_session';
+var _sess;
+try{_sess=JSON.parse(sessionStorage.getItem(SESSION_KEY));}catch(e){}
+if(!_sess||!_sess.loggedIn){location.replace('login.html');throw '';}
+
+// Set name
+var firstName = (_sess.name||'').split(' ')[0] || 'חבר';
+document.getElementById('welcomeName').textContent = firstName;
+
+var _selectedDepts = [];
+
+const DEPT_NAMES = {credit:'אשראי ועו"ש', payslip:'תלוש שכר', pension:'פנסיה וביטוחים'};
+
+// ── Dept toggle ──────────────────────────────────────
+function toggleDept(d){
+  var el = document.getElementById('dc-'+d);
+  if(_selectedDepts.includes(d)){
+    _selectedDepts = _selectedDepts.filter(x=>x!==d);
+    el.classList.remove('selected');
+  } else {
+    _selectedDepts.push(d);
+    el.classList.add('selected');
+  }
+  document.getElementById('btnNext2').disabled = _selectedDepts.length === 0;
+}
+
+// ── Step navigation ──────────────────────────────────
+var _currentStep = 1;
+function goStep(n){
+  document.getElementById('step'+_currentStep).classList.remove('active');
+  _currentStep = n;
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('progressFill').style.width = (n*33)+'%';
+  // dots
+  [1,2,3].forEach(function(i){
+    var d = document.getElementById('dot'+i);
+    d.classList.toggle('active', i===n);
+  });
+  if(n===3) buildRec();
+}
+
+// ── Build recommendation ─────────────────────────────
+var _recTier = 'single';
+var _recCheckoutParam = '';
+var _otherTier = null;
+var _otherParam = '';
+
+function buildRec(){
+  var n = _selectedDepts.length;
+  var recTitle, recDesc, recPrice, recSave, recFeats, badge;
+
+  if(n===1){
+    _recTier='single';
+    var d=_selectedDepts[0];
+    recTitle='מחלקה אחת — '+DEPT_NAMES[d];
+    recDesc='ממוקד בדיוק במה שבחרת';
+    recPrice=29; recSave='';
+    recFeats=[
+      '<span class="dept-pill">'+DEPT_NAMES[d]+'</span>',
+      'ניתוח מלא + גרפים',
+      'היסטוריית ניתוחים',
+      'ייצוא PDF',
+    ];
+    _recCheckoutParam='tier=single&dept='+d;
+    badge='מתאים לך';
+    // Offer duo as other
+    _otherTier='duo';
+    _otherParam='tier=duo&keep='+d;
+    document.getElementById('recOtherLabel').textContent='הוסף מחלקה נוספת — שתי מחלקות';
+    document.getElementById('recOtherDesc').textContent='חיסכון של ₪9/חודש לעומת שני מסלולים נפרדים';
+    document.getElementById('recOtherPrice').textContent='₪49/חודש';
+    document.getElementById('recOtherWrap').style.display='flex';
+  } else if(n===2){
+    _recTier='duo';
+    recTitle='שתי מחלקות';
+    recDesc='שני כלים לבחירתך במחיר מוזל';
+    recPrice=49; recSave='חיסכון של ₪9/חודש';
+    recFeats=[
+      _selectedDepts.map(function(d){return '<span class="dept-pill">'+DEPT_NAMES[d]+'</span>';}).join(' '),
+      'כל היכולות המלאות',
+      'היסטוריית ניתוחים',
+      'ייצוא PDF',
+    ];
+    _recCheckoutParam='tier=duo&keep='+_selectedDepts[0];
+    badge='הכי פופולרי';
+    // Offer all as other
+    _otherTier='all';
+    _otherParam='tier=all';
+    document.getElementById('recOtherLabel').textContent='שדרג לחבילה המלאה — כל 3 המחלקות';
+    document.getElementById('recOtherDesc').textContent='חיסכון של ₪18/חודש לעומת רכישה נפרדת';
+    document.getElementById('recOtherPrice').textContent='₪69/חודש';
+    document.getElementById('recOtherWrap').style.display='flex';
+  } else {
+    _recTier='all';
+    recTitle='חבילה מלאה';
+    recDesc='גישה לכל 3 המחלקות';
+    recPrice=69; recSave='חיסכון של ₪18/חודש';
+    recFeats=[
+      '<span class="dept-pill">אשראי ועו"ש</span> <span class="dept-pill">תלוש שכר</span> <span class="dept-pill">פנסיה</span>',
+      'כל היכולות המלאות',
+      'עדיפות בתמיכה',
+    ];
+    _recCheckoutParam='tier=all';
+    badge='הכי משתלם';
+    document.getElementById('recOtherWrap').style.display='none';
+  }
+
+  document.getElementById('recBadge').textContent=badge;
+  document.getElementById('recTitle').textContent=recTitle;
+  document.getElementById('recDesc').textContent=recDesc;
+  document.getElementById('recPrice').textContent=recPrice;
+  document.getElementById('recSave').textContent=recSave;
+  document.getElementById('recSub').textContent='על בסיס הבחירות שלך — '+_selectedDepts.map(function(d){return DEPT_NAMES[d];}).join(', ');
+  document.getElementById('recFeats').innerHTML=recFeats.map(function(f){
+    return '<div class="rec-feat"><i class="ti ti-check"></i><span>'+f+'</span></div>';
+  }).join('');
+}
+
+// ── Actions ──────────────────────────────────────────
+function startTrial(){
+  // Mark as onboarding-done, go to checkout with trial flag
+  localStorage.setItem('scout_ob_dismissed_'+_sess.email,'1');
+  location.href='checkout.html?'+_recCheckoutParam+'&trial=1';
+}
+
+function skipToCheckout(){
+  localStorage.setItem('scout_ob_dismissed_'+_sess.email,'1');
+  location.href='checkout.html?'+_recCheckoutParam;
+}
+
+function goOther(){
+  localStorage.setItem('scout_ob_dismissed_'+_sess.email,'1');
+  location.href='checkout.html?'+_otherParam;
+}
+
+function skipToDashboard(){
+  localStorage.setItem('scout_ob_dismissed_'+_sess.email,'1');
+  location.replace('dashboard.html');
+}
+</script>
+</body>
+</html>
