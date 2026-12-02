@@ -926,15 +926,15 @@ function renderGap(r){
     const extraMonthly=Math.ceil(r.gap*r.lifeExp*12/(r.years*12*Math.pow(1+(r.ret-r.fee)/100,r.years/2)));
     tips=[
       `<i class="ti ti-bulb" style="color:var(--mint)"></i> כדי לסגור את הפער, הוסף כ-${fmt(extraMonthly)}/חודש להפקדות`,
-      `📈 העלאת התשואה ב-1% (מעבר מסלול) תוסיף כ-${fmt(r.acc*0.15)} לצבירה`,
-      `📉 הורדת דמי ניהול ב-0.5% תחסוך עשרות אלפי שקלים`,
+      `<i class="ti ti-trending-up" style="color:#00c4a7;margin-left:4px"></i> העלאת התשואה ב-1% (מעבר מסלול) תוסיף כ-${fmt(r.acc*0.15)} לצבירה`,
+      `<i class="ti ti-trending-down" style="color:#3b82f6;margin-left:4px"></i> הורדת דמי ניהול ב-0.5% תחסוך עשרות אלפי שקלים`,
       `⏰ כל שנת עבודה נוספת מוסיפה כ-${fmt(r.salary*0.14*12)} לצבירה`,
     ];
   } else {
     tips=[
-      `✅ הצבירה הצפויה מכסה את יעד 70% השכר!`,
-      `🔮 בשיעור הנוכחי תפרוש עם ${fmt(r.acc)} שמבטיח קצבה נאה`,
-      `💎 שקול מסלול מניות להגדלה נוספת של הצבירה`,
+      `<i class="ti ti-circle-check" style="color:#00c4a7;margin-left:4px"></i> הצבירה הצפויה מכסה את יעד 70% השכר!`,
+      `<i class="ti ti-crystal-ball" style="color:#7c3aed;margin-left:4px"></i> בשיעור הנוכחי תפרוש עם ${fmt(r.acc)} שמבטיח קצבה נאה`,
+      `<i class="ti ti-diamond" style="color:#3b82f6;margin-left:4px"></i> שקול מסלול מניות להגדלה נוספת של הצבירה`,
     ];
   }
   advCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-bulb" style="margin-left:4px"></i> המלצות אישיות</span></div><div class="cb">${tips.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6">${t}</div>`).join('')}</div>`;
@@ -945,10 +945,10 @@ function renderGap(r){
   insCard.style.marginTop='14px';
   const empPctTotal=(r.empPct||0)+(r.emrPct||0)+(r.sevPct||0);
   const insWarnings=[];
-  if(empPctTotal>25)insWarnings.push('⚠️ אחוזי הפרשה גבוהים מאד ('+empPctTotal.toFixed(1)+'%) — בדוק שאין כפל ביטוחי עם פוליסות נוספות');
-  if((r.empPct||0)<6)insWarnings.push('⚠️ הפרשת עובד ('+( r.empPct||0)+'%) נמוכה מהמינימום החוקי (6%)');
-  if((r.emrPct||0)+(r.sevPct||0)<12.5)insWarnings.push('⚠️ הפרשת מעסיק ('+((r.emrPct||0)+(r.sevPct||0)).toFixed(1)+'%) נמוכה מהמינימום של 12.5%');
-  if(!insWarnings.length)insWarnings.push('✅ ניתוח ביטוחי: לא זוהו חריגות בהפרשות');
+  if(empPctTotal>25)insWarnings.push('<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> אחוזי הפרשה גבוהים מאד ('+empPctTotal.toFixed(1)+'%) — בדוק שאין כפל ביטוחי עם פוליסות נוספות');
+  if((r.empPct||0)<6)insWarnings.push('<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> הפרשת עובד ('+( r.empPct||0)+'%) נמוכה מהמינימום החוקי (6%)');
+  if((r.emrPct||0)+(r.sevPct||0)<12.5)insWarnings.push('<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> הפרשת מעסיק ('+((r.emrPct||0)+(r.sevPct||0)).toFixed(1)+'%) נמוכה מהמינימום של 12.5%');
+  if(!insWarnings.length)insWarnings.push('<i class="ti ti-circle-check" style="color:#00c4a7"></i> ניתוח ביטוחי: לא זוהו חריגות בהפרשות');
   insCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-shield-check" style="margin-left:4px"></i> בדיקת כפל ביטוחי</span></div><div class="cb">${insWarnings.map(w=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">${w}</div>`).join('')}</div>`;
   el.append(insCard);
 
@@ -1044,14 +1044,14 @@ async function handlePensionFile(e){
     } else {
       text=await ocrImagePen(file);
     }
-    if(!text.trim()){showPenBanner('warn','⚠️ לא ניתן לחלץ טקסט. נסה קובץ אחר.');return;}
+    if(!text.trim()){showPenBanner('warn','<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> לא ניתן לחלץ טקסט. נסה קובץ אחר.');return;}
     const fields=extractPensionFields(text);
     const filled=fillPensionForm(fields);
-    if(filled===0){showPenBanner('warn','⚠️ לא זוהו שדות — ודא שזהו דוח פנסיה.');
+    if(filled===0){showPenBanner('warn','<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> לא זוהו שדות — ודא שזהו דוח פנסיה.');
     } else {
-      showPenBanner('ok','✅ זוהו ומולאו '+filled+' שדות — בדוק ותקן לפי הצורך');
+      showPenBanner('ok','<i class="ti ti-circle-check" style="color:#00c4a7"></i> זוהו ומולאו '+filled+' שדות — בדוק ותקן לפי הצורך');
     }
-  }catch(err){showPenBanner('warn','⚠️ שגיאה: '+err.message);}
+  }catch(err){showPenBanner('warn','<i class="ti ti-alert-triangle" style="color:#fbbf24"></i> שגיאה: '+err.message);}
 }
 
 async function extractPDFTextPen(file){
@@ -1177,7 +1177,7 @@ function renderWhatIf(){
   ];
   const myFee=r.fee||0.5;
   let feeHtml='<div class="mgmt-fee-box"><div style="font-size:13px;font-weight:700;color:#8aaccc;margin-bottom:8px"><i class="ti ti-search" style="margin-left:4px"></i>השוואת דמי ניהול לשוק</div>';
-  feeHtml+=`<div class="mgmt-fee-row" style="font-weight:700"><span>🎯 שלך כרגע (${myFee}%)</span><span class="fee-badge ${myFee<=0.3?'low':myFee<=0.8?'mid':'high'}">${myFee<=0.3?'מעולה':myFee<=0.8?'ממוצע':'גבוה'}</span></div>`;
+  feeHtml+=`<div class="mgmt-fee-row" style="font-weight:700"><span><i class="ti ti-target" style="color:#00c4a7;margin-left:4px"></i> שלך כרגע (${myFee}%)</span><span class="fee-badge ${myFee<=0.3?'low':myFee<=0.8?'mid':'high'}">${myFee<=0.3?'מעולה':myFee<=0.8?'ממוצע':'גבוה'}</span></div>`;
   for(const fc of feeComparisons){
     const mp=Math.round(((r.acc*(1-fc.accFee/100)**(r.retire-r.age))-(r.acc))/r.acc*100);
     feeHtml+=`<div class="mgmt-fee-row"><span style="color:#8aaccc">${fc.label}</span><div style="display:flex;align-items:center;gap:10px"><span>צבירה: ${fc.accFee}% | קצבה: ${fc.retFee}%</span><span class="fee-badge ${fc.type}">${fc.type==='low'?'זול':fc.type==='mid'?'ממוצע':'יקר'}</span></div></div>`;
