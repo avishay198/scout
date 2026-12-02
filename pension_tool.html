@@ -1,15 +1,3 @@
-/* New pension deep features */
-.mgmt-fee-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
-.mgmt-fee-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1a2235;font-size:13px}
-.mgmt-fee-row:last-child{border-bottom:none}
-.fee-badge{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.fee-badge.low{background:rgba(0,196,167,.12);color:#00c4a7}
-.fee-badge.mid{background:rgba(245,158,11,.12);color:#fbbf24}
-.fee-badge.high{background:rgba(239,68,68,.12);color:#f87171}
-.pension-status-card{padding:14px 18px;border-radius:12px;margin-bottom:12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px}
-.pension-status-card.ok{background:rgba(0,196,167,.08);border:1px solid rgba(0,196,167,.2);color:#00c4a7}
-.pension-status-card.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
-.pension-status-card.bad{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171}
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
@@ -1331,7 +1319,11 @@ function dlPensionPDF(){
     <tr><td>קרן השתלמות מעסיק</td><td>${gv('pStudEmr')}%</td></tr>
   </tbody></table>
   <div class="footer">דוח זה נוצר על ידי Scout · כל הנתונים עובדו מקומית בדפדפן שלך בלבד · scout.auditera.co</div>
-  
+  </body></html>`;
+  dlBlob(html,'text/html','pension-report.html');
+}
+</script>
+
 <!-- ACCESS DENIED OVERLAY -->
 <div id="accessDeniedOverlay">
   <div class="ad-icon"><i class="ti ti-lock"></i></div>
