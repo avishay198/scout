@@ -787,6 +787,17 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 .fields-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:900px){.fields-5,.fields-4{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.fields-5,.fields-4,.fields-3{grid-template-columns:repeat(2,1fr)}}
+.benchmark-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
+.benchmark-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1a2235;font-size:13px}
+.benchmark-row:last-child{border-bottom:none}
+.benchmark-bar-wrap{flex:1;margin:0 12px;height:6px;background:#1a2235;border-radius:3px;overflow:hidden}
+.benchmark-bar-fill{height:100%;border-radius:3px;transition:width 1s}
+.tax-tip{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:12px 16px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.tax-tip strong{color:#60a5fa}
+.pension-adequacy{padding:14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.pension-adequacy.ok{background:rgba(0,196,167,.08);border:1px solid rgba(0,196,167,.2);color:#00c4a7}
+.pension-adequacy.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
+.pension-adequacy.low{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171}
 .bruto-opt{background:rgba(0,196,167,.06);border:1px solid rgba(0,196,167,.2);border-radius:12px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
 .bruto-opt .form-group{flex:1;min-width:200px}
 .bruto-hint{font-size:11px;color:var(--muted);line-height:1.65;max-width:320px;padding-top:4px}
@@ -1339,6 +1350,8 @@ function renderResults(r){
   renderBreakdown(r);
   renderTax(r);
   renderPension(r);
+  renderBenchmark(r);
+  renderTaxTips(r);
   renderCompare();
 }
 
@@ -1460,6 +1473,64 @@ function renderPension(r){
     <div class="info-row"><span class="info-label">הפרשות לקרן השתלמות (שנה)</span><span class="info-value">${fmt((r.studEmp+r.studEmr)*12)}</span></div>
     <div class="info-row"><span class="info-label">סה"כ חיסכון שנתי</span><span class="info-value" style="font-size:15px;color:var(--green)">${fmt((r.pensionEmp+r.pensionEmr+r.pensionSev+r.studEmp+r.studEmr)*12)}</span></div>
   </div></div>`;
+}
+
+function renderBenchmark(r){
+  // 2026 Israeli average salary benchmarks by range
+  const benchmarks=[
+    {label:'ממוצע לאומי (כלל עובדים)',bruto:13200},
+    {label:'מגזר טכנולוגיה (הייטק)',bruto:28500},
+    {label:'מגזר ציבורי',bruto:16200},
+    {label:'מגזר פיננסים',bruto:19800},
+    {label:'ממוצע מנהלים בכירים',bruto:35000},
+  ];
+  const el=document.getElementById('benchmarkBlock');
+  if(!el)return;
+  const myBruto=r.bruto;
+  const maxVal=Math.max(...benchmarks.map(b=>b.bruto),myBruto)*1.1;
+  let html='<div class="benchmark-box">';
+  // My salary first
+  const myW=Math.round((myBruto/maxVal)*100);
+  html+=`<div class="benchmark-row" style="font-weight:700"><span>🎯 המשכורת שלך</span><div class="benchmark-bar-wrap"><div class="benchmark-bar-fill" style="width:${myW}%;background:#3b82f6"></div></div><span style="color:#3b82f6">${fmt(myBruto)}</span></div>`;
+  for(const b of benchmarks){
+    const w=Math.round((b.bruto/maxVal)*100);
+    const diff=Math.round(((myBruto-b.bruto)/b.bruto)*100);
+    const diffStr=diff>0?'+'+diff+'%':diff+'%';
+    const diffColor=diff>=0?'#00c4a7':'#f87171';
+    html+=`<div class="benchmark-row"><span style="color:#8aaccc">${b.label}</span><div class="benchmark-bar-wrap"><div class="benchmark-bar-fill" style="width:${w}%;background:#1a2235;border:1px solid #2a3755"></div></div><div style="display:flex;gap:8px;align-items:center"><span style="color:#dde8f5">${fmt(b.bruto)}</span><span style="color:${diffColor};font-size:11px;font-weight:700">${diffStr}</span></div></div>`;
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function renderTaxTips(r){
+  const el=document.getElementById('taxTipsBlock');
+  if(!el)return;
+  const tips=[];
+  // Pension adequacy 
+  const totalPension=r.pensionEmp+r.pensionEmr+r.pensionSev;
+  const pensionPct=r.bruto>0?(r.pensionEmp/r.bruto)*100:0;
+  if(pensionPct<6){
+    tips.push({icon:'ti-shield-exclamation',color:'#f87171',text:'<strong>הפרשת פנסיה נמוכה מדי</strong> — הפרשת '+pensionPct.toFixed(1)+'% בלבד. הסטנדרט החוקי הוא 6%. שקול לבדוק עם המעסיק.'});
+  }
+  // קרן השתלמות
+  if(r.studEmp===0){
+    tips.push({icon:'ti-piggy-bank',color:'#fbbf24',text:'<strong>לא הופרשה קרן השתלמות</strong> — קרן השתלמות פטורה ממס עד תקרה. בדוק אם זכאי.'});
+  }
+  // Tax refund opportunity
+  const diff=r.taxCalc.netTax-r.taxWithheld;
+  if(diff<-200){
+    tips.push({icon:'ti-coin',color:'#00c4a7',text:'<strong>החזר מס צפוי: '+fmt(Math.abs(diff))+'</strong> — הגש טופס 135 לרשות המסים לקבלת ההחזר.'});
+  }
+  // High NI contribution
+  if(r.niWithheld>r.bruto*0.07){
+    tips.push({icon:'ti-alert-circle',color:'#fbbf24',text:'<strong>ביטוח לאומי גבוה</strong> — בדוק שהחישוב מדויק ואין טעות בתיאום ב.ל.'});
+  }
+  // Generic tip
+  if(tips.length===0){
+    tips.push({icon:'ti-circle-check',color:'#00c4a7',text:'<strong>תשלומי המס וההפרשות תקינים</strong> — לא זוהו חריגות בתלוש.'});
+  }
+  el.innerHTML=tips.map(t=>`<div class="tax-tip"><i class="ti ${t.icon}" style="color:${t.color};margin-left:6px"></i>${t.text}</div>`).join('');
 }
 
 function saveMonth(){

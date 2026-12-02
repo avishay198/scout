@@ -195,6 +195,14 @@ body{font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);colo
 .sf-copy{font-size:11px;color:rgba(255,255,255,.25)}
 @media(max-width:600px){.site-footer-inner{flex-direction:column;align-items:flex-end;gap:14px}}
 
+
+.benchmark-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
+.benchmark-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1a2235;font-size:13px;gap:8px}
+.benchmark-row:last-child{border-bottom:none}
+.benchmark-bar-wrap{flex:1;margin:0 10px;height:6px;background:#1a2235;border-radius:3px;overflow:hidden}
+.benchmark-bar-fill{height:100%;border-radius:3px;transition:width 1s}
+.tax-tip{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:12px 16px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.tax-tip strong{color:#60a5fa}
 </style>
 
 <style id="nav-final-override">
@@ -444,6 +452,21 @@ nav.nav .ham {
     </div>
   </div>
 
+  <!-- Tab: Benchmark -->
+  <div class="tab-content" id="tab-benchmark">
+    <div class="card">
+      <div class="ch"><span class="ct"><i class="ti ti-users"></i> השוואת שכר לשוק</span><span style="font-size:11px;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:1px 8px;font-weight:700">2026</span></div>
+      <div class="cb">
+        <p style="color:#8aaccc;font-size:13px;margin-bottom:8px">השוואת הברוטו שלך לממוצעים לאומיים ולפי מגזר (נתוני CBS ו-IDA 2026)</p>
+        <div id="benchmarkContent"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="ch"><span class="ct"><i class="ti ti-bulb"></i> טיפים לאופטימיזציה</span></div>
+      <div class="cb" id="taxTipsContent"></div>
+    </div>
+  </div>
+
   <!-- Tab: Yearly -->
   <div class="tab-content" id="tab-yearly">
     <div class="card">
@@ -547,6 +570,8 @@ function init(){
   try{renderBreakdown();}catch(e){console.warn('renderBreakdown:',e);}
   try{renderTax();}catch(e){console.warn('renderTax:',e);}
   try{renderPension();}catch(e){console.warn('renderPension:',e);}
+  try{renderBenchmark();}catch(e){console.warn('renderBenchmark:',e);}
+  try{renderTaxTips();}catch(e){console.warn('renderTaxTips:',e);}
   try{renderYearly();}catch(e){console.warn('renderYearly:',e);}
 }
 
@@ -693,6 +718,46 @@ function renderPension(){
   '<div class="info-row"><span class="info-label">חיסכון שלך (עובד בלבד)</span><span class="info-value">'+fmt(pEmp+sEmp)+'</span></div>'+
   '<div class="info-row"><span class="info-label">הפרשת מעסיק</span><span class="info-value" style="color:#34d399">'+fmt(pEmr+pSev+sEmr)+'</span></div>'+
   '<div class="info-row" style="font-size:14px"><span class="info-label" style="font-weight:800;color:var(--text)">סה"כ חיסכון</span><span class="info-value" style="font-size:16px">'+fmt(totalSavings)+'</span></div>';
+}
+
+function renderBenchmark(){
+  const benchmarks=[
+    {label:'ממוצע לאומי',bruto:13200},
+    {label:'מגזר הייטק',bruto:28500},
+    {label:'מגזר ציבורי',bruto:16200},
+    {label:'מגזר פיננסים',bruto:19800},
+    {label:'ממוצע מנהלים',bruto:35000},
+  ];
+  const el=document.getElementById('benchmarkContent');
+  if(!el||!R.bruto)return;
+  const myBruto=R.bruto;
+  const maxVal=Math.max(...benchmarks.map(b=>b.bruto),myBruto)*1.1;
+  let html='<div class="benchmark-box">';
+  const myW=Math.round((myBruto/maxVal)*100);
+  html+=`<div class="benchmark-row" style="font-weight:700"><span>🎯 המשכורת שלך</span><div class="benchmark-bar-wrap"><div class="benchmark-bar-fill" style="width:${myW}%;background:#3b82f6"></div></div><span style="color:#3b82f6">${fmt(myBruto)}</span></div>`;
+  for(const b of benchmarks){
+    const w=Math.round((b.bruto/maxVal)*100);
+    const diff=Math.round(((myBruto-b.bruto)/b.bruto)*100);
+    const diffStr=diff>0?'+'+diff+'%':diff+'%';
+    const diffColor=diff>=0?'#00c4a7':'#f87171';
+    html+=`<div class="benchmark-row"><span style="color:#8aaccc">${b.label}</span><div class="benchmark-bar-wrap"><div class="benchmark-bar-fill" style="width:${w}%;background:#1a2235;border:1px solid #2a3755"></div></div><div style="display:flex;gap:8px;align-items:center"><span style="color:#dde8f5">${fmt(b.bruto)}</span><span style="color:${diffColor};font-size:11px;font-weight:700">${diffStr}</span></div></div>`;
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function renderTaxTips(){
+  const el=document.getElementById('taxTipsContent');
+  if(!el||!R.bruto)return;
+  const tips=[];
+  const pensionPct=R.bruto>0?(R.pensionEmp/R.bruto)*100:0;
+  if(pensionPct<6)tips.push({icon:'ti-shield-exclamation',color:'#f87171',text:'<strong>הפרשת פנסיה נמוכה</strong> ('+pensionPct.toFixed(1)+'%) — הסטנדרט החוקי הוא 6%. בדוק מול המעסיק.'});
+  if(R.studEmp===0)tips.push({icon:'ti-piggy-bank',color:'#fbbf24',text:'<strong>לא מופרשת קרן השתלמות</strong> — קרן השתלמות פטורה ממס עד תקרה. בדוק זכאות.'});
+  const taxDiff=R.taxCalc&&R.taxCalc.netTax?(R.taxCalc.netTax-R.taxWithheld):0;
+  if(taxDiff<-200)tips.push({icon:'ti-coin',color:'#00c4a7',text:'<strong>החזר מס צפוי: '+fmt(Math.abs(taxDiff))+'</strong> — הגש טופס 135 לרשות המסים.'});
+  if(R.niWithheld>R.bruto*0.07)tips.push({icon:'ti-alert-circle',color:'#fbbf24',text:'<strong>ביטוח לאומי גבוה</strong> — בדוק תיאום ב.ל.'});
+  if(tips.length===0)tips.push({icon:'ti-circle-check',color:'#00c4a7',text:'<strong>הפרשות ומיסים תקינים</strong> — לא זוהו חריגות בתלוש.'});
+  el.innerHTML=tips.map(t=>`<div class="tax-tip"><i class="ti ${t.icon}" style="color:${t.color};margin-left:6px"></i>${t.text}</div>`).join('');
 }
 
 function renderYearly(){

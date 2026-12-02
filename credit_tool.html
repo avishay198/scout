@@ -69,7 +69,24 @@ body{overflow-x:hidden;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans
 .btn-replace{background:none;border:1.5px solid var(--border);padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--muted);font-weight:600;transition:all .2s}.btn-replace:hover{border-color:var(--blue);color:var(--blue)}
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 @media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-change{font-size:11px;margin-top:4px}
+.stat-change.positive{color:#00c4a7}
+.stat-change.negative{color:#ef4444}
+.stat-change.neutral{color:#8aaccc}
 .stat-card{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.health-score-bar{background:#1a2235;border-radius:12px;height:10px;margin:10px 0 6px;overflow:hidden}
+.health-score-fill{height:100%;border-radius:12px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.score-label{font-size:11px;color:#8aaccc;display:flex;justify-content:space-between}
+.insight-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;margin:3px 3px 0 0}
+.insight-pill.good{background:rgba(0,196,167,.12);color:#00c4a7;border:1px solid rgba(0,196,167,.2)}
+.insight-pill.warn{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.insight-pill.bad{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.cat-alert{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:12.5px;color:#fbbf24;display:flex;align-items:center;gap:8px}
+.forecast-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
+.forecast-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1a2235;font-size:13px}
+.forecast-row:last-child{border-bottom:none}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stat-value.animated{animation:countUp .4s ease-out}
 .stat-card:hover{box-shadow:0 8px 28px rgba(15,39,68,.12);transform:translateY(-2px)}
 .stat-card::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%}
 .stat-card.sc-green::before{background:linear-gradient(180deg,#10b981,#6ee7b7)}.stat-card.sc-red::before{background:linear-gradient(180deg,#ef4444,#fca5a5)}.stat-card.sc-blue::before{background:linear-gradient(180deg,#2563eb,#93c5fd)}.stat-card.sc-navy::before{background:linear-gradient(180deg,#0f2744,#3b82f6)}
@@ -891,6 +908,19 @@ nav.nav .ham {
     <div class="stat-card sc-blue"><div class="stat-label">יתרה נטו</div><div class="stat-value" id="statBalance">₪0</div><div class="stat-change neutral"></div></div>
     <div class="stat-card sc-navy"><div class="stat-label">עסקאות</div><div class="stat-value" id="statCount">0</div><div class="stat-change neutral"></div></div>
   </div>
+  <!-- Health Score -->
+  <div id="healthScoreCard" style="display:none;background:#07090f;border:1px solid #1a2235;border-radius:14px;padding:18px 22px;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:13px;font-weight:700;color:#8aaccc;margin-bottom:4px"><i class="ti ti-heart-rate-monitor" style="color:#00c4a7;margin-left:6px"></i>ציון בריאות פיננסית</div>
+        <div style="font-size:36px;font-weight:900;color:#dde8f5" id="healthScoreNum">0</div>
+        <div class="health-score-bar"><div class="health-score-fill" id="healthScoreFill" style="width:0%;background:linear-gradient(90deg,#00c4a7,#3b82f6)"></div></div>
+        <div class="score-label"><span>0 — בעייתי</span><span>50 — ממוצע</span><span>100 — מצוין</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;max-width:320px" id="healthInsights"></div>
+    </div>
+  </div>
+
   <div class="tabs-nav">
     <button class="tab-btn active" onclick="switchTab('dashboard')"><i class="ti ti-chart-bar" style="margin-left:4px"></i> סקירה כללית</button>
     <button class="tab-btn" onclick="switchTab('anomalies')"><i class="ti ti-alert-triangle" style="margin-left:4px"></i> חריגות <span class="tab-badge" id="anomalyBadge">0</span></button>
@@ -1171,17 +1201,118 @@ function detectAnomalies(rows){
 </script>
 <script>
 function renderAll(){
-  renderStats();renderTrend();renderCashflow();renderMerchants();renderComparison();
+  renderStats();renderMoMBadges();renderTrend();renderCashflow();renderMerchants();renderComparison();
   renderAnomalies();renderSubs();renderCategories();renderMonthPills();
+}
+
+function renderMoMBadges(){
+  const months={};
+  for(const r of _rows){
+    if(!r.month)continue;
+    if(!months[r.month])months[r.month]={inc:0,exp:0};
+    if(r.amount>0)months[r.month].inc+=r.amount;
+    else months[r.month].exp+=Math.abs(r.amount);
+  }
+  const keys=Object.keys(months).sort();
+  if(keys.length<2)return;
+  const prev=months[keys[keys.length-2]],curr=months[keys[keys.length-1]];
+  // Income badge
+  const incEl=document.getElementById('statIncomeChg');
+  if(incEl&&prev.inc>0){
+    const p=Math.round(((curr.inc-prev.inc)/prev.inc)*100);
+    incEl.textContent=(p>0?'↑':p<0?'↓':'=')+Math.abs(p)+'% מהחודש הקודם';
+    incEl.className='stat-change '+(p>0?'positive':p<0?'negative':'neutral');
+  }
+  // Expense badge
+  const expEl=document.getElementById('statExpensesChg');
+  if(expEl&&prev.exp>0){
+    const p=Math.round(((curr.exp-prev.exp)/prev.exp)*100);
+    expEl.textContent=(p>0?'↑':p<0?'↓':'=')+Math.abs(p)+'% מהחודש הקודם';
+    expEl.className='stat-change '+(p>0?'negative':p<0?'positive':'neutral'); // higher expense = red
+  }
+}
+
+function _animateCounter(id, target, prefix){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const duration=800;
+  const start=performance.now();
+  const startVal=0;
+  el.classList.remove('animated');
+  void el.offsetWidth;
+  el.classList.add('animated');
+  function step(now){
+    const p=Math.min((now-start)/duration,1);
+    const ease=1-Math.pow(1-p,3);
+    const v=startVal+(target-startVal)*ease;
+    el.textContent=(prefix||'')+''+Math.round(v).toLocaleString('he-IL');
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=(prefix||'')+Math.round(target).toLocaleString('he-IL');
+  }
+  requestAnimationFrame(step);
+}
+
+function _renderHealthScore(inc, exp, balance){
+  const card=document.getElementById('healthScoreCard');
+  const numEl=document.getElementById('healthScoreNum');
+  const fillEl=document.getElementById('healthScoreFill');
+  const insEl=document.getElementById('healthInsights');
+  if(!card)return;
+  // Compute score factors
+  const savingsRate=inc>0?(inc-exp)/inc:0;  // 0-1
+  const anomalyPenalty=Math.min(_anomalies.length*5,30); // up to -30
+  const subBurden=inc>0?(_subs.reduce((s,x)=>s+x.monthly,0)*12)/inc:0; // annual sub as % of income
+  let score=50;
+  score+=Math.round(savingsRate*40); // up to +40 for good savings
+  score-=anomalyPenalty;
+  score-=Math.round(subBurden*20); // penalty for high sub burden
+  score=Math.max(0,Math.min(100,score));
+  
+  // Color based on score
+  const color=score>=70?'linear-gradient(90deg,#00c4a7,#3b82f6)':score>=40?'linear-gradient(90deg,#f59e0b,#f97316)':'linear-gradient(90deg,#ef4444,#f97316)';
+  
+  // Animate score number
+  let sv=0;
+  const dur=1000;
+  const st=performance.now();
+  function animScore(now){
+    const p=Math.min((now-st)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    numEl.textContent=Math.round(sv+(score-sv)*ease);
+    if(p<1)requestAnimationFrame(animScore);
+    else numEl.textContent=score;
+  }
+  requestAnimationFrame(animScore);
+  
+  setTimeout(()=>{fillEl.style.width=score+'%';fillEl.style.background=color;},50);
+  
+  // Insights pills
+  const pills=[];
+  if(savingsRate>=0.2)pills.push({cls:'good',text:'✓ חיסכון טוב ('+Math.round(savingsRate*100)+'%)'});
+  else if(savingsRate>0)pills.push({cls:'warn',text:'⚠ חיסכון נמוך ('+Math.round(savingsRate*100)+'%)'});
+  else pills.push({cls:'bad',text:'✗ הוצאות עולות על הכנסות'});
+  
+  if(_anomalies.length===0)pills.push({cls:'good',text:'✓ אין חריגות'});
+  else if(_anomalies.length<=3)pills.push({cls:'warn',text:'⚠ '+_anomalies.length+' חריגות'});
+  else pills.push({cls:'bad',text:'✗ '+_anomalies.length+' חריגות'});
+  
+  if(_subs.length===0)pills.push({cls:'good',text:'✓ אין מנויים'});
+  else if(subBurden<0.05)pills.push({cls:'good',text:'✓ מנויים תקינים ('+_subs.length+')'});
+  else if(subBurden<0.1)pills.push({cls:'warn',text:'⚠ מנויים ('+_subs.length+') — '+Math.round(subBurden*100)+'% מהכנסה'});
+  else pills.push({cls:'bad',text:'✗ מנויים גבוהים — '+Math.round(subBurden*100)+'% מהכנסה'});
+  
+  insEl.innerHTML=pills.map(p=>'<span class="insight-pill '+p.cls+'">'+p.text+'</span>').join('');
+  card.style.display='block';
 }
 
 function renderStats(){
   const inc=_rows.filter(r=>r.amount>0).reduce((s,r)=>s+r.amount,0);
   const exp=_rows.filter(r=>r.amount<0).reduce((s,r)=>s+Math.abs(r.amount),0);
-  document.getElementById('statIncome').textContent=fmt(inc);
-  document.getElementById('statExpenses').textContent=fmt(exp);
-  document.getElementById('statBalance').textContent=fmt(inc-exp);
+  _animateCounter('statIncome', inc, '₪');
+  _animateCounter('statExpenses', exp, '₪');
+  _animateCounter('statBalance', inc-exp, '₪');
   document.getElementById('statCount').textContent=_rows.length.toLocaleString('he-IL');
+  _renderHealthScore(inc, exp, inc-exp);
 }
 
 let _trendChartInst=null;
@@ -1307,12 +1438,32 @@ function renderCashflow(){
         '</td>'+
       '</tr>';
     }).join('');
+    // Forecast next month using 3-month average
+    let forecastRow='';
+    if(keys.length>=2){
+      const recentKeys=keys.slice(-3);
+      const avgInc=recentKeys.reduce((s,k)=>s+months[k].inc,0)/recentKeys.length;
+      const avgExp=recentKeys.reduce((s,k)=>s+months[k].exp,0)/recentKeys.length;
+      const fNet=Math.round(avgInc-avgExp);
+      const fColor=fNet>=0?'#00c4a7':'#ef4444';
+      const lastKey=keys[keys.length-1];
+      const [ly,lm]=lastKey.split('-').map(Number);
+      const nm=lm===12?1:lm+1;
+      const ny=lm===12?ly+1:ly;
+      const nextLabel='תחזית '+ny+'/'+String(nm).padStart(2,'0');
+      forecastRow='<tr style="border-top:2px solid rgba(255,255,255,0.1);background:rgba(59,130,246,0.04)">'+
+        '<td style="font-weight:700;color:#8aaccc;white-space:nowrap;font-style:italic">'+nextLabel+' 🔮</td>'+
+        '<td style="color:#8aaccc">'+fmt(Math.round(avgInc))+'</td>'+
+        '<td style="color:#8aaccc">'+fmt(Math.round(avgExp))+'</td>'+
+        '<td style="text-align:left"><span style="font-weight:700;color:'+fColor+';font-style:italic">'+(fNet>=0?'+':'')+fmt(fNet)+'</span></td>'+
+      '</tr>';
+    }
     summary.innerHTML='<table class="cf-table"><thead><tr>'+
       '<th style="text-align:right">חודש</th>'+
       '<th style="text-align:left">הכנסות</th>'+
       '<th style="text-align:left">הוצאות</th>'+
       '<th style="text-align:left">תזרים נקי</th>'+
-      '</tr></thead><tbody>'+rows+'</tbody></table>';
+      '</tr></thead><tbody>'+rows+forecastRow+'</tbody></table>';
   }
 }
 
@@ -1357,11 +1508,31 @@ function renderComparison(){
     catData[r.category][r.month===prev?'prev':'curr']+=Math.abs(r.amount);
   }
   const rows=document.getElementById('compareRows');rows.innerHTML='';
+  // Show MoM alerts first
+  const alertsEl=document.getElementById('compareAlerts');
+  if(alertsEl){
+    const alerts=[];
+    for(const[cat,v]of Object.entries(catData)){
+      if(v.prev>0){
+        const pct=Math.round(((v.curr-v.prev)/v.prev)*100);
+        if(pct>=20)alerts.push({cat,pct,curr:v.curr});
+      }
+    }
+    alerts.sort((a,b)=>b.pct-a.pct);
+    if(alerts.length){
+      alertsEl.innerHTML='<div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px"><i class="ti ti-alert-triangle" style="margin-left:4px"></i>קטגוריות שעלו >20%:</div>'+
+        alerts.map(a=>'<div class="cat-alert"><i class="ti ti-trending-up"></i><strong>'+a.cat+'</strong>: +'+a.pct+'% ('+fmt(a.curr)+')</div>').join('');
+    } else {
+      alertsEl.innerHTML='<div style="font-size:12px;color:#00c4a7;padding:8px 0"><i class="ti ti-check" style="margin-left:4px"></i>אין קטגוריות שעלו ב-20%+</div>';
+    }
+    alertsEl.style.display='block';
+  }
   for(const[c,v]of Object.entries(catData).sort((a,b)=>b[1].curr-a[1].curr)){
     const diff=v.curr-v.prev;
     const pct=v.prev>0?Math.round((diff/v.prev)*100):0;
     const chgCls=diff>0?'up':diff<0?'down':'same';
-    const row=mk('div','compare-row');
+    const row=mk('div','compare-row'+(pct>=20?' cat-alert-row':''));
+    if(pct>=20)row.style.cssText='border-right:3px solid #fbbf24;padding-right:9px';
     row.innerHTML=`<span class="compare-cat">${c}</span><span class="compare-num">${fmt(v.prev)}</span><span class="compare-num">${fmt(v.curr)}</span><span class="compare-change ${chgCls}">${diff>0?'+':''}${pct}%</span>`;
     rows.append(row);
   }

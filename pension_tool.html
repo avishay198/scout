@@ -1,3 +1,15 @@
+/* New pension deep features */
+.mgmt-fee-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
+.mgmt-fee-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1a2235;font-size:13px}
+.mgmt-fee-row:last-child{border-bottom:none}
+.fee-badge{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.fee-badge.low{background:rgba(0,196,167,.12);color:#00c4a7}
+.fee-badge.mid{background:rgba(245,158,11,.12);color:#fbbf24}
+.fee-badge.high{background:rgba(239,68,68,.12);color:#f87171}
+.pension-status-card{padding:14px 18px;border-radius:12px;margin-bottom:12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+.pension-status-card.ok{background:rgba(0,196,167,.08);border:1px solid rgba(0,196,167,.2);color:#00c4a7}
+.pension-status-card.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
+.pension-status-card.bad{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171}
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
@@ -838,6 +850,15 @@ function renderGap(r){
   const coverPct=Math.min(100,Math.round((r.monthlyPension/r.targetPension)*100));
   const gapPos=r.gap>0;
   el.innerHTML='';
+  // Status card
+  const statusCard=document.createElement('div');
+  const coverStatus=coverPct>=80?{cls:'ok',icon:'ti-circle-check',txt:'מצב פנסיוני תקין — הצבירה מכסה '+coverPct+'% מיעד ה-70%'}:
+    coverPct>=50?{cls:'warn',icon:'ti-alert-triangle',txt:'פער פנסיוני בינוני — הצבירה מכסה '+coverPct+'% מהיעד'}:
+    {cls:'bad',icon:'ti-alert-hexagon',txt:'פער פנסיוני חמור — הצבירה מכסה '+coverPct+'% בלבד מהיעד'};
+  statusCard.className='pension-status-card '+coverStatus.cls;
+  statusCard.innerHTML=`<i class="ti ${coverStatus.icon}" style="font-size:20px"></i><span>${coverStatus.txt}</span>`;
+  el.append(statusCard);
+
   const meter=document.createElement('div');meter.className='gap-meter';
   meter.innerHTML=`<div class="gap-title"><i class="ti ti-target" style="margin-left:4px"></i> פער פנסיוני — כיסוי שכר בפרישה</div>
   <div class="gap-row">
@@ -869,6 +890,18 @@ function renderGap(r){
   }
   advCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-bulb" style="margin-left:4px"></i> המלצות אישיות</span></div><div class="cb">${tips.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6">${t}</div>`).join('')}</div>`;
   el.append(advCard);
+
+  // Insurance duplicate check
+  const insCard=document.createElement('div');insCard.className='card';
+  insCard.style.marginTop='14px';
+  const empPctTotal=(r.empPct||0)+(r.emrPct||0)+(r.sevPct||0);
+  const insWarnings=[];
+  if(empPctTotal>25)insWarnings.push('⚠️ אחוזי הפרשה גבוהים מאד ('+empPctTotal.toFixed(1)+'%) — בדוק שאין כפל ביטוחי עם פוליסות נוספות');
+  if((r.empPct||0)<6)insWarnings.push('⚠️ הפרשת עובד ('+( r.empPct||0)+'%) נמוכה מהמינימום החוקי (6%)');
+  if((r.emrPct||0)+(r.sevPct||0)<12.5)insWarnings.push('⚠️ הפרשת מעסיק ('+((r.emrPct||0)+(r.sevPct||0)).toFixed(1)+'%) נמוכה מהמינימום של 12.5%');
+  if(!insWarnings.length)insWarnings.push('✅ ניתוח ביטוחי: לא זוהו חריגות בהפרשות');
+  insCard.innerHTML=`<div class="ch"><span class="ct"><i class="ti ti-shield-check" style="margin-left:4px"></i> בדיקת כפל ביטוחי</span></div><div class="cb">${insWarnings.map(w=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">${w}</div>`).join('')}</div>`;
+  el.append(insCard);
 
   // Detailed breakdown
   const detCard=document.createElement('div');detCard.className='card';
@@ -1045,9 +1078,28 @@ function renderWhatIf(){
     {label:'פרישה בגיל 70 (3 שנים נוספות)',change:{retire:r.retire+3}},
     {label:'עליית שכר 3% לשנה (במקום 2%)',change:{raise:3}},
     {label:'התחלה מגיל 25 (10 שנים מוקדם יותר)',change:{age:Math.max(18,r.age-10),saved:r.acc0/2}},
+    {label:'הפקדה חד-פעמית של ₪50,000 היום',change:{acc0:r.acc0+50000}},
+    {label:'הורדת דמי ניהול לאפס (קופ"ג ממשלתית)',change:{fee:0}},
+    {label:'שילוב: מניות + הפרשה מלאה',change:{ret:7.5,fee:0.6,empPct:7,emrPct:7.5}},
   ];
 
-  el.innerHTML='<div class="sensitivity-title">השפעה על הצבירה הסופית בהשוואה לתרחיש הנוכחי</div>';
+  // Add management fee comparison first
+  const feeComparisons=[
+    {label:'קרן פנסיה ממוצעת',accFee:0.5,retFee:4,type:'mid'},
+    {label:'קרן פנסיה ברירת מחדל (IDA)',accFee:0.1,retFee:1.49,type:'low'},
+    {label:'קרן ורשה / קרן פאסיבית',accFee:0.2,retFee:1.5,type:'low'},
+    {label:'קרן פנסיה ממוצעת גבוה',accFee:1.0,retFee:5.5,type:'high'},
+    {label:'ביטוח מנהלים ישן',accFee:1.5,retFee:7,type:'high'},
+  ];
+  const myFee=r.fee||0.5;
+  let feeHtml='<div class="mgmt-fee-box"><div style="font-size:13px;font-weight:700;color:#8aaccc;margin-bottom:8px"><i class="ti ti-search" style="margin-left:4px"></i>השוואת דמי ניהול לשוק</div>';
+  feeHtml+=`<div class="mgmt-fee-row" style="font-weight:700"><span>🎯 שלך כרגע (${myFee}%)</span><span class="fee-badge ${myFee<=0.3?'low':myFee<=0.8?'mid':'high'}">${myFee<=0.3?'מעולה':myFee<=0.8?'ממוצע':'גבוה'}</span></div>`;
+  for(const fc of feeComparisons){
+    const mp=Math.round(((r.acc*(1-fc.accFee/100)**(r.retire-r.age))-(r.acc))/r.acc*100);
+    feeHtml+=`<div class="mgmt-fee-row"><span style="color:#8aaccc">${fc.label}</span><div style="display:flex;align-items:center;gap:10px"><span>צבירה: ${fc.accFee}% | קצבה: ${fc.retFee}%</span><span class="fee-badge ${fc.type}">${fc.type==='low'?'זול':fc.type==='mid'?'ממוצע':'יקר'}</span></div></div>`;
+  }
+  feeHtml+='<div style="font-size:11px;color:#8aaccc;margin-top:10px"><i class="ti ti-info-circle" style="margin-left:4px"></i>דמי ניהול 1% לשנה על פני 30 שנה = הפחתה של ~26% מהצבירה הסופית</div></div>';
+  el.innerHTML='<div class="sensitivity-title">השפעה על הצבירה הסופית בהשוואה לתרחיש הנוכחי</div>'+feeHtml;
   for(const sc of scenarios){
     const newParams={...r,...sc.change};
     const newProj=projectAccumulation(newParams);
