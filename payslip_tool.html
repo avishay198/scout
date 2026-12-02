@@ -397,6 +397,44 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 .ad-btn-upgrade{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;padding:13px 32px;border-radius:10px;font-weight:800;font-size:1rem;font-family:inherit;text-decoration:none;display:inline-block;margin-top:8px;cursor:pointer;border:none}
 .ad-btn-back{color:#8aaac8;font-size:.85rem;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit;margin-top:4px}
 
+
+/* ═══ DESIGN UPGRADE v3 ═══ */
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tab-content.active{animation:tabFadeIn .22s ease-out}
+.tab-btn.active{background:linear-gradient(135deg,rgba(0,196,167,.2),rgba(37,99,235,.14))!important;color:#dde8f5!important;border:1px solid rgba(0,196,167,.25)!important;box-shadow:0 2px 12px rgba(0,196,167,.12)!important}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.04)!important;color:#dde8f5!important}
+.card{transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgba(255,255,255,.14)!important}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+/* Stat cards glow */
+.stat-card{transition:box-shadow .2s,transform .2s,border-color .2s}
+.stat-card:hover{transform:translateY(-2px)!important}
+/* Benchmark bars */
+.benchmark-bar-fill{animation:barSlide .8s cubic-bezier(.4,0,.2,1) both}
+@keyframes barSlide{from{width:0!important}to{}}
+/* Tax tip entrance */
+.tax-tip{transition:border-color .2s}
+.tax-tip:hover{border-color:rgba(96,165,250,.4)!important}
+/* Pension adequacy */
+.pension-status-card{transition:box-shadow .2s}
+.pension-status-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.3)!important}
+/* fee-badge */
+.fee-badge{font-size:11px!important;font-weight:800!important;letter-spacing:.3px!important}
+/* Whatif rows */
+.whatif-row{transition:background .15s}
+.whatif-row:hover{background:rgba(255,255,255,.03)!important}
+/* DOW bars */
+@keyframes barGrow{from{width:0}to{}}
+/* Insight pills */
+.insight-pill{transition:transform .15s,box-shadow .15s}
+.insight-pill:hover{transform:scale(1.04)}
+/* Better info-row divider */
+.info-row{transition:background .15s}
+.info-row:hover{background:rgba(255,255,255,.02)!important;border-radius:6px!important}
+/* ═══ END ═══ */
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">

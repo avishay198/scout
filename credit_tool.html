@@ -164,6 +164,8 @@ body{overflow-x:hidden;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans
 .btn-dl{background:var(--navy);color:#fff;border:none;padding:8px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s}.btn-dl:hover{background:var(--navy-l)}
 .includes-list{display:flex;flex-direction:column;gap:1px}.includes-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}.includes-row:last-child{border-bottom:none}.includes-check{width:20px;height:20px;background:var(--green-l);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:var(--green)}
 .empty-state{text-align:center;padding:36px 20px;color:var(--muted)}.empty-state p{font-size:14px;margin-top:8px}
+.empty-state-icon{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;border:1px solid rgba(255,255,255,.07)}
+.empty-state strong{display:block;font-size:15px;font-weight:700;color:#dde8f5;margin-top:4px}
 
 /* ── Mobile Nav ─────────────────────── */
 .ham{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text);font-size:1.3rem}
@@ -343,6 +345,92 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 .ad-btn-upgrade{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;padding:13px 32px;border-radius:10px;font-weight:800;font-size:1rem;font-family:inherit;text-decoration:none;display:inline-block;margin-top:8px;cursor:pointer;border:none}
 .ad-btn-back{color:#8aaac8;font-size:.85rem;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit;margin-top:4px}
 
+
+/* ═══ DESIGN UPGRADE v3 — HIGHEST LEVEL ═══ */
+
+/* Tab fade-in transition */
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tab-content.active{animation:tabFadeIn .22s ease-out}
+
+/* Stat card glow on hover by color */
+.stat-card.sc-green:hover{box-shadow:0 8px 32px rgba(16,185,129,.18),0 2px 8px rgba(0,0,0,.3)!important}
+.stat-card.sc-red:hover{box-shadow:0 8px 32px rgba(239,68,68,.18),0 2px 8px rgba(0,0,0,.3)!important}
+.stat-card.sc-blue:hover{box-shadow:0 8px 32px rgba(37,99,235,.18),0 2px 8px rgba(0,0,0,.3)!important}
+
+/* Card header subtle gradient line */
+.ch{background:linear-gradient(135deg,rgba(37,99,235,.07),transparent)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+
+/* Premium card border glow on hover */
+.card{transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgba(255,255,255,.14)!important}
+
+/* Animated gradient on health score */
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#healthScoreFill{background-size:200% 200%!important}
+
+/* Better tab active state */
+.tab-btn.active{background:linear-gradient(135deg,rgba(0,196,167,.18),rgba(37,99,235,.14))!important;color:#dde8f5!important;border:1px solid rgba(0,196,167,.25)!important;box-shadow:0 2px 12px rgba(0,196,167,.12)!important}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.04)!important;color:#dde8f5!important}
+
+/* Category bar gradient fill */
+.cat-fill{background:linear-gradient(90deg,#3b82f6,#60a5fa)!important}
+
+/* Anomaly card dark mode glow */
+.anomaly-card.duplicate{background:rgba(245,158,11,.06)!important;border-right-color:#fbbf24!important}
+.anomaly-card.price-up{background:rgba(239,68,68,.06)!important;border-right-color:#f87171!important}
+.anomaly-card.unusual{background:rgba(37,99,235,.06)!important;border-right-color:#60a5fa!important}
+.anomaly-card:hover{transform:translateX(-2px);border-right-width:5px!important}
+
+/* Better compare row hover */
+.compare-row:hover{background:rgba(255,255,255,.03)!important}
+
+/* Month pill active */
+.month-pill.active{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,196,167,.25)!important}
+
+/* Sub row hover */
+.sub-row:hover{background:rgba(255,255,255,.03)!important}
+
+/* Merchant rank medals */
+.merchant-rank.gold{background:rgba(251,191,36,.12)!important;color:#fbbf24!important;border-color:rgba(251,191,36,.3)!important}
+.merchant-rank.silver{background:rgba(148,163,184,.12)!important;color:#94a3b8!important;border-color:rgba(148,163,184,.3)!important}
+.merchant-rank.bronze{background:rgba(249,168,212,.12)!important;color:#f9a8d4!important;border-color:rgba(249,168,212,.3)!important}
+
+/* Download card dark */
+.download-card{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
+.download-card:hover{border-color:rgba(0,196,167,.35)!important;box-shadow:0 8px 28px rgba(0,196,167,.12)!important}
+
+/* Better insight pills */
+.insight-pill{font-weight:700!important;letter-spacing:.2px!important}
+
+/* Smooth cat bar animation on render */
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+
+/* Page-level fade */
+#results{animation:tabFadeIn .3s ease-out}
+
+/* Scrollbar style */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+
+/* Filter button dark */
+.filter-btn{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#8aaac8!important}
+.filter-btn:hover{border-color:rgba(0,196,167,.4)!important;color:#00c4a7!important;background:rgba(0,196,167,.06)!important}
+.filter-btn.active{background:linear-gradient(135deg,rgba(0,196,167,.2),rgba(37,99,235,.12))!important;color:#dde8f5!important;border-color:rgba(0,196,167,.35)!important}
+
+/* DOW bars pulse on appear */
+@keyframes barSlide{from{transform:scaleX(0);transform-origin:right}to{transform:scaleX(1);transform-origin:right}}
+.dow-bar-fill{animation:barSlide .6s cubic-bezier(.4,0,.2,1) both}
+
+/* Recurring rows */
+.recurring-row{transition:border-color .15s,box-shadow .15s}
+.recurring-row:hover{border-color:rgba(255,255,255,.14)!important;box-shadow:0 4px 16px rgba(0,0,0,.3)!important}
+
+/* Budget input */
+.budget-input-field:focus{outline:none;border-color:rgba(0,196,167,.4);background:#1f2d42}
+
+/* ═══ END DESIGN UPGRADE ═══ */
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -927,7 +1015,7 @@ nav.nav .ham {
     <div class="stat-card sc-navy"><div class="stat-label">עסקאות</div><div class="stat-value" id="statCount">0</div><div class="stat-change neutral"></div></div>
   </div>
   <!-- Health Score -->
-  <div id="healthScoreCard" style="display:none;background:#07090f;border:1px solid #1a2235;border-radius:14px;padding:18px 22px;margin-bottom:16px">
+  <div id="healthScoreCard" style="display:none;background:linear-gradient(135deg,#0c1018,#07090f);border:1px solid rgba(0,196,167,.18);border-radius:14px;padding:18px 22px;margin-bottom:16px;box-shadow:0 4px 24px rgba(0,196,167,.06),0 0 0 1px rgba(0,196,167,.06) inset">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
       <div style="flex:1;min-width:200px">
         <div style="font-size:13px;font-weight:700;color:#8aaccc;margin-bottom:4px"><i class="ti ti-heart-rate-monitor" style="color:#00c4a7;margin-left:6px"></i>ציון בריאות פיננסית</div>
@@ -1508,7 +1596,7 @@ function renderCashflow(){
       const nm=lm===12?1:lm+1;
       const ny=lm===12?ly+1:ly;
       const nextLabel='תחזית '+ny+'/'+String(nm).padStart(2,'0');
-      forecastRow='<tr style="border-top:2px solid rgba(255,255,255,0.1);background:rgba(59,130,246,0.04)">'+
+      forecastRow='<tr style="border-top:2px dashed rgba(59,130,246,0.2);background:linear-gradient(135deg,rgba(59,130,246,0.04),rgba(0,196,167,0.02))">'+
         '<td style="font-weight:700;color:#8aaccc;white-space:nowrap;font-style:italic">'+nextLabel+' 🔮</td>'+
         '<td style="color:#8aaccc">'+fmt(Math.round(avgInc))+'</td>'+
         '<td style="color:#8aaccc">'+fmt(Math.round(avgExp))+'</td>'+
@@ -1533,7 +1621,7 @@ function renderMerchants(){
   }
   const top=Object.entries(m).sort((a,b)=>b[1].total-a[1].total).slice(0,8);
   const el=document.getElementById('topMerchants');
-  if(!top.length){el.innerHTML='<div class="empty-state"><p>אין נתונים</p></div>';return;}
+  if(!top.length){el.innerHTML='<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-building-store" style="color:#8aaccc"></i></div><p>אין נתוני ספקים</p></div>';return;}
   el.innerHTML='';
   const ranks=['gold','silver','bronze'];
   top.forEach(([name,v],i)=>{
@@ -1577,6 +1665,7 @@ function renderComparison(){
     }
     alerts.sort((a,b)=>b.pct-a.pct);
     if(alerts.length){
+      alertsEl.style.background='rgba(245,158,11,.05)';alertsEl.style.borderRadius='10px';alertsEl.style.padding='10px 14px';
       alertsEl.innerHTML='<div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px"><i class="ti ti-alert-triangle" style="margin-left:4px"></i>קטגוריות שעלו >20%:</div>'+
         alerts.map(a=>'<div class="cat-alert"><i class="ti ti-trending-up"></i><strong>'+a.cat+'</strong>: +'+a.pct+'% ('+fmt(a.curr)+')</div>').join('');
     } else {
@@ -1598,7 +1687,7 @@ function renderComparison(){
 function renderAnomalies(){
   document.getElementById('anomalyBadge').textContent=_anomalies.length;
   const el=document.getElementById('anomalyList');el.innerHTML='';
-  if(!_anomalies.length){el.innerHTML='<div class="empty-state"><p>לא נמצאו חריגות</p></div>';return;}
+  if(!_anomalies.length){el.innerHTML='<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-shield-check" style="color:#00c4a7"></i></div><strong>הכל תקין</strong><p>לא זוהו חריגות בנתונים</p></div>';return;}
   for(const a of _anomalies){
     const card=mk('div','anomaly-card '+a.type);
     card.innerHTML=`<div class="anomaly-icon">${a.icon}</div><div class="anomaly-body"><div class="anomaly-title">${a.desc}</div><div class="anomaly-desc">${a.detail}${a.date?' · '+fd(a.date):''}</div></div><div class="anomaly-amount">${fmt(a.amount)}</div>`;
@@ -1627,7 +1716,7 @@ function renderSubs(){
   document.getElementById('subsCount').textContent=_subs.length;
   document.getElementById('cancelNote').textContent=_subs.length+' מנויים פעילים זוהו';
   const el=document.getElementById('subRows');el.innerHTML='';
-  if(!_subs.length){el.innerHTML='<div class="empty-state" style="padding:20px"><p>לא זוהו מנויים</p></div>';return;}
+  if(!_subs.length){el.innerHTML='<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-refresh" style="color:#8aaccc"></i></div><strong>אין מנויים</strong><p>לא זוהו הוצאות חוזרות קבועות</p></div>';return;}
   _subs.forEach((sub,i)=>{
     const row=mk('div','sub-row');
     const track=mk('div','toggle-track'+(sub.cancel?' on':''));
