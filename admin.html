@@ -161,6 +161,8 @@ tr:hover td{background:rgba(255,255,255,.018)}
   .content{padding:14px}
   .search-box{width:140px}
 }
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:768px){.tools-grid{grid-template-columns:1fr}}
 @media(max-width:460px){.stats-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -310,7 +312,7 @@ tr:hover td{background:rgba(255,255,255,.018)}
 
     <!-- ══ TOOLS ══ -->
     <div class="tab-panel" id="tab-tools">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
+      <div class="tools-grid">
 
         <!-- Credit -->
         <div class="sc" style="cursor:pointer;transition:.2s;border:1px solid var(--border);border-radius:14px;padding:20px 20px 16px" onclick="openTool('credit_tool.html')" id="tc-credit">

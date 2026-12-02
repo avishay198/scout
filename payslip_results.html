@@ -483,10 +483,12 @@ nav.nav .ham {
     <div class="card">
       <div class="ch"><span class="ct"><i class="ti ti-receipt"></i> מדרגות מס הכנסה</span></div>
       <div class="cb">
+        <div style="overflow-x:auto">
         <table class="tax-table">
           <thead><tr><th>מדרגה</th><th>הכנסה במדרגה</th><th>שיעור</th><th>מס לתשלום</th></tr></thead>
           <tbody id="taxBrackets"></tbody>
         </table>
+        </div>
         <div id="taxSummary" style="margin-top:14px"></div>
         <div style="margin-top:16px;position:relative;height:160px">
           <canvas id="taxBracketChart" style="display:block;width:100%;height:100%"></canvas>
@@ -835,7 +837,7 @@ function renderYearly(){
   const bonusAmounts=[5000,10000,20000,30000,50000,80000];
   const annualBruto=R.bruto*12;
   html+='<p style="color:#8aaccc;font-size:12px;margin-bottom:12px">המס על הבונוס מחושב לפי מדרגת השולי. ברוטו שנתי: '+fmt(annualBruto)+'</p>';
-  html+='<table style="width:100%;border-collapse:collapse"><thead><tr>'+
+  html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:400px"><thead><tr>'+
     '<th style="text-align:right;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">בונוס</th>'+
     '<th style="text-align:left;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">מס על הבונוס</th>'+
     '<th style="text-align:left;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">נטו מתוך הבונוס</th>'+
@@ -870,7 +872,7 @@ function renderYearly(){
     {title:'עולה חדש (3 שנים ראשונות)',pts:3.0,desc:'מיום עלייה'},
   ];
   html+='<p style="color:#8aaccc;font-size:12px;margin-bottom:12px">נקודות זיכוי נוכחיות: <strong style="color:var(--text)">'+myPoints+' נקודות = ₪'+myCredit+' הנחה במס לחודש</strong> (₪'+fmt(myCredit*12)+' לשנה)</p>';
-  html+='<table style="width:100%;border-collapse:collapse"><tbody>';
+  html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:320px"><tbody>';
   for(const e of creditEntitlements){
     html+=`<tr><td style="padding:7px 8px;font-weight:600;border-bottom:1px solid var(--border)">${e.title}</td>`+
       `<td style="padding:7px 8px;border-bottom:1px solid var(--border);color:#818cf8">${e.pts} נקודות</td>`+

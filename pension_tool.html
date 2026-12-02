@@ -133,6 +133,8 @@ body{overflow-x:hidden;font-family:Heebo,'Segoe UI',system-ui,sans-serif;backgro
 .gap-fill{height:100%;border-radius:6px;transition:width .6s}
 .gap-note{font-size:12px;color:var(--muted)}
 /* ── TRACKS ── */
+.perf-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:600px){.perf-extra-grid{grid-template-columns:1fr}}
 .track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:700px){.track-grid{grid-template-columns:1fr}}
 .track-card{border-radius:var(--radius);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden;transition:all .2s;background:var(--bg4)}
@@ -566,7 +568,7 @@ nav.nav .ham {
           </div>
         </div>
         <!-- Milestones + fee impact -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px" id="perfExtra"></div>
+        <div class="perf-extra-grid" id="perfExtra"></div>
       </div>
       <div class="tab-content" id="tab-tracks">
         <div class="card"><div class="ch"><span class="ct"><i class="ti ti-git-branch"></i> השוואת מסלולי השקעה</span></div><div class="cb"><div class="track-grid" id="trackGrid"></div></div></div>
