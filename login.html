@@ -497,6 +497,7 @@ async function doLogin(){
     return showAlert('סיסמה שגויה.');
   }
   user.lastLogin=new Date().toISOString();
+
   localStorage.setItem(USERS_KEY,JSON.stringify(users));
   sessionStorage.setItem(SESSION_KEY,JSON.stringify({email:user.email,name:user.name,plan:user.plan,depts:user.depts||[],loggedIn:true,loginAt:user.lastLogin}));
   const regDate=new Date(user.createdAt||user.lastLogin);

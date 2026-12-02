@@ -614,15 +614,16 @@ function changePlanLocal(email,plan,depts){
   _saveUsers(users);
   const sess=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
   if(sess.email===email){sess.plan=plan;sess.plan_label=PLAN_LABELS[plan];sess.depts=depts;sessionStorage.setItem('scout_session',JSON.stringify(sess));}
-  // fire checkout event → Make → email
-  notifyWorker({event:'checkout',email,name:u.name||'',
+  // fire checkout event → Cloudflare Worker + Make → email
+  const payload_local={event:'checkout',email,name:u.name||'',
     plan,plan_label:PLAN_LABELS[plan],
     amount:PLAN_PRICES[plan],
     payment_method:'admin',
     plan_status:'active',
-    purchased_at:new Date().toISOString()}).then(ok=>{
-      flash_inline(ok?'עודכן ✓ — אימייל נשלח':'עודכן ✓ (webhook נכשל)');
-    });
+    purchased_at:new Date().toISOString()};
+  Promise.all([notifyWorker(payload_local),notifyMake(payload_local)]).then(([ok1,ok2])=>{
+    flash_inline(ok1||ok2?'עודכן ✓ — אימייל נשלח':'עודכן ✓ (webhook נכשל)');
+  });
   renderUsers();renderStats();
 }
 function blockUserLocal(email){
@@ -663,6 +664,7 @@ async function deleteUser(email,atId){
 
 const PLAN_SECRET='scout_plan_2026';
 const WEBHOOK='https://scout-tracker.auditera.workers.dev/track';
+const MAKE_WEBHOOK=''; // ← הדבק כאן את URL ה-webhook מ-Make (Scenario "Scout Checkout")
 
 async function notifyWorker(payload){
   try{
@@ -687,6 +689,21 @@ async function notifyWorker(payload){
 }
 function linkHash(str){let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}return Math.abs(h).toString(36)}
 
+async function notifyMake(payload){
+  if(!MAKE_WEBHOOK)return true; // לא מוגדר — מדלג
+  try{
+    const r=await fetch(MAKE_WEBHOOK,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+      keepalive:true
+    });
+    return r.ok;
+  }catch(e){
+    console.error('notifyMake failed',e);
+    return false;
+  }
+}
 async function changePlan(id,plan,depts){
   if(!depts){const M={single:['credit'],duo:['credit','payslip'],all:['credit','payslip','pension']};depts=M[plan]||[];}
   if(!plan)return;
@@ -701,13 +718,14 @@ async function changePlan(id,plan,depts){
     if(u){u.plan=plan;u.plan_label=PLAN_LABELS[plan];delete u.blocked;_saveUsers(users);}
     const sess=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
     if(sess.email===email){sess.plan=plan;sess.plan_label=PLAN_LABELS[plan];sess.depts=depts;sessionStorage.setItem('scout_session',JSON.stringify(sess));}
-    // fire checkout event → Make → email
-    notifyWorker({event:'checkout',email,name,
+    // fire checkout event → Cloudflare Worker + Make → email
+    const payload_at={event:'checkout',email,name,
       plan,plan_label:PLAN_LABELS[plan],
       amount:PLAN_PRICES[plan],
       payment_method:'admin',
       plan_status:'active',
-      purchased_at:new Date().toISOString()});
+      purchased_at:new Date().toISOString()};
+    await Promise.all([notifyWorker(payload_at),notifyMake(payload_at)]);
   }
   await loadAll();
   flash_inline('עודכן ✓ — אימייל נשלח');
