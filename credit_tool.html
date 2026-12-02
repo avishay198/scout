@@ -1109,28 +1109,43 @@ nav.nav .ham {
   </div>
   <!-- Tab: Spending Patterns -->
   <div class="tab-content" id="tab-patterns">
+    <div class="tab-empty-state" id="tabEmpty-patterns">
+      <div class="tab-empty-icon"><i class="ti ti-calendar-week"></i></div>
+      <div class="tab-empty-title">אין נתונים עדיין</div>
+      <p class="tab-empty-sub">העלה דף עו"ש כדי לנתח דפוסי הוצאה</p>
+      <button class="upload-btn-sm" onclick="document.getElementById('dropZone').click()"><i class="ti ti-upload" style="margin-left:6px"></i> העלה קובץ</button>
+    </div>
+    <div id="tabData-patterns" style="display:none">
     <div class="card">
       <div class="ch"><span class="ct"><i class="ti ti-calendar-week" style="margin-left:4px"></i> הוצאות לפי יום בשבוע</span></div>
-      <div class="cb" id="dayOfWeekContent"><div class="empty-state"><p>טען נתונים לצפייה בדפוסים</p></div></div>
+      <div class="cb" id="dayOfWeekContent"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <div class="ch"><span class="ct"><i class="ti ti-calendar" style="margin-left:4px"></i> הוצאות לפי יום בחודש</span></div>
-      <div class="cb" id="dayOfMonthContent"><div class="empty-state"><p>טען נתונים לצפייה בדפוסים</p></div></div>
+      <div class="cb" id="dayOfMonthContent"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <div class="ch"><span class="ct"><i class="ti ti-clock-hour-9" style="margin-left:4px"></i> תובנות הוצאה</span></div>
-      <div class="cb" id="spendingInsightsContent"><div class="empty-state"><p>טען נתונים לצפייה בתובנות</p></div></div>
+      <div class="cb" id="spendingInsightsContent"></div>
+    </div>
     </div>
   </div>
 
   <!-- Tab: Recurring Payments -->
   <div class="tab-content" id="tab-recurring">
+    <div class="tab-empty-state" id="tabEmpty-recurring">
+      <div class="tab-empty-icon"><i class="ti ti-repeat"></i></div>
+      <div class="tab-empty-title">אין נתונים עדיין</div>
+      <p class="tab-empty-sub">העלה דף עו"ש כדי לזהות תשלומים חוזרים ולנהל תקציב</p>
+      <button class="upload-btn-sm" onclick="document.getElementById('dropZone').click()"><i class="ti ti-upload" style="margin-left:6px"></i> העלה קובץ</button>
+    </div>
+    <div id="tabData-recurring" style="display:none">
     <div class="card">
       <div class="ch">
         <span class="ct"><i class="ti ti-repeat" style="margin-left:4px"></i> תשלומים חוזרים שזוהו</span>
         <span style="font-size:12px;color:#8aaccc" id="recurringCount"></span>
       </div>
-      <div class="cb" id="recurringContent"><div class="empty-state"><p>טען נתונים לזיהוי תשלומים חוזרים</p></div></div>
+      <div class="cb" id="recurringContent"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <div class="ch"><span class="ct"><i class="ti ti-target" style="margin-left:4px"></i> תקציב vs. בפועל</span></div>
@@ -1140,6 +1155,7 @@ nav.nav .ham {
         <button onclick="renderBudgetVsActual()" style="margin-top:12px;padding:10px 20px;background:var(--navy);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700"><i class="ti ti-check" style="margin-left:4px"></i>עדכן תקציב</button>
         <div id="budgetResults" style="margin-top:16px"></div>
       </div>
+    </div>
     </div>
   </div>
 
@@ -2027,7 +2043,7 @@ function showResults(){
   document.getElementById('uploadSection').style.display='none';
   document.getElementById('dashData').style.display='block';
   document.getElementById('fileBar').style.display='';
-  ['anomalies','subscriptions','categories','download'].forEach(id=>{
+  ['anomalies','subscriptions','categories','download','patterns','recurring'].forEach(id=>{
     var e=document.getElementById('tabEmpty-'+id);
     var d=document.getElementById('tabData-'+id);
     if(e)e.style.display='none';
@@ -2044,7 +2060,7 @@ function resetUpload(){
   document.getElementById('uploadSection').style.display='';
   document.getElementById('dashData').style.display='none';
   document.getElementById('fileBar').style.display='none';
-  ['anomalies','subscriptions','categories','download'].forEach(id=>{
+  ['anomalies','subscriptions','categories','download','patterns','recurring'].forEach(id=>{
     var e=document.getElementById('tabEmpty-'+id);
     var d=document.getElementById('tabData-'+id);
     if(e)e.style.display='';
