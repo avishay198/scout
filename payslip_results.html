@@ -243,7 +243,7 @@ body{font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);colo
 /* ═══ END ═══ */
 
 /* ── Download tab ── */
-.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:4px}
+.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:4px;max-width:900px}
 @media(max-width:600px){.download-grid{grid-template-columns:1fr}}
 .download-card{background:#0d1221;border:1.5px solid rgba(255,255,255,.09);border-radius:var(--radius);padding:24px 20px;text-align:center;cursor:default;transition:border-color .2s,box-shadow .2s,transform .2s;display:flex;flex-direction:column;align-items:center;gap:10px}
 .download-card:hover{border-color:rgba(0,196,167,.35);box-shadow:0 6px 24px rgba(0,196,167,.1);transform:translateY(-3px)}
@@ -529,29 +529,25 @@ nav.nav .ham {
 </div>
 
   <!-- Tab: Download -->
-  <div class="tab-content" id="tab-download">
-    <div class="card" style="border:none;background:transparent;box-shadow:none">
-      <div class="cb" style="padding:0 2px">
-        <div class="download-grid">
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-text" style="color:var(--mint)"></i></div>
-            <div class="download-format">CSV</div>
-            <div class="download-desc">פורמט אוניברסלי — כל שדות התלוש בעמודות מסודרות, מוכן לכל גיליון אלקטרוני.</div>
-            <button class="btn-dl" onclick="dlPayslipCSV()">הורד CSV</button>
-          </div>
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-spreadsheet" style="color:var(--mint)"></i></div>
-            <div class="download-format">Excel</div>
-            <div class="download-desc">קובץ XLSX מעוצב עם ניתוח מלא, חישובי מס ופנסיה — מוכן להדפסה ולשיתוף.</div>
-            <button class="btn-dl" onclick="dlPayslipExcel()">הורד Excel</button>
-          </div>
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-description" style="color:var(--mint)"></i></div>
-            <div class="download-format">PDF</div>
-            <div class="download-desc">דוח מסכם עם פירוק ניכויים, חישוב מס מלא וניתוח פנסיה — מושלם לשמירה.</div>
-            <button class="btn-dl" onclick="dlPayslipPDF()">הורד PDF</button>
-          </div>
-        </div>
+  <div class="tab-content" id="tab-download" style="padding-top:4px">
+    <div class="download-grid">
+      <div class="download-card">
+        <div class="download-icon"><i class="ti ti-file-text" style="color:var(--mint)"></i></div>
+        <div class="download-format">CSV</div>
+        <div class="download-desc">פורמט אוניברסלי — כל שדות התלוש בעמודות מסודרות, מוכן לכל גיליון אלקטרוני.</div>
+        <button class="btn-dl" onclick="dlPayslipCSV()">הורד CSV</button>
+      </div>
+      <div class="download-card">
+        <div class="download-icon"><i class="ti ti-file-spreadsheet" style="color:var(--mint)"></i></div>
+        <div class="download-format">Excel</div>
+        <div class="download-desc">קובץ XLSX מעוצב עם ניתוח מלא, חישובי מס ופנסיה — מוכן להדפסה ולשיתוף.</div>
+        <button class="btn-dl" onclick="dlPayslipExcel()">הורד Excel</button>
+      </div>
+      <div class="download-card">
+        <div class="download-icon"><i class="ti ti-file-description" style="color:var(--mint)"></i></div>
+        <div class="download-format">PDF</div>
+        <div class="download-desc">דוח מסכם עם פירוק ניכויים, חישוב מס מלא וניתוח פנסיה — מושלם לשמירה.</div>
+        <button class="btn-dl" onclick="dlPayslipPDF()">הורד PDF</button>
       </div>
     </div>
   </div>
