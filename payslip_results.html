@@ -447,6 +447,7 @@ nav.nav .ham {
     <button class="tab-btn" onclick="switchTab('pension')"><i class="ti ti-building-bank" style="margin-left:4px"></i> פנסיה וקרן</button>
     <button class="tab-btn" onclick="switchTab('yearly')"><i class="ti ti-calendar-event" style="margin-left:4px"></i> תחזית שנתית</button>
     <button class="tab-btn" onclick="switchTab('download')"><i class="ti ti-download" style="margin-left:4px"></i> הורדה</button>
+    <button class="tab-btn" onclick="switchTab('benchmark')"><i class="ti ti-chart-bar" style="margin-left:4px"></i> השוואה לשוק</button>
   </div>
 
   <!-- Tab: Breakdown -->
@@ -577,7 +578,7 @@ function calcTax(gross,points){
 }
 
 function switchTab(id){
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',i===["breakdown","tax","pension","yearly","download"].indexOf(id))});
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',i===["breakdown","tax","pension","yearly","download","benchmark"].indexOf(id))});
   document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   if(id==='tax'&&_taxChart){setTimeout(()=>_taxChart.resize(),50);}
