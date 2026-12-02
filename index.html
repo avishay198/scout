@@ -5,6 +5,17 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scout — הכסף שמגיע לך</title>
+  <meta property="og:title" content="Scout — הכסף שמגיע לך">
+  <meta property="og:description" content="ניתוח פיננסי חכם — אשראי, שכר ופנסיה">
+  <meta property="og:image" content="https://scout.auditera.co/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://scout.auditera.co">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://scout.auditera.co/og-image.png">
+  <meta name="twitter:title" content="Scout — הכסף שמגיע לך">
+  <meta name="twitter:description" content="ניתוח פיננסי חכם — אשראי, שכר ופנסיה">
 <meta name="description" content="Scout מגלה לאן הכסף שלך נעלם — חיובים כפולים, מנויים נשכחים, שגיאות בתלוש. הכל בדפדפן, בלי לשלוח שום דבר לשרת.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -918,5 +929,83 @@ function _scoutToggleMenu(){
   window.doLogout=window._scoutLogout;
   window._scoutToggleMenu=window._snavToggle;
 })();</script>
+
+<!-- Float Share Button -->
+<style>
+#floatShareWrap{position:fixed;right:22px;bottom:28px;z-index:9990}
+#floatShareBtn{width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#07090f,#0d1520);border:1.5px solid rgba(0,196,167,.5);color:#00c4a7;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 14px rgba(0,0,0,.35),0 0 0 3px rgba(0,196,167,.08);outline:none;flex-shrink:0;transition:box-shadow .2s}
+#floatShareBtn:hover{box-shadow:0 4px 22px rgba(0,196,167,.25),0 0 0 5px rgba(0,196,167,.12)}
+#floatSharePanel{display:none;position:absolute;bottom:60px;right:0;background:#111827;border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.07);overflow:hidden;width:248px;direction:rtl;animation:_spIn .18s cubic-bezier(.22,.68,0,1.2)}
+@keyframes _spIn{from{opacity:0;transform:scale(.9) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.sp-head{padding:16px 18px 14px;background:linear-gradient(135deg,#00c4a7,#007a69);position:relative}
+.sp-logo{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.5px}
+.sp-url-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:10px;color:rgba(255,255,255,.75);margin-top:8px}
+.sp-body{padding:10px 10px 6px}
+.sp-item{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:12px;text-decoration:none;color:#e2e8f0;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;width:100%;text-align:right;font-family:inherit;transition:background .13s}
+.sp-item:hover{background:rgba(255,255,255,.06)}
+.sp-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sp-label{flex:1}
+.sp-arrow{color:#00c4a7;font-size:12px;opacity:.7;font-weight:400}
+.sp-sep{height:1px;background:rgba(255,255,255,.07);margin:6px 10px}
+</style>
+
+<div id="floatShareWrap">
+  <div id="floatSharePanel">
+    <div class="sp-head">
+      <div class="sp-logo">Scout</div>
+      <div class="sp-url-pill">🔗 scout.auditera.co</div>
+    </div>
+    <div class="sp-body">
+      <a href="https://wa.me/?text=%D7%92%D7%99%D7%9C%D7%99%D7%AA%D7%99%20%D7%9B%D7%9C%D7%99%20%D7%A4%D7%99%D7%A0%D7%A0%D7%A1%D7%99%20%D7%97%D7%9B%D7%9D%20%E2%80%94%20Scout%3A%20https%3A%2F%2Fscout.auditera.co" target="_blank" class="sp-item" onclick="_closeSharePanel()">
+        <div class="sp-icon" style="background:rgba(37,211,102,.12)"><svg viewBox="0 0 24 24" fill="#25D366" width="20" height="20"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg></div>
+        <span class="sp-label">וואטסאפ</span><span class="sp-arrow">↗</span>
+      </a>
+      <a href="mailto:?subject=Scout%20%E2%80%94%20%D7%9B%D7%9C%D7%99%20%D7%A4%D7%99%D7%A0%D7%A0%D7%A1%D7%99%20%D7%97%D7%9B%D7%9D&body=https%3A%2F%2Fscout.auditera.co" class="sp-item" onclick="_closeSharePanel()">
+        <div class="sp-icon" style="background:rgba(234,67,53,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="1.8" width="20" height="20"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></div>
+        <span class="sp-label">אימייל</span><span class="sp-arrow">↗</span>
+      </a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fscout.auditera.co" target="_blank" class="sp-item" onclick="_closeSharePanel()">
+        <div class="sp-icon" style="background:rgba(10,102,194,.12)"><svg viewBox="0 0 24 24" fill="#0A66C2" width="20" height="20"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></div>
+        <span class="sp-label">לינקדאין</span><span class="sp-arrow">↗</span>
+      </a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fscout.auditera.co" target="_blank" class="sp-item" onclick="_closeSharePanel()">
+        <div class="sp-icon" style="background:rgba(24,119,242,.12)"><svg viewBox="0 0 24 24" fill="#1877F2" width="20" height="20"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.791-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg></div>
+        <span class="sp-label">פייסבוק</span><span class="sp-arrow">↗</span>
+      </a>
+      <div class="sp-sep"></div>
+      <button class="sp-item" onclick="_copyShareLink()">
+        <div class="sp-icon" style="background:rgba(99,102,241,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" width="20" height="20"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <span class="sp-label" id="copyLinkLabel">העתק קישור</span>
+        <span class="sp-arrow" id="copyArrow">⌘C</span>
+      </button>
+    </div>
+  </div>
+  <button id="floatShareBtn" onclick="_toggleSharePanel()" aria-label="שתף" title="שתף את Scout">
+    <svg width="19" height="19" fill="none" stroke="#00c4a7" stroke-width="2.2" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+    </svg>
+  </button>
+</div>
+
+<div id="_shareCopiedToast" style="position:fixed;bottom:88px;right:80px;background:#0d1520;color:#00c4a7;padding:8px 18px;border-radius:22px;font-size:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3);border:1px solid rgba(0,196,167,.25)">✓ הקישור הועתק</div>
+
+<script>
+function _toggleSharePanel(){var p=document.getElementById('floatSharePanel');p.style.display=p.style.display==='block'?'none':'block';}
+function _closeSharePanel(){var p=document.getElementById('floatSharePanel');if(p)p.style.display='none';}
+function _copyShareLink(){
+  navigator.clipboard&&navigator.clipboard.writeText('https://scout.auditera.co').then(function(){
+    var lbl=document.getElementById('copyLinkLabel');
+    var arr=document.getElementById('copyArrow');
+    if(lbl)lbl.textContent='✓ הועתק!';if(arr)arr.textContent='';
+    setTimeout(function(){if(lbl)lbl.textContent='העתק קישור';if(arr)arr.textContent='⌘C';},2000);
+    _closeSharePanel();
+    var t=document.getElementById('_shareCopiedToast');
+    if(t){t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},2400);}
+  });
+}
+document.addEventListener('click',function(e){var w=document.getElementById('floatShareWrap');if(w&&!w.contains(e.target))_closeSharePanel();});
+</script>
+
 </body>
 </html>
