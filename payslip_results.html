@@ -243,14 +243,14 @@ body{font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);colo
 /* ═══ END ═══ */
 
 /* ── Download tab ── */
-.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:780px}
+.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 @media(max-width:600px){.download-grid{grid-template-columns:1fr}}
-.download-card{background:#0d1221;border:1.5px solid rgba(255,255,255,.09);border-radius:var(--radius);padding:24px 20px;text-align:center;cursor:default;transition:border-color .2s,box-shadow .2s,transform .2s;display:flex;flex-direction:column;align-items:center;gap:10px}
+.download-card{background:#111724;border:1.5px solid rgba(255,255,255,.09);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:all .2s}
 .download-card:hover{border-color:rgba(0,196,167,.35);box-shadow:0 6px 24px rgba(0,196,167,.1);transform:translateY(-3px)}
-.download-icon{font-size:2.4rem;line-height:1;color:var(--mint)}
-.download-format{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.3px}
-.download-desc{font-size:12px;color:var(--muted);line-height:1.6;flex:1}
-.btn-dl{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:9px 24px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .15s;white-space:nowrap}
+.download-icon{font-size:36px;margin-bottom:10px;color:var(--mint)}
+.download-format{font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px}
+.download-desc{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.btn-dl{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:8px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .15s}
 .btn-dl:hover{opacity:.88;transform:scale(1.02)}
 .btn-dl:active{transform:scale(.98)}
 .includes-list{display:flex;flex-direction:column;gap:1px}
