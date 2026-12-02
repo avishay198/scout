@@ -243,6 +243,7 @@ nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px so
       <a href="login.html#register" class="snav-btn-reg">הרשמה</a>
     </div>
     <div class="snav-end" id="snavEndUser" style="display:none">
+      <a id="adminReturnBtn" href="admin.html" style="display:none;font-size:12px;font-weight:700;color:#fbbf24;text-decoration:none;border:1px solid rgba(251,191,36,.35);padding:5px 12px;border-radius:8px;white-space:nowrap;background:rgba(251,191,36,.08)"><i class="ti ti-shield" style="margin-left:4px"></i>חזרה לניהול</a>
       <a href="account.html" class="snav-chip">
         <div class="snav-chip-av" id="snavAv">א</div>
         <span class="snav-chip-nm" id="snavNm">משתמש</span>
@@ -436,6 +437,15 @@ const USERS_KEY='scout_users_v1';
 let _user=null;
 try{_user=JSON.parse(sessionStorage.getItem(SESSION_KEY));}catch(e){}
 if(!_user||!_user.email){location.replace('login.html?redirect=dashboard.html');throw 0;}
+
+// ── Admin return button ──────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+  if(localStorage.getItem('scout_admin_return')==='1'){
+    var btn=document.getElementById('adminReturnBtn');
+    if(btn)btn.style.display='inline-flex';
+    btn.addEventListener('click',function(){localStorage.removeItem('scout_admin_return');});
+  }
+});
 
 // ── Populate UI ─────────────────────────────────────
 const name=_user.name||_user.email.split('@')[0];

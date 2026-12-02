@@ -703,7 +703,7 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
     <div class="video-overlay">
       <div class="play-btn"><i class="ti ti-player-play-filled"></i></div>
       <div class="video-label">צפה בהדגמה</div>
-      <div class="video-duration">1:24 דקות</div>
+      <div class="video-duration">1:23 דקות</div>
     </div>
   </div>
 </div>
@@ -859,10 +859,42 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 </footer>
 
 <script>
+// ── Video modal ──────────────────────────────────────
+(function(){
+  const modal = document.createElement('div');
+  modal.id = 'vmodal';
+  modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);align-items:center;justify-content:center;backdrop-filter:blur(6px)';
+  modal.innerHTML = `
+    <div style="position:relative;width:min(900px,94vw);border-radius:18px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+      <video id="vmodal-vid" controls playsinline style="width:100%;display:block;background:#000"></video>
+      <button onclick="closeVModal()" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) closeVModal(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeVModal(); });
+})();
+
+function closeVModal(){
+  const m=document.getElementById('vmodal');
+  const v=document.getElementById('vmodal-vid');
+  if(v){v.pause();v.src='';}
+  if(m)m.style.display='none';
+}
+
+const VIDEO_SRC = {credit:'videos/credit_demo.mov'};
+
 function playVideo(dept) {
   const labels = {credit:'אשראי ועו"ש', payslip:'תלושי שכר', pension:'פנסיה וביטוחים'};
   const tools  = {credit:'credit_tool.html', payslip:'payslip_tool.html', pension:'pension_tool.html'};
-  // Show inline toast instead of alert
+  if (VIDEO_SRC[dept]) {
+    const modal = document.getElementById('vmodal');
+    const vid   = document.getElementById('vmodal-vid');
+    vid.src = VIDEO_SRC[dept];
+    modal.style.display = 'flex';
+    vid.play();
+    return;
+  }
+  // Coming soon toast for other tools
   let toast = document.getElementById('video-toast');
   if (!toast) {
     toast = document.createElement('div');
