@@ -970,8 +970,8 @@ nav.nav .ham {
     </div>
     <div id="tabData-categories" style="display:none">
     <div class="card"><div class="ch"><span class="ct"><i class="ti ti-category" style="margin-left:4px"></i> הוצאות לפי קטגוריה</span><div id="monthPills" class="month-pills" style="margin:0"></div></div>
-    <div style="display:flex;flex-direction:row-reverse;gap:28px;align-items:flex-start">
-      <div style="flex-shrink:0;width:220px;height:220px;position:relative">
+    <div style="display:flex;flex-direction:row-reverse;gap:28px;align-items:center">
+      <div style="flex-shrink:0;width:220px;height:220px;position:relative;padding-top:10px">
         <canvas id="catDonut" style="display:block;width:100%;height:100%"></canvas>
       </div>
       <div id="catBars" style="flex:1;min-width:0"></div>
@@ -1754,11 +1754,25 @@ function scoutNotify(tool){
   try{
     var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
     if(!s.email) return;
+    // Track to Cloudflare
     fetch('https://scout-tracker.auditera.workers.dev/track',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
+      method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event:'tool_run',email:s.email,tool:tool,ran_at:new Date().toISOString()})
     }).catch(function(){});
+    // Save analysis to dashboard history
+    var key='scout_analyses_'+s.email;
+    var hist=JSON.parse(localStorage.getItem(key)||'[]');
+    var exp=_rows.filter(function(r){return r.amount<0;}).reduce(function(s,r){return s+Math.abs(r.amount);},0);
+    hist.push({type:'credit',date:new Date().toISOString(),
+      title:'ניתוח אשראי ועו"ש',
+      meta:_rows.length+' פעולות · ₪'+Math.round(exp).toLocaleString('he-IL')});
+    if(hist.length>20)hist=hist.slice(-20);
+    localStorage.setItem(key,JSON.stringify(hist));
+    // Save alerts + saved counts
+    localStorage.setItem('scout_alerts_'+s.email, _anomalies.length);
+    var subSaved=_subs.reduce(function(s,sub){return s+sub.monthly;},0);
+    var prev=parseInt(localStorage.getItem('scout_saved_'+s.email)||'0');
+    if(subSaved>prev)localStorage.setItem('scout_saved_'+s.email,Math.round(subSaved));
   }catch(e){}
 }
 </script>

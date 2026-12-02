@@ -1298,10 +1298,16 @@ function scoutNotify(tool){
     var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
     if(!s.email) return;
     fetch('https://scout-tracker.auditera.workers.dev/track',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
+      method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event:'tool_run',email:s.email,tool:tool,ran_at:new Date().toISOString()})
     }).catch(function(){});
+    // Save to dashboard history
+    var key='scout_analyses_'+s.email;
+    var hist=JSON.parse(localStorage.getItem(key)||'[]');
+    hist.push({type:'pension',date:new Date().toISOString(),
+      title:'ניתוח פנסיה וביטוחים',meta:'ניתוח דמי ניהול ומסלול השקעה'});
+    if(hist.length>20)hist=hist.slice(-20);
+    localStorage.setItem(key,JSON.stringify(hist));
   }catch(e){}
 }
 </script>

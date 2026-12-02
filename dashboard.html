@@ -77,6 +77,9 @@ nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px so
 @media(max-width:500px){.tools-grid{grid-template-columns:1fr 1fr}}
 .tool-btn{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;text-decoration:none;display:block;transition:all .25s;cursor:pointer}
 .tool-btn:hover{background:rgba(0,196,167,0.07);border-color:rgba(0,196,167,0.3);transform:translateY(-2px)}
+.tool-btn-active{border-color:rgba(0,196,167,0.25)!important}
+.tool-btn-locked{cursor:not-allowed;opacity:.5}
+.tool-btn-locked:hover{transform:none!important;background:rgba(255,255,255,0.03)!important;border-color:var(--border)!important}
 .tool-btn i{font-size:1.6rem;color:var(--mint);display:block;margin-bottom:8px}
 .tool-btn span{font-size:.8rem;color:var(--muted);font-weight:600;display:block}
 
@@ -152,11 +155,11 @@ nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px so
 .dept-entry-name{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:4px}
 .dept-entry-desc{font-size:.8rem;color:var(--muted);line-height:1.55;flex:1;margin-bottom:16px}
 .dept-entry-btn{
-  display:inline-flex;align-items:center;gap:6px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
   background:linear-gradient(135deg,var(--mint),#009e87);
-  color:#07090f;font-size:.82rem;font-weight:800;
-  padding:9px 16px;border-radius:8px;width:fit-content;
-  transition:opacity .15s;
+  color:#07090f;font-size:.85rem;font-weight:800;
+  padding:11px 20px;border-radius:9px;width:100%;
+  transition:opacity .15s;margin-top:auto;
 }
 .dept-entry:hover .dept-entry-btn{opacity:.88}
 
@@ -359,19 +362,7 @@ nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px so
         </div>
         <div class="card-body">
           <div class="tools-grid" id="toolsGrid">
-            <!-- dept tools inserted by renderDeptTools() -->
-            <a href="credit_tool.html" class="tool-btn">
-              <i class="ti ti-building-bank"></i>
-              <span>כלי אשראי</span>
-            </a>
-            <a href="departments.html" class="tool-btn">
-              <i class="ti ti-layout-grid"></i>
-              <span>כל הכלים</span>
-            </a>
-            <a href="account.html" class="tool-btn">
-              <i class="ti ti-settings"></i>
-              <span>הגדרות</span>
-            </a>
+            <!-- populated by renderDeptTools() -->
           </div>
         </div>
       </div>
@@ -589,8 +580,9 @@ function renderDeptTools(){
   try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
   if(!s) return;
   var depts = [];
-  if(s.plan==='all') depts=['credit','payslip','pension'];
-  else if(s.plan==='duo' && Array.isArray(s.depts)) depts=s.depts;
+  if(s.plan==='all'||s.plan==='bundle') depts=['credit','payslip','pension'];
+  else if(s.plan==='duo') depts=(Array.isArray(s.depts)&&s.depts.length)?s.depts:['credit','payslip'];
+  else if(s.plan==='single') depts=(Array.isArray(s.depts)&&s.depts.length)?[s.depts[0]]:['credit'];
   else if(s.plan==='credit') depts=['credit'];
   else if(s.plan==='payslip') depts=['payslip'];
   else if(s.plan==='pension') depts=['pension'];
@@ -620,30 +612,46 @@ function renderDeptTools(){
     var bigHtml = depts.map(function(d){
       var c=DEPT_CFG[d]; if(!c)return '';
       return '<a href="'+c.href+'" class="dept-entry" style="--dept-color:'+c.color+'">'+
-        '<div class="dept-entry-icon"><i class="ti '+c.icon+'" style="color:'+c.color+'"></i></div>'+
+        '<div class="dept-entry-icon"><i class="ti '+c.icon+'" style="color:'+c.color+';font-size:2.2rem"></i></div>'+
         '<div class="dept-entry-name">'+c.label+'</div>'+
         '<div class="dept-entry-desc">'+c.desc+'</div>'+
-        '<div class="dept-entry-btn"><i class="ti ti-arrow-left"></i> כנס לכלי</div>'+
+        '<div class="dept-entry-btn"><i class="ti ti-arrow-left"></i> כנס לכלי עכשיו</div>'+
       '</a>';
     }).join('');
     bigGrid.innerHTML=bigHtml;
     if(section) section.style.display='block';
+  } else if(bigGrid && s.plan && s.plan!=='trial'){
+    // plan set but depts empty — still show section with what we have
+    if(section) section.style.display='block';
   }
 
-  // ── Quick tools (small) ────────────────────────────────
+  // ── Quick tools — all 3, locked if no access ────────────
   var grid = document.getElementById('toolsGrid');
   if(!grid) return;
-  var SMALL_CFG = {
-    credit:  {href:'credit_tool.html',  icon:'ti-building-bank',  label:'אשראי'},
-    payslip: {href:'payslip_tool.html', icon:'ti-file-text',      label:'שכר'},
-    pension: {href:'pension_tool.html', icon:'ti-shield-check',   label:'פנסיה'},
-  };
+  var ALL_TOOLS = [
+    {id:'credit',  href:'credit_tool.html',  icon:'ti-building-bank',  label:'כלי אשראי'},
+    {id:'payslip', href:'payslip_tool.html', icon:'ti-file-text',      label:'כלי תלוש שכר'},
+    {id:'pension', href:'pension_tool.html', icon:'ti-shield-check',   label:'כלי פנסיה וביטוחים'},
+  ];
   var html='';
-  for(var d of depts){
-    var c=SMALL_CFG[d];
-    if(c) html+='<a href="'+c.href+'" class="tool-btn"><i class="ti '+c.icon+'"></i><span>'+c.label+'</span></a>';
+  for(var t of ALL_TOOLS){
+    var hasAccess = depts.indexOf(t.id) > -1;
+    if(hasAccess){
+      html += '<a href="'+t.href+'" class="tool-btn tool-btn-active">'+
+        '<i class="ti '+t.icon+'" style="color:var(--mint)"></i>'+
+        '<span>'+t.label+'</span>'+
+        '<small style="color:var(--mint);font-size:.7rem;font-weight:700;display:block;margin-top:4px">כנס לכלי ←</small>'+
+      '</a>';
+    } else {
+      html += '<div class="tool-btn tool-btn-locked" title="נדרש שדרוג מסלול">'+
+        '<i class="ti ti-lock" style="color:#3d5473"></i>'+
+        '<span style="color:#3d5473">'+t.label+'</span>'+
+        '<small style="color:#3d5473;font-size:.7rem;display:block;margin-top:4px">נדרש שדרוג</small>'+
+      '</div>';
+    }
   }
-  grid.insertAdjacentHTML('afterbegin', html);
+  html += '<a href="account.html" class="tool-btn"><i class="ti ti-settings"></i><span>הגדרות</span></a>';
+  grid.innerHTML = html;
 }
 function doLogout(){
   sessionStorage.removeItem(SESSION_KEY);

@@ -94,14 +94,17 @@ section{padding:80px 5vw}
 .dept-soon{position:absolute;top:16px;left:16px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px}
 
 /* HOW IT WORKS */
-.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:48px;position:relative}
-.steps-grid::before{content:'';position:absolute;top:36px;right:16.66%;left:16.66%;height:2px;background:linear-gradient(to left,var(--mint),rgba(0,196,167,.2));z-index:0}
-.step{text-align:center;position:relative;z-index:1}
-.step-num{width:72px;height:72px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative}
-.step-num i{font-size:30px;color:var(--mint)}
-.step-num-badge{position:absolute;top:-4px;right:-4px;width:22px;height:22px;background:var(--mint);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--navy)}
-.step h4{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px}
-.step p{font-size:14px;color:var(--muted);line-height:1.75}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+.step{background:#07090f;border:1px solid #1a2235;border-radius:18px;padding:32px 28px 28px;text-align:center;position:relative;overflow:hidden;transition:border-color .25s,transform .25s}
+.step::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top center,rgba(0,196,167,.06) 0%,transparent 70%);opacity:0;transition:opacity .3s}
+.step:hover{border-color:rgba(0,196,167,.35);transform:translateY(-4px)}
+.step:hover::before{opacity:1}
+.step-num{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;background:rgba(0,196,167,.1);border:1px solid rgba(0,196,167,.2);position:relative}
+.step-num i{font-size:28px;color:#00c4a7}
+.step-num-badge{position:absolute;top:-8px;right:-8px;width:24px;height:24px;background:#00c4a7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#04060c;border:2px solid #04060c}
+.step h4{font-size:17px;font-weight:800;color:#dde8f5;margin-bottom:10px}
+.step p{font-size:14px;color:#8aaccc;line-height:1.75;margin:0}
+.step-connector{display:none}
 
 /* PRIVACY */
 .privacy{background:linear-gradient(135deg,var(--navy) 0%,#1a3a5c 100%);color:#fff}
@@ -737,28 +740,33 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
     <div class="steps-grid">
       <div class="step">
         <div class="step-num">
-          <i class="ti ti-upload"></i>
+          <i class="ti ti-drag-drop"></i>
           <div class="step-num-badge">1</div>
         </div>
         <h4>גרור קובץ</h4>
-        <p>Excel מהבנק, PDF של תלוש, דוח מהמסלקה — כל פורמט מקובל.</p>
+        <p>Excel מהבנק, PDF של תלוש, דוח מהמסלקה — פשוט גוררים לתוך הכלי. זהו.</p>
       </div>
       <div class="step">
         <div class="step-num">
-          <i class="ti ti-search"></i>
+          <i class="ti ti-cpu"></i>
           <div class="step-num-badge">2</div>
         </div>
-        <h4>Scout סורק</h4>
-        <p>תוך שניות, Scout מנתח את הנתונים ישירות בדפדפן שלך — הכל מקומי.</p>
+        <h4>Scout מנתח אוטומטית</h4>
+        <p>תוך שניות Scout סורק הכל — מנויים, חיובים, חריגות — ישירות בדפדפן שלך.</p>
       </div>
       <div class="step">
         <div class="step-num">
-          <i class="ti ti-bulb"></i>
+          <i class="ti ti-report-money"></i>
           <div class="step-num-badge">3</div>
         </div>
-        <h4>גלה מה מסתתר</h4>
-        <p>Scout מציג ממצאים ברורים בעברית: מה נמצא, כמה זה עולה לך, ומה לעשות.</p>
+        <h4>ממצאים ברורים בעברית</h4>
+        <p>מה נמצא, כמה זה עולה לך, ומה לעשות — בלי מונחים, בלי בלבול.</p>
       </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:32px;margin-top:36px;flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#8aaccc"><i class="ti ti-lock" style="color:#00c4a7"></i>לא צריך לתת סיסמאות</span>
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#8aaccc"><i class="ti ti-brain" style="color:#00c4a7"></i>לא צריך ידע פיננסי</span>
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#8aaccc"><i class="ti ti-download-off" style="color:#00c4a7"></i>לא צריך להוריד כלום</span>
     </div>
   </div>
 </section>

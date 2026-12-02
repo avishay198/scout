@@ -432,11 +432,18 @@ body{animation:fi .3s ease}
 // ═══════════════════════════
 // PAYMENT DETAILS — עדכן כאן
 // ═══════════════════════════
+// Read payment config from admin settings (localStorage), fallback to defaults
+const _pc = JSON.parse(localStorage.getItem('scout_payment_config') || '{}');
 const PAY = {
-  bank:    { name:'בנק לאומי', branch:'800', account:'12345678', holder:'Scout Analytics' },
-  bit:     '050-0000000',
-  paybox:  '050-0000000',
-  email:   'support@auditera.co'
+  bank:   {
+    name:    _pc.bankName    || 'Scout Analytics',
+    branch:  _pc.bankBranch  || '—',
+    account: _pc.bankAccount || '—',
+    holder:  _pc.bankHolder  || 'Scout Analytics'
+  },
+  bit:    _pc.bitPhone    || '—',
+  paybox: _pc.pbPhone     || '—',
+  email:  _pc.supportEmail|| 'support@auditera.co'
 };
 
 const PLANS = {

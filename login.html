@@ -395,7 +395,10 @@ async function hashPass(pass,salt){
 function randSalt(){return crypto.getRandomValues(new Uint8Array(16)).reduce((a,b)=>a+b.toString(16).padStart(2,'0'),'');}
 
 function notify(payload){
-  try{fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'scout',...payload})});}catch(e){}
+  try{
+    const body=JSON.stringify({source:'scout',...payload});
+    fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true});
+  }catch(e){}
 }
 
 /* ── EMAIL VALIDATION ── */
@@ -453,7 +456,13 @@ async function doRegister(){
   users.push(user);
   localStorage.setItem(USERS_KEY,JSON.stringify(users));
   sessionStorage.setItem(SESSION_KEY,JSON.stringify({email,name,plan:'trial',loggedIn:true,loginAt:now}));
-  notify({event:'register',email,name,plan:'trial',registered_at:now});
+  // Send as 'checkout' so Make scenario creates an Airtable record
+  notify({event:'checkout',email,name,
+    plan:'trial',plan_label:'ניסיון',
+    payment_method:'register',
+    amount:0,
+    plan_status:'pending_payment',
+    purchased_at:now});
   location.replace('onboarding.html');
 }
 

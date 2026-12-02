@@ -202,6 +202,11 @@ tr:hover td{background:rgba(255,255,255,.018)}
     </div>
   </div>
 
+  <div id="atBanner" style="display:none;background:rgba(245,158,11,.08);border-bottom:1px solid rgba(245,158,11,.2);padding:10px 24px;text-align:center">
+    <span style="font-size:13px;color:#fbbf24">⚠️ Airtable לא מוגדר — </span>
+    <button onclick="go('settings')" style="font-size:13px;color:#fbbf24;text-decoration:underline;background:none;border:none;cursor:pointer;font-family:inherit;font-weight:700">עבור להגדרות</button>
+    <span style="font-size:13px;color:rgba(251,191,36,.6)"> להגדרת הגישה לנתונים</span>
+  </div>
   <div class="content">
 
     <!-- ══ STATS ══ -->
@@ -355,7 +360,10 @@ function logout(){sessionStorage.removeItem('scout_admin');location.reload()}
 function show(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('appScreen').style.display='flex';
-  loadSettings();loadAll();
+  loadSettings();
+  const{key,base}=getAT();
+  document.getElementById('atBanner').style.display=(!key||!base)?'block':'none';
+  loadAll();
 }
 
 // ── Tab ─────────────────────────
@@ -393,12 +401,15 @@ async function atPatch(id,fields){
 
 async function atCreate(fields){
   const{key,base,table}=getAT();
-  const r=await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`,{
-    method:'POST',
-    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:JSON.stringify({fields})
-  });
-  return r.ok;
+  if(!key||!base){alert('⚠️ יש להגדיר Airtable בטאב הגדרות לפני הוספת משתמשים');return false}
+  try{
+    const r=await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`,{
+      method:'POST',
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({fields})
+    });
+    return r.ok;
+  }catch{return false}
 }
 
 // ── Load all ────────────────────
@@ -416,12 +427,12 @@ async function loadAll(){
 
 // ── Stats ───────────────────────
 function renderStats(){
-  const co=ALL.filter(r=>r.fields.event==='checkout');
-  const emails=[...new Set(ALL.map(r=>r.fields.email).filter(Boolean))];
-  const active=co.filter(r=>r.fields.plan_status==='active');
-  const pending=co.filter(r=>!r.fields.plan_status||r.fields.plan_status==='pending_payment');
-  const rev=active.reduce((s,r)=>s+(PLAN_PRICES[r.fields.plan]||0),0);
-  document.getElementById('sTotal').textContent=emails.length;
+  const map=buildUserMap();
+  const all=Object.values(map);
+  const active=all.filter(u=>u.status==='active');
+  const pending=all.filter(u=>u.status==='pending_payment');
+  const rev=active.reduce((s,u)=>s+(PLAN_PRICES[u.plan]||0),0);
+  document.getElementById('sTotal').textContent=all.length;
   document.getElementById('sPaid').textContent=active.length;
   document.getElementById('sRevenue').textContent=rev.toLocaleString();
   document.getElementById('sPending').textContent=pending.length;
@@ -445,60 +456,192 @@ function renderActivity(){
 
 // ── Users ───────────────────────
 let _userSearch='';
+
+// ── build merged user map from localStorage + Airtable ──
+function buildUserMap(){
+  const raw=JSON.parse(localStorage.getItem('scout_users_v1')||'[]');
+  // support both array [] and object {} formats
+  const localArr=Array.isArray(raw)?raw:Object.values(raw);
+  const map={};
+  localArr.forEach(u=>{
+    if(!u||!u.email)return;
+    map[u.email]={email:u.email,name:u.name||'',plan:u.plan||'',
+      status:u.blocked?'blocked':(u.plan&&u.plan!=='trial'?'active':'pending_payment'),
+      joinDate:u.createdAt||'',atId:null,runs:0,lastLogin:u.lastLogin||'',source:'local'};
+  });
+  ALL.filter(r=>r.fields.event==='checkout').forEach(r=>{
+    const em=r.fields.email;if(!em)return;
+    if(!map[em])map[em]={email:em,name:'',plan:'',status:'pending_payment',joinDate:'',atId:null,runs:0,lastLogin:'',source:'airtable'};
+    map[em].atId=r.id;
+    if(!map[em].plan)map[em].plan=r.fields.plan||'';
+    if(!map[em].name)map[em].name=r.fields.name||'';
+    map[em].status=r.fields.plan_status||map[em].status;
+    if(!map[em].joinDate)map[em].joinDate=r.fields.purchased_at||'';
+  });
+  ALL.filter(r=>r.fields.event==='tool_run').forEach(r=>{if(r.fields.email&&map[r.fields.email])map[r.fields.email].runs++;});
+  ALL.filter(r=>r.fields.event==='login').forEach(r=>{
+    const em=r.fields.email;if(!em||!map[em])return;
+    const t=r.fields.logged_at||r.fields.created_at||'';
+    if(!map[em].lastLogin||t>map[em].lastLogin)map[em].lastLogin=t;
+  });
+  return map;
+}
+
 function renderUsers(search=_userSearch){
   _userSearch=search;
-  const co=ALL.filter(r=>r.fields.event==='checkout');
-  const byEmail={};
-  co.forEach(r=>{
-    const em=r.fields.email;if(!em)return;
-    if(!byEmail[em]||new Date(r.fields.purchased_at||0)>new Date(byEmail[em].f.purchased_at||0))
-      byEmail[em]={id:r.id,f:r.fields};
-  });
-  const runs={};
-  ALL.filter(r=>r.fields.event==='tool_run').forEach(r=>{if(r.fields.email)runs[r.fields.email]=(runs[r.fields.email]||0)+1});
-
-  const rows=Object.entries(byEmail)
-    .filter(([em])=>!search||em.includes(search))
-    .map(([email,{id,f}])=>{
-      const st=f.plan_status||'pending_payment';
+  const map=buildUserMap();
+  const rows=Object.values(map)
+    .filter(u=>!search||u.email.includes(search)||(u.name&&u.name.includes(search)))
+    .sort((a,b)=>(b.joinDate||'').localeCompare(a.joinDate||''))
+    .map(u=>{
+      const st=u.status||'pending_payment';
       const badge=statusBadge(st);
-      const date=f.purchased_at?new Date(f.purchased_at).toLocaleDateString('he-IL'):'—';
+      const date=u.joinDate?new Date(u.joinDate).toLocaleDateString('he-IL'):'—';
       const isBlocked=st==='blocked';
-      return`<tr id="u-${id}">
-        <td><span style="font-family:monospace;font-size:12px">${email}</span></td>
-        <td style="color:var(--muted)">${f.name||'—'}</td>
-        <td>${f.plan?`<span class="badge bm">${PLAN_LABELS[f.plan]||f.plan}</span>`:'—'}</td>
+      const changeFn=u.atId?`changePlan('${u.atId}',this.value)`:`changePlanLocal('${u.email}',this.value)`;
+      const blockFn=u.atId?`blockUser('${u.atId}','${u.email}')`:`blockUserLocal('${u.email}')`;
+      const unblockFn=u.atId?`setStatus('${u.atId}','active')`:`unblockUserLocal('${u.email}')`;
+      return`<tr>
+        <td><span style="font-family:monospace;font-size:12px">${u.email}</span></td>
+        <td style="color:var(--muted)">${u.name||'—'}</td>
+        <td>${u.plan?`<span class="badge bm">${PLAN_LABELS[u.plan]||u.plan}</span>`:'<span style="color:var(--muted)">—</span>'}</td>
         <td>${badge}</td>
         <td style="color:var(--muted);font-size:12px">${date}</td>
-        <td style="color:var(--muted)">${runs[email]||0}</td>
+        <td style="color:var(--muted)">${u.runs}</td>
         <td><div style="display:flex;gap:5px;flex-wrap:wrap">
-          <select class="search-box" style="width:auto;padding:4px 8px;font-size:12px" onchange="changePlan('${id}',this.value)">
+          <select class="search-box" style="width:auto;padding:4px 8px;font-size:12px" onchange="openPlanPicker(this,'${u.email}','${u.atId||''}')">
             <option value="">שנה מסלול...</option>
             <option value="single">מחלקה אחת</option>
             <option value="duo">שתי מחלקות</option>
             <option value="all">חבילה מלאה</option>
           </select>
           ${isBlocked
-            ?`<button class="ab ab-green" onclick="setStatus('${id}','active')"><i class="ti ti-lock-open"></i> בטל חסימה</button>`
-            :`<button class="ab ab-red" onclick="blockUser('${id}','${email}')"><i class="ti ti-ban"></i> חסום</button>`
+            ?`<button class="ab ab-green" onclick="${unblockFn}"><i class="ti ti-lock-open"></i> בטל חסימה</button>`
+            :`<button class="ab ab-red" onclick="${blockFn}"><i class="ti ti-ban"></i> חסום</button>`
           }
+          <button class="ab" style="background:rgba(239,68,68,.06);color:#f87171;border:1px solid rgba(239,68,68,.18)" onclick="deleteUser('${u.email}','${u.atId||''}')"><i class="ti ti-trash"></i></button>
         </div></td>
       </tr>`;
     }).join('');
-  document.getElementById('usersBody').innerHTML=rows||'<tr><td colspan="7" class="empty-row" style="text-align:center;padding:32px;color:var(--muted)">לא נמצאו משתמשים</td></tr>';
+  document.getElementById('usersBody').innerHTML=rows||
+    '<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted)">אין משתמשים רשומים</td></tr>';
 }
 function filterUsers(v){renderUsers(v)}
 
+// ── local-only actions (no Airtable record yet) ──
+function _getUsers(){
+  const raw=JSON.parse(localStorage.getItem('scout_users_v1')||'[]');
+  return Array.isArray(raw)?raw:Object.values(raw);
+}
+function _saveUsers(arr){localStorage.setItem('scout_users_v1',JSON.stringify(arr));}
+
+function changePlanLocal(email,plan,depts){
+  if(!plan)return;
+  if(!depts){const M={single:['credit'],duo:['credit','payslip'],all:['credit','payslip','pension']};depts=M[plan]||[];}
+  const users=_getUsers();
+  const u=users.find(x=>x.email===email);
+  if(!u)return;
+  u.plan=plan;u.plan_label=PLAN_LABELS[plan];u.depts=depts;delete u.blocked;
+  _saveUsers(users);
+  const sess=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+  if(sess.email===email){sess.plan=plan;sess.plan_label=PLAN_LABELS[plan];sess.depts=depts;sessionStorage.setItem('scout_session',JSON.stringify(sess));}
+  // fire checkout event → Make → email
+  notifyWorker({event:'checkout',email,name:u.name||'',
+    plan,plan_label:PLAN_LABELS[plan],
+    amount:PLAN_PRICES[plan],
+    payment_method:'admin',
+    plan_status:'active',
+    purchased_at:new Date().toISOString()}).then(ok=>{
+      flash_inline(ok?'עודכן ✓ — אימייל נשלח':'עודכן ✓ (webhook נכשל)');
+    });
+  renderUsers();renderStats();
+}
+function blockUserLocal(email){
+  if(!confirm('לחסום את '+email+'?'))return;
+  const users=_getUsers();
+  const u=users.find(x=>x.email===email);
+  if(u){u.blocked=true;_saveUsers(users);renderUsers();}
+}
+function unblockUserLocal(email){
+  const users=_getUsers();
+  const u=users.find(x=>x.email===email);
+  if(u){delete u.blocked;_saveUsers(users);renderUsers();}
+}
+
+async function deleteUser(email,atId){
+  if(!confirm(`למחוק לצמיתות את ${email}?\nלא ניתן לשחזר את הפעולה.`))return;
+  // 1. Remove from localStorage
+  const users=_getUsers().filter(u=>u.email!==email);
+  _saveUsers(users);
+  // 2. Remove from Airtable if record exists
+  if(atId){
+    const{key,base,table}=getAT();
+    if(key&&base){
+      try{
+        await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}/${atId}`,{
+          method:'DELETE',
+          headers:{Authorization:'Bearer '+key}
+        });
+        // also reload ALL to remove from memory
+        ALL=ALL.filter(r=>r.id!==atId&&r.fields?.email!==email);
+      }catch(e){}
+    }
+  }
+  renderUsers();renderStats();
+  flash_inline('משתמש נמחק');
+}
+
+
 const PLAN_SECRET='scout_plan_2026';
+const WEBHOOK='https://scout-tracker.auditera.workers.dev/track';
+
+async function notifyWorker(payload){
+  try{
+    const body=JSON.stringify({source:'scout',...payload});
+    const r=await fetch(WEBHOOK,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body,
+      keepalive:true
+    });
+    if(!r.ok){
+      const txt=await r.text().catch(()=>'');
+      console.error('notifyWorker error',r.status,txt);
+      flash_inline('⚠️ שגיאת webhook: '+r.status);
+    }
+    return r.ok;
+  }catch(e){
+    console.error('notifyWorker fetch failed',e);
+    flash_inline('⚠️ לא הצליח להגיע ל-webhook: '+e.message);
+    return false;
+  }
+}
 function linkHash(str){let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}return Math.abs(h).toString(36)}
 
-async function changePlan(id,plan){
+async function changePlan(id,plan,depts){
+  if(!depts){const M={single:['credit'],duo:['credit','payslip'],all:['credit','payslip','pension']};depts=M[plan]||[];}
   if(!plan)return;
   const rec=ALL.find(r=>r.id===id);
   const email=rec?.fields?.email||'';
+  const name=rec?.fields?.name||'';
   await atPatch(id,{plan,plan_label:PLAN_LABELS[plan],plan_status:'active'});
+  // update localStorage immediately
+  if(email){
+    const users=_getUsers();
+    const u=users.find(x=>x.email===email);
+    if(u){u.plan=plan;u.plan_label=PLAN_LABELS[plan];delete u.blocked;_saveUsers(users);}
+    const sess=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+    if(sess.email===email){sess.plan=plan;sess.plan_label=PLAN_LABELS[plan];sess.depts=depts;sessionStorage.setItem('scout_session',JSON.stringify(sess));}
+    // fire checkout event → Make → email
+    notifyWorker({event:'checkout',email,name,
+      plan,plan_label:PLAN_LABELS[plan],
+      amount:PLAN_PRICES[plan],
+      payment_method:'admin',
+      plan_status:'active',
+      purchased_at:new Date().toISOString()});
+  }
   await loadAll();
-  if(email){showPlanLink(email,plan)}
+  flash_inline('עודכן ✓ — אימייל נשלח');
 }
 
 function showPlanLink(email,plan){
@@ -559,12 +702,33 @@ function renderPayments(filter=_payFilter){
         <td><div style="display:flex;gap:5px">${actions}</div></td>
       </tr>`;
     }).join('');
-  document.getElementById('payBody').innerHTML=rows||`<tr><td colspan="8" class="empty-row" style="text-align:center;padding:32px;color:var(--muted)">אין רשומות</td></tr>`;
+  if(!rows){
+    const{key,base}=getAT();
+    const msg=(!key||!base)
+      ?'<td colspan="8" style="text-align:center;padding:36px;color:var(--muted)">⚙️ הגדר Airtable בטאב <strong style=\'color:var(--mint)\'>הגדרות</strong> כדי לטעון נתונים</td>'
+      :'<td colspan="8" style="text-align:center;padding:36px;color:var(--muted)">אין רשומות</td>';
+    document.getElementById('payBody').innerHTML=`<tr>${msg}</tr>`;
+  } else {
+    document.getElementById('payBody').innerHTML=rows;
+  }
 }
 
 async function approve(id){
   await atPatch(id,{plan_status:'active'});
+  // find record and fire checkout event
+  const rec=ALL.find(r=>r.id===id);
+  if(rec?.fields?.email){
+    const f=rec.fields;
+    notifyWorker({event:'checkout',
+      email:f.email,name:f.name||'',
+      plan:f.plan||'',plan_label:f.plan_label||PLAN_LABELS[f.plan]||'',
+      amount:f.amount||PLAN_PRICES[f.plan]||0,
+      payment_method:f.payment_method||'',
+      plan_status:'active',
+      purchased_at:new Date().toISOString()});
+  }
   await loadAll();
+  flash_inline('אושר ✓ — אימייל נשלח');
 }
 
 function statusBadge(s){
@@ -632,6 +796,7 @@ function saveAT(){
   };
   localStorage.setItem('scout_admin_at',JSON.stringify(cfg));
   flash('ok_at');
+  document.getElementById('atBanner').style.display=(!cfg.key||!cfg.base)?'block':'none';
   loadAll();
 }
 
@@ -655,11 +820,49 @@ function flash(id){
   el.style.display='block';
   setTimeout(()=>el.style.display='none',2500);
 }
+function flash_inline(msg){
+  let t=document.getElementById('_toast');
+  if(!t){t=document.createElement('div');t.id='_toast';
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#00c4a7;color:#07090f;padding:10px 22px;border-radius:40px;font-size:13.5px;font-weight:800;z-index:999;opacity:0;transition:.25s;pointer-events:none';
+    document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0'},1800);
+}
 
 // ── Init ─────────────────────────
 document.getElementById('adminPwd').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 document.getElementById('addUserModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('addUserModal')});
 if(sessionStorage.getItem('scout_admin')==='1')show();
+
+// ── Dept Picker Modal ──────────────────────────────────
+let _dpEmail='', _dpAtId='', _dpPlan='', _dpMax=1;
+function openPlanPicker(sel,email,atId){
+  const plan=sel.value; if(!plan)return;
+  _dpEmail=email;_dpAtId=atId;_dpPlan=plan;
+  if(plan==='all'){
+    const depts=['credit','payslip','pension'];
+    if(atId)changePlan(atId,plan,depts); else changePlanLocal(email,plan,depts);
+    sel.value=''; return;
+  }
+  _dpMax=plan==='single'?1:2;
+  document.getElementById('deptPickerTitle').textContent=plan==='single'?'בחר מחלקה':'בחר שתי מחלקות';
+  document.getElementById('deptPickerSub').textContent=plan==='single'?'בחר מחלקה אחת ללקוח':'בחר עד 2 מחלקות ללקוח';
+  ['credit','payslip','pension'].forEach(d=>{const el=document.getElementById('dp_'+d);el.checked=false;el.disabled=false;});
+  document.getElementById('deptPickerModal').style.display='flex';
+  sel.value='';
+}
+function _enforceMaxDepts(){
+  const checked=['credit','payslip','pension'].filter(d=>document.getElementById('dp_'+d).checked);
+  ['credit','payslip','pension'].forEach(d=>{const el=document.getElementById('dp_'+d);if(!el.checked)el.disabled=checked.length>=_dpMax;});
+}
+function closeDeptPicker(){document.getElementById('deptPickerModal').style.display='none';}
+function confirmDeptPicker(){
+  const depts=['credit','payslip','pension'].filter(d=>document.getElementById('dp_'+d).checked);
+  if(!depts.length){alert('בחר לפחות מחלקה אחת');return;}
+  closeDeptPicker();
+  if(_dpAtId)changePlan(_dpAtId,_dpPlan,depts); else changePlanLocal(_dpEmail,_dpPlan,depts);
+}
+
 </script>
 
 <!-- ── PLAN LINK MODAL ── -->
@@ -675,6 +878,33 @@ if(sessionStorage.getItem('scout_admin')==='1')show();
       <button class="btn-primary" onclick="copyLink()"><i class="ti ti-copy"></i> העתק קישור</button>
     </div>
     <div class="flash" id="ok_link" style="text-align:center;margin-top:8px"><i class="ti ti-check"></i> הועתק!</div>
+  </div>
+</div>
+
+
+<!-- DEPT PICKER MODAL -->
+<div id="deptPickerModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);align-items:center;justify-content:center">
+  <div style="background:#0d1117;border:1px solid #1e293b;border-radius:16px;padding:28px 32px;width:420px;max-width:95vw;direction:rtl">
+    <h3 style="margin:0 0 6px;color:#dde8f5;font-size:1.1rem" id="deptPickerTitle">בחר מחלקות</h3>
+    <p style="margin:0 0 20px;font-size:13px;color:#8aaccc" id="deptPickerSub">בחר עד 2 מחלקות</p>
+    <div style="display:flex;flex-direction:column;gap:10px" id="deptPickerOptions">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid #1e293b;background:#07090f">
+        <input type="checkbox" value="credit" id="dp_credit" style="width:16px;height:16px;accent-color:#00c4a7" onchange="_enforceMaxDepts()">
+        <span style="font-size:14px;color:#dde8f5"><i class="ti ti-building-bank" style="color:#00c4a7;margin-left:6px"></i>ניתוח אשראי ועו"ש</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid #1e293b;background:#07090f">
+        <input type="checkbox" value="payslip" id="dp_payslip" style="width:16px;height:16px;accent-color:#00c4a7" onchange="_enforceMaxDepts()">
+        <span style="font-size:14px;color:#dde8f5"><i class="ti ti-file-text" style="color:#3b82f6;margin-left:6px"></i>ניתוח תלוש שכר</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid #1e293b;background:#07090f">
+        <input type="checkbox" value="pension" id="dp_pension" style="width:16px;height:16px;accent-color:#00c4a7" onchange="_enforceMaxDepts()">
+        <span style="font-size:14px;color:#dde8f5"><i class="ti ti-shield-check" style="color:#a78bfa;margin-left:6px"></i>ניתוח פנסיה וביטוחים</span>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px;justify-content:flex-end">
+      <button onclick="closeDeptPicker()" style="padding:9px 20px;border-radius:9px;border:1px solid #1e293b;background:transparent;color:#8aaccc;cursor:pointer;font-size:13px">ביטול</button>
+      <button onclick="confirmDeptPicker()" style="padding:9px 20px;border-radius:9px;border:none;background:#00c4a7;color:#04060c;font-weight:800;cursor:pointer;font-size:13px">אשר מסלול</button>
+    </div>
   </div>
 </div>
 

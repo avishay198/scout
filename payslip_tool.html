@@ -1839,10 +1839,24 @@ function scoutNotify(tool){
     var s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
     if(!s.email) return;
     fetch('https://scout-tracker.auditera.workers.dev/track',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
+      method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event:'tool_run',email:s.email,tool:tool,ran_at:new Date().toISOString()})
     }).catch(function(){});
+    // Save to dashboard history
+    var r=JSON.parse(sessionStorage.getItem('scout_payslip_result')||'{}');
+    var key='scout_analyses_'+s.email;
+    var hist=JSON.parse(localStorage.getItem(key)||'[]');
+    hist.push({type:'payslip',date:new Date().toISOString(),
+      title:'ניתוח תלוש שכר',
+      meta:(r.month?r.month+'/'+r.year+' · ':'')+'נטו: ₪'+(r.neto?Math.round(r.neto).toLocaleString('he-IL'):'—')});
+    if(hist.length>20)hist=hist.slice(-20);
+    localStorage.setItem(key,JSON.stringify(hist));
+    // Tax saved = potential refund (if over-taxed) — rough estimate
+    if(r.taxDiff&&r.taxDiff>0){
+      var prev=parseInt(localStorage.getItem('scout_saved_'+s.email)||'0');
+      var total=prev+Math.round(r.taxDiff);
+      localStorage.setItem('scout_saved_'+s.email,total);
+    }
   }catch(e){}
 }
 </script>
