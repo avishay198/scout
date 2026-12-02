@@ -2,598 +2,582 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Scout — בחר את מסלול המנוי שמתאים לך">
-<title>Scout — רכישת מנוי</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>רכישת מנוי — Scout</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
-<script>
-/* Auth guard */
-(function(){
-  var s;
-  try{s=JSON.parse(sessionStorage.getItem('scout_session'));}catch(e){}
-  if(!s||!s.loggedIn){location.replace('login.html?redirect=checkout.html'+location.search);return;}
-})();
-</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#07090f;--card:#111724;--card2:#0d1420;
-  --text:#dde8f5;--muted:#8aaac8;--faint:#3a5068;
-  --mint:#00c4a7;--mint-d:#009e87;
-  --border:rgba(255,255,255,0.08);
-  --rad:14px;
+  --bg:#07090f;--bg2:#0c1018;--card:#111724;
+  --text:#dde8f5;--muted:#8aaac8;--mint:#00c4a7;--mint2:#009e87;
+  --border:rgba(255,255,255,0.09);
+  --bit:#00AECF;--bit2:#0090b0;
+  --pb:#6C3FF6;--pb2:#5530d4;
 }
-body{overflow-x:hidden;font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;max-width:100vw}
+body{font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);direction:rtl;min-height:100vh;-webkit-font-smoothing:antialiased}
 a{text-decoration:none;color:inherit}
 
 /* NAV */
-nav{background:rgba(7,9,15,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 24px}
-.nav-inner{max-width:860px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.nav-back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:600;transition:color .2s}
-.nav-back:hover{color:var(--text)}
-.nav-logo{font-size:1.4rem;font-weight:900;letter-spacing:-1px}
+nav{background:rgba(7,9,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 max(5vw,env(safe-area-inset-right)) 0 max(5vw,env(safe-area-inset-left));position:sticky;top:0;z-index:100}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:860px;margin:0 auto}
+.nav-logo{font-size:22px;font-weight:800;letter-spacing:-.5px}
 .nav-logo span{color:var(--mint)}
-.nav-secure{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.nav-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600;padding:7px 14px;border:1px solid var(--border);border-radius:8px;transition:.18s}
+.nav-back:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
 
 /* PAGE */
-.page{max-width:860px;margin:0 auto;padding:32px 20px 60px}
-.page-title{font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:6px}
-.page-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:36px}
+.page{max-width:620px;margin:0 auto;padding:40px 18px max(80px,calc(60px + env(safe-area-inset-bottom)))}
+
+/* STEP HEADER */
+.step-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--mint);color:#07090f;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-label{font-size:15px;font-weight:800;color:var(--text)}
+.step-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+
+/* PLAN SELECTOR */
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.plan-opt{position:relative;border:1.5px solid var(--border);background:rgba(255,255,255,.03);border-radius:16px;padding:18px 14px 16px;cursor:pointer;transition:all .22s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.plan-opt::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;border-radius:14px 14px 0 0;background:transparent;transition:background .22s}
+.plan-opt:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.05);transform:translateY(-1px)}
+.plan-opt.active{border-color:rgba(0,196,167,.45);border-width:1.5px;background:rgba(0,196,167,.07);box-shadow:0 0 28px rgba(0,196,167,.13);transform:translateY(-2px)}
+.plan-opt.active::before{background:var(--mint)}
+.plan-radio{width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.2);position:absolute;top:10px;right:10px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.plan-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:transparent;transition:all .2s}
+.plan-opt.active .plan-radio{border-color:var(--mint)}
+.plan-opt.active .plan-radio::after{background:var(--mint)}
+/* popular badge */
+.plan-badge-pop{font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:rgba(0,196,167,.18);color:var(--mint);border:1px solid rgba(0,196,167,.35);margin-bottom:2px}
+.plan-opt-name{font-size:14.5px;font-weight:900;color:var(--text)}
+.plan-opt-price{font-size:26px;font-weight:900;color:var(--mint);line-height:1.1}
+.plan-opt-price small{font-size:11px;font-weight:600;color:var(--muted)}
+.plan-opt-tools{font-size:11px;color:var(--muted);line-height:1.5}
+.plan-opt-tools strong{color:rgba(221,232,245,.7);font-weight:700}
+
+/* SECTION CARD */
+.sc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 18px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+
+/* AMOUNT DISPLAY */
+.amount-display{background:rgba(0,196,167,.08);border:1.5px solid rgba(0,196,167,.25);border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.amount-label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.amount-val{font-size:30px;font-weight:900;color:var(--mint);letter-spacing:-1px}
+.amount-plan-name{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* PAY TABS */
+.pay-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pay-tab{position:relative;border:1.5px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:18px 10px 14px;text-align:center;cursor:pointer;transition:all .22s;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;overflow:hidden}
+.pay-tab::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;background:transparent;transition:background .22s}
+.pay-tab:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.05)}
+.pay-tab.active-bank{border-color:rgba(0,196,167,.4);background:rgba(0,196,167,.06);box-shadow:0 0 24px rgba(0,196,167,.12)}
+.pay-tab.active-bank::before{background:var(--mint)}
+.pay-tab.active-bit{border-color:rgba(0,174,207,.5);background:rgba(0,174,207,.07);box-shadow:0 0 24px rgba(0,174,207,.14)}
+.pay-tab.active-bit::before{background:var(--bit)}
+.pay-tab.active-pb{border-color:rgba(108,63,246,.5);background:rgba(108,63,246,.07);box-shadow:0 0 24px rgba(108,63,246,.14)}
+.pay-tab.active-pb::before{background:var(--pb)}
+.pay-tab-radio{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);position:absolute;top:9px;right:9px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.pay-tab-radio::after{content:'';width:7px;height:7px;border-radius:50%;background:transparent;transition:all .2s}
+.pay-tab.active-bank .pay-tab-radio{border-color:var(--mint)}
+.pay-tab.active-bank .pay-tab-radio::after{background:var(--mint)}
+.pay-tab.active-bit .pay-tab-radio{border-color:var(--bit)}
+.pay-tab.active-bit .pay-tab-radio::after{background:var(--bit)}
+.pay-tab.active-pb .pay-tab-radio{border-color:var(--pb)}
+.pay-tab.active-pb .pay-tab-radio::after{background:var(--pb)}
+.pay-tab-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);transition:all .22s;flex-shrink:0}
+.pay-tab.active-bank .pay-tab-icon{background:var(--mint);box-shadow:0 4px 16px rgba(0,196,167,.35)}
+.pay-tab.active-bank .pay-tab-icon i{color:#07090f!important}
+.pay-tab.active-bit .pay-tab-icon{background:var(--bit)!important;box-shadow:0 4px 16px rgba(0,174,207,.35)}
+.pay-tab.active-pb .pay-tab-icon{background:var(--pb)!important;box-shadow:0 4px 16px rgba(108,63,246,.35)}
+.tab-logo-bit{font-size:15px;font-weight:900;color:var(--bit);font-family:Arial,sans-serif;line-height:1;direction:ltr}
+.pay-tab.active-bit .tab-logo-bit{color:#fff}
+.tab-logo-pb{display:flex;flex-direction:column;align-items:center;direction:ltr}
+.tab-logo-pb span{font-size:8.5px;font-weight:900;color:var(--pb);font-family:Arial,sans-serif;line-height:1.2}
+.pay-tab.active-pb .tab-logo-pb span{color:#fff}
+.pay-tab-name{font-size:12px;font-weight:800;color:var(--muted);line-height:1.2;transition:color .2s}
+.pay-tab.active-bank .pay-tab-name{color:var(--mint)}
+.pay-tab.active-bit .pay-tab-name{color:var(--bit)}
+.pay-tab.active-pb .pay-tab-name{color:#a78bfa}
 
 /* STEPS */
-.steps-row{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:40px}
-.step-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--faint);transition:color .3s}
-.step-item.active{color:var(--mint)}
-.step-item.done{color:var(--muted)}
-.step-num{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;transition:background .3s,border-color .3s}
-.step-item.active .step-num{background:var(--mint);border-color:var(--mint);color:#07090f}
-.step-item.done .step-num{background:var(--muted);border-color:var(--muted);color:#07090f}
-.step-sep{width:40px;height:2px;background:var(--border);margin:0 4px;flex-shrink:0}
-.step-sep.done{background:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:13px}
+.step{display:flex;align-items:flex-start;gap:13px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.step-badge{min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+.step-badge.mint{background:var(--mint);color:#07090f}
+.step-badge.bit{background:var(--bit);color:#fff}
+.step-badge.pb{background:var(--pb);color:#fff}
+.step strong{color:var(--text)}
 
-/* TIER CARDS */
-.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
-@media(max-width:620px){.tiers{grid-template-columns:1fr}}
-.tier-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:24px 20px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;text-align:center}
-.tier-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
-.tier-card.selected{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 8px 32px rgba(0,196,167,.12)}
-.tier-card.popular::before{content:'הכי פופולרי';position:absolute;top:0;left:0;right:0;background:var(--mint);color:#07090f;font-size:10px;font-weight:800;letter-spacing:1px;padding:5px;text-align:center}
-.tier-card.popular{padding-top:40px}
-.tier-icon{font-size:2rem;margin-bottom:12px;display:block}
-.tier-name{font-size:1rem;font-weight:800;margin-bottom:4px}
-.tier-price{font-size:2rem;font-weight:900;color:var(--mint);line-height:1}
-.tier-price sup{font-size:.9rem;font-weight:600;vertical-align:top;margin-top:.4rem}
-.tier-price-mo{font-size:12px;color:var(--muted);margin-bottom:10px}
-.tier-orig{font-size:12px;color:var(--faint);text-decoration:line-through;margin-bottom:4px;min-height:18px}
-.tier-save{font-size:11px;font-weight:700;color:var(--mint);min-height:16px}
-.tier-desc{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* BANK GRID */
+.bank-grid{display:flex;flex-direction:column}
+.bank-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;flex-wrap:wrap}
+.bank-row:last-child{border-bottom:none}
+.bank-label{color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;flex-shrink:0}
+.bank-value{font-weight:800;color:var(--text);font-family:monospace;direction:ltr;word-break:break-all;text-align:left}
 
-/* DEPT PICKER */
-.dept-step{display:none}
-.dept-step.visible{display:block}
-.dept-title{font-size:1rem;font-weight:700;text-align:center;margin-bottom:16px;color:var(--text)}
-.dept-hint{font-size:12px;color:var(--muted);text-align:center;margin-bottom:20px}
-.depts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
-@media(max-width:580px){.depts-grid{grid-template-columns:1fr}}
-.dept-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:20px 16px;cursor:pointer;transition:all .2s;text-align:center;position:relative}
-.dept-card:hover{border-color:var(--muted);transform:translateY(-2px)}
-.dept-card.selected{border-color:var(--mint);background:rgba(0,196,167,.06)}
-.dept-card.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
-.dept-card-check{position:absolute;top:10px;left:10px;width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
-.dept-card.selected .dept-card-check{background:var(--mint);border-color:var(--mint);color:#07090f}
-.dept-icon{font-size:1.6rem;margin-bottom:8px;display:block}
-.dept-card-name{font-size:.9rem;font-weight:700;margin-bottom:4px}
-.dept-card-desc{font-size:11px;color:var(--muted)}
-.dept-next{width:100%;padding:14px;border:none;border-radius:10px;background:var(--mint);color:#07090f;font-family:'Heebo',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:opacity .2s;margin-top:4px}
-.dept-next:disabled{opacity:.35;cursor:not-allowed}
+/* PHONE CARD */
+.phone-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:18px 16px;text-align:center;margin-bottom:10px}
+.phone-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:9px}
+.phone-num{font-size:30px;font-weight:900;letter-spacing:4px;direction:ltr;font-family:monospace;display:block;margin-bottom:12px}
+.phone-num.bit{color:var(--bit)}
+.phone-num.pb{color:#a78bfa}
+.copy-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;transition:all .18s;font-family:inherit;color:var(--muted)}
+.copy-btn.bit-btn{color:var(--bit);border-color:rgba(0,174,207,.3);background:rgba(0,174,207,.07)}
+.copy-btn.pb-btn{color:#a78bfa;border-color:rgba(108,63,246,.3);background:rgba(108,63,246,.07)}
+.copy-btn.copied{background:rgba(0,196,167,.12);border-color:rgba(0,196,167,.3);color:var(--mint)}
 
-/* ORDER SUMMARY */
-.summary-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--rad);padding:20px;margin-bottom:20px}
-.summary-title{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
-.summary-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
-.summary-row:last-child{border-bottom:none;padding-top:12px;font-size:16px;font-weight:800}
-.summary-row span:first-child{color:var(--muted)}
-.dept-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.dept-tag{background:rgba(0,196,167,.12);color:var(--mint);border:1px solid rgba(0,196,167,.25);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+/* CONTACT BOX */
+.contact-box{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:12px;padding:15px 17px;font-size:13.5px;color:rgba(255,255,255,.6);line-height:1.75;margin-bottom:12px;display:flex;align-items:flex-start;gap:11px}
+.contact-box i{color:#10b981;font-size:19px;flex-shrink:0;margin-top:1px}
+.contact-email{font-size:13.5px;font-weight:800;color:#34d399;display:block;margin-top:4px;direction:ltr}
 
-/* PAYMENT */
-.pay-section{display:none}
-.pay-section.visible{display:block}
-.pay-tabs{display:flex;gap:10px;margin-bottom:16px}
-.pay-tab{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
-.pay-tab::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;border-radius:10px 10px 0 0;background:transparent;transition:background .2s}
-.pay-tab-radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);position:absolute;top:8px;left:8px;transition:all .2s}
-.pay-tab-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--mint);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);transition:transform .2s}
-.pay-tab.active-card{border-color:#60a5fa;background:rgba(96,165,250,.06)}
-.pay-tab.active-card::before{background:#60a5fa}
-.pay-tab.active-card .pay-tab-radio{border-color:#60a5fa}
-.pay-tab.active-card .pay-tab-radio::after{transform:translate(-50%,-50%) scale(1);background:#60a5fa}
-.pay-tab.active-bit{border-color:#ff3e72;background:rgba(255,62,114,.06)}
-.pay-tab.active-bit::before{background:#ff3e72}
-.pay-tab.active-bit .pay-tab-radio{border-color:#ff3e72}
-.pay-tab.active-bit .pay-tab-radio::after{transform:translate(-50%,-50%) scale(1);background:#ff3e72}
-.pay-tab.active-bank{border-color:var(--mint);background:rgba(0,196,167,.06)}
-.pay-tab.active-bank::before{background:var(--mint)}
-.pay-tab.active-bank .pay-tab-radio{border-color:var(--mint)}
-.pay-tab.active-bank .pay-tab-radio::after{transform:translate(-50%,-50%) scale(1)}
-.tab-logo-card{display:flex;align-items:center;justify-content:center;gap:3px;height:28px}
-.tab-logo-card svg{width:40px;height:26px}
-.tab-logo-bit{font-size:1.3rem;font-weight:900;letter-spacing:-1px;color:#ff3e72;height:28px;display:flex;align-items:center}
-.pay-tab.active-bit .tab-logo-bit{color:#fff}
-.tab-logo-bank{display:flex;align-items:center;justify-content:center;height:28px}
-.tab-logo-bank svg{width:28px;height:28px;opacity:.7}
-.pay-tab.active-bank .tab-logo-bank svg{opacity:1}
-.tab-label{font-size:11px;font-weight:600;color:var(--muted)}
-.pay-tab.active-card .tab-label,.pay-tab.active-bit .tab-label,.pay-tab.active-bank .tab-label{color:var(--text)}
-.pay-form-area{background:var(--card2);border:1px solid var(--border);border-radius:var(--rad);padding:20px;margin-bottom:16px}
-.form-row{display:flex;gap:12px;margin-bottom:14px}
-.form-row:last-child{margin-bottom:0}
-.form-group{flex:1;display:flex;flex-direction:column;gap:6px}
-.form-label{font-size:12px;font-weight:600;color:var(--muted)}
-.form-input{background:rgba(255,255,255,0.04);border:1.5px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-family:'Heebo',sans-serif;font-size:14px;width:100%;transition:border-color .2s;outline:none;direction:ltr;text-align:right}
-.form-input:focus{border-color:var(--mint)}
-.form-input::placeholder{color:var(--faint);text-align:right}
-.info-alt{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:13px;color:var(--muted);line-height:1.6}
-.info-alt a{color:var(--mint);font-weight:600}
-.btn-pay{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--mint),var(--mint-d));color:#07090f;font-family:'Heebo',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;transition:opacity .2s,transform .2s;letter-spacing:.3px}
-.btn-pay:hover{opacity:.9;transform:translateY(-1px)}
-.btn-pay:active{transform:translateY(0)}
-.secure-note{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--faint);margin-top:10px}
-.trial-badge{background:rgba(0,196,167,.12);border:1px solid rgba(0,196,167,.25);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--mint);text-align:center;margin-bottom:16px;display:inline-block;width:100%}
+/* NOTE */
+.note{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:11px 15px;font-size:12.5px;color:#d97706;line-height:1.65;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.note i{flex-shrink:0;font-size:14px;margin-top:2px}
+
+/* TERMS */
+.terms-row{margin-bottom:14px;font-size:13px}
+.terms-row label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;color:var(--muted);line-height:1.6}
+.terms-row input[type=checkbox]{margin-top:2px;width:17px;height:17px;accent-color:var(--mint);flex-shrink:0}
+.terms-row a{color:var(--mint);text-decoration:underline}
+
+/* CTA */
+.cta-btn{width:100%;padding:16px 24px;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px}
+.cta-btn:disabled{opacity:.45;pointer-events:none}
+.cta-btn.bank-cta{background:var(--mint);color:#07090f;box-shadow:0 4px 20px rgba(0,196,167,.3)}
+.cta-btn.bank-cta:hover{background:#00e5c5;transform:translateY(-1px)}
+.cta-btn.bit-cta{background:var(--bit);color:#fff;box-shadow:0 4px 16px rgba(0,174,207,.3)}
+.cta-btn.bit-cta:hover{background:var(--bit2);transform:translateY(-1px)}
+.cta-btn.pb-cta{background:var(--pb);color:#fff;box-shadow:0 4px 16px rgba(108,63,246,.3)}
+.cta-btn.pb-cta:hover{background:var(--pb2);transform:translateY(-1px)}
 
 /* SUCCESS */
-.success-overlay{position:fixed;inset:0;background:rgba(7,9,15,0.97);z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px}
-.success-overlay.visible{display:flex}
-.success-icon{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--mint-d));display:flex;align-items:center;justify-content:center;font-size:2rem;color:#07090f;animation:popIn .4s ease}
-@keyframes popIn{0%{transform:scale(0.5);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
-.success-title{font-size:1.6rem;font-weight:800}
-.success-sub{font-size:14px;color:var(--muted);max-width:360px}
-.btn-to-dash{background:var(--mint);color:#07090f;padding:13px 32px;border-radius:10px;font-weight:800;font-size:1rem;display:inline-block;margin-top:8px}
+.success-box{display:none;background:rgba(16,185,129,.06);border:2px solid rgba(16,185,129,.25);border-radius:18px;padding:36px 24px;text-align:center;margin-top:12px}
+.success-icon{font-size:52px;margin-bottom:12px;display:block;color:var(--mint)}
+.success-title{font-size:20px;font-weight:900;color:var(--text);margin-bottom:8px}
+.success-text{font-size:14px;color:var(--muted);line-height:1.75}
+.success-link{color:var(--mint);font-weight:800;display:inline-block;margin-top:14px;padding:10px 24px;background:rgba(0,196,167,.1);border-radius:10px;border:1px solid rgba(0,196,167,.25)}
 
-/* footer */
-footer{border-top:1px solid var(--border);padding:24px 20px;text-align:center;font-size:12px;color:var(--faint)}
-footer a{color:var(--faint);margin:0 8px}footer a:hover{color:var(--muted)}
+/* SECURITY STRIP */
+.sec-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.28)}
+.sec-strip span{display:flex;align-items:center;gap:5px}
+
+/* FOOTER */
+footer{background:#04060c;border-top:1px solid rgba(255,255,255,.07);padding:28px max(5vw,env(safe-area-inset-right)) max(28px,calc(20px + env(safe-area-inset-bottom)));text-align:center;font-size:12.5px;color:rgba(255,255,255,.3)}
+footer a{color:rgba(255,255,255,.3)}
+footer a:hover{color:rgba(255,255,255,.6)}
+.footer-inner{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:11px;align-items:center}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:18px 0}
+
+/* NO PLAN NOTICE */
+.no-plan-notice{text-align:center;padding:20px;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;margin-bottom:14px}
+
+/* MOBILE */
+@media(max-width:580px){
+  .plans-grid{grid-template-columns:1fr;gap:8px}
+  .plan-opt{flex-direction:row;align-items:center;text-align:right;padding:14px 14px}
+  .plan-radio{position:static;margin-left:auto;order:3;flex-shrink:0}
+  .plan-opt-name{font-size:14px}
+  .plan-opt-price{font-size:22px}
+  .plan-badge-pop{order:-1}
+  .pay-tabs{grid-template-columns:1fr 1fr;gap:8px}
+  #btnPb{grid-column:1/-1}
+  .amount-display{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media(max-width:380px){
+  .pay-tabs{grid-template-columns:1fr}
+  #btnPb{grid-column:auto}
+}
+body{animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
   <div class="nav-inner">
-    <a href="pricing.html" class="nav-back"><i class="ti ti-arrow-right"></i>חזרה למחירון</a>
     <a href="index.html" class="nav-logo">Scout<span>.</span></a>
-    <div class="nav-secure"><i class="ti ti-lock"></i>תשלום מאובטח</div>
+    <a href="pricing.html" class="nav-back"><i class="ti ti-arrow-right"></i> חזרה למחירים</a>
   </div>
 </nav>
 
-<!-- PAGE -->
 <div class="page">
-  <div class="page-title">בחר את המסלול שלך</div>
-  <div class="page-sub">ביטול בכל עת</div>
 
-  <!-- STEPS -->
-  <div class="steps-row">
-    <div class="step-item active" id="step1Ind"><div class="step-num">1</div><span>בחר מסלול</span></div>
-    <div class="step-sep" id="sep1"></div>
-    <div class="step-item" id="step2Ind"><div class="step-num">2</div><span>בחר מחלקות</span></div>
-    <div class="step-sep" id="sep2"></div>
-    <div class="step-item" id="step3Ind"><div class="step-num">3</div><span>תשלום</span></div>
+  <div style="text-align:center;margin-bottom:30px">
+    <h1 style="font-size:21px;font-weight:900;margin-bottom:5px">השלם את הרכישה</h1>
+    <p style="font-size:14px;color:var(--muted)">בחר מסלול ושיטת תשלום — לאחר אישורו הכלים ייפתחו לך מיד</p>
   </div>
 
-  <!-- STEP 1: TIER SELECTION -->
-  <div id="tierStep">
-    <div class="tiers">
-      <!-- Single -->
-      <div class="tier-card" id="tierSingle" onclick="selectTier('single')">
-        <span class="tier-icon"><i class="ti ti-square-rounded" style="color:#60a5fa"></i></span>
-        <div class="tier-name">מחלקה אחת</div>
-        <div class="tier-price"><sup>₪</sup>29</div>
-        <div class="tier-price-mo">לחודש</div>
-        <div class="tier-orig">&nbsp;</div>
-        <div class="tier-save">&nbsp;</div>
-        <div class="tier-desc">ניתוח ממוקד במחלקה אחת לפי בחירתך</div>
-      </div>
-      <!-- Duo -->
-      <div class="tier-card popular" id="tierDuo" onclick="selectTier('duo')">
-        <span class="tier-icon"><i class="ti ti-squares" style="color:#a78bfa"></i></span>
-        <div class="tier-name">שתי מחלקות</div>
-        <div class="tier-price"><sup>₪</sup>49</div>
-        <div class="tier-price-mo">לחודש</div>
-        <div class="tier-orig">₪58 מחיר רגיל</div>
-        <div class="tier-save">חיסכון של 15%</div>
-        <div class="tier-desc">בחר 2 מחלקות לפי הצורך שלך</div>
-      </div>
-      <!-- All -->
-      <div class="tier-card" id="tierAll" onclick="selectTier('all')">
-        <span class="tier-icon"><i class="ti ti-stack-2" style="color:#00c4a7"></i></span>
-        <div class="tier-name">חבילה מלאה</div>
-        <div class="tier-price"><sup>₪</sup>69</div>
-        <div class="tier-price-mo">לחודש</div>
-        <div class="tier-orig">₪87 מחיר רגיל</div>
-        <div class="tier-save">חיסכון של 21%</div>
-        <div class="tier-desc">גישה לכל 3 המחלקות ללא הגבלה</div>
-      </div>
+  <!-- STEP 1: PLAN SELECTION -->
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div>
+      <div class="step-label">בחר מסלול</div>
+      <div class="step-sub">ניתן לשדרג בכל עת</div>
     </div>
   </div>
 
-  <!-- STEP 2: DEPT SELECTION -->
-  <div class="dept-step" id="deptStep">
-    <div class="dept-title" id="deptStepTitle">בחר מחלקה</div>
-    <div class="dept-hint" id="deptStepHint">לחץ על המחלקה הרצויה</div>
-    <div class="depts-grid">
-      <div class="dept-card" id="deptCredit" onclick="toggleDept('credit')">
-        <div class="dept-card-check"><i class="ti ti-check"></i></div>
-        <span class="dept-icon"><i class="ti ti-credit-card" style="color:#60a5fa;font-size:1.8rem"></i></span>
-        <div class="dept-card-name">אשראי ועו"ש</div>
-        <div class="dept-card-desc">חיובים כפולים, מנויים, תזרים</div>
-      </div>
-      <div class="dept-card" id="deptPayslip" onclick="toggleDept('payslip')">
-        <div class="dept-card-check"><i class="ti ti-check"></i></div>
-        <span class="dept-icon"><i class="ti ti-file-invoice" style="color:#a78bfa;font-size:1.8rem"></i></span>
-        <div class="dept-card-name">תלוש שכר</div>
-        <div class="dept-card-desc">מס, ב"ל, ניכויים, פנסיה</div>
-      </div>
-      <div class="dept-card" id="deptPension" onclick="toggleDept('pension')">
-        <div class="dept-card-check"><i class="ti ti-check"></i></div>
-        <span class="dept-icon"><i class="ti ti-shield-check" style="color:#34d399;font-size:1.8rem"></i></span>
-        <div class="dept-card-name">פנסיה וביטוחים</div>
-        <div class="dept-card-desc">צבירה, פערים, תחזיות</div>
-      </div>
+  <div class="plans-grid" id="plansGrid">
+
+    <div class="plan-opt" id="plan-single" onclick="selectPlan('single')">
+      <span class="plan-radio"></span>
+      <div class="plan-opt-name">מחלקה אחת</div>
+      <div class="plan-opt-price">29<small> ₪/חודש</small></div>
+      <div class="plan-opt-tools">כלי ניתוח <strong>אחד</strong> לבחירתך<br>אשראי / שכר / פנסיה</div>
     </div>
-    <button class="dept-next" id="deptNextBtn" onclick="goToPayment()" disabled>המשך לתשלום</button>
+
+    <div class="plan-opt" id="plan-duo" onclick="selectPlan('duo')">
+      <span class="plan-radio"></span>
+      <div class="plan-badge-pop">הכי פופולרי</div>
+      <div class="plan-opt-name">שתי מחלקות</div>
+      <div class="plan-opt-price">49<small> ₪/חודש</small></div>
+      <div class="plan-opt-tools"><strong>שני כלים</strong> לבחירתך<br>גמיש ומשתלם</div>
+    </div>
+
+    <div class="plan-opt" id="plan-all" onclick="selectPlan('all')">
+      <span class="plan-radio"></span>
+      <div class="plan-opt-name">חבילה מלאה</div>
+      <div class="plan-opt-price">69<small> ₪/חודש</small></div>
+      <div class="plan-opt-tools"><strong>כל 3 הכלים</strong><br>אשראי + שכר + פנסיה</div>
+    </div>
+
   </div>
 
-  <!-- STEP 3: PAYMENT -->
-  <div class="pay-section" id="paySection">
-    <!-- Summary -->
-    <div class="summary-card">
-      <div class="summary-title">סיכום הזמנה</div>
-      <div class="summary-row">
-        <span>מסלול</span><span id="sumPlan">—</span>
-      </div>
-      <div id="sumDeptsRow" class="summary-row" style="display:none">
-        <span>מחלקות</span>
-        <div class="dept-tags" id="sumDeptTags"></div>
-      </div>
-      <div class="summary-row">
-        <span>מנוי</span><span style="color:var(--mint)"></span>
-      </div>
-      <div class="summary-row">
-        <span>סה"כ לחיוב</span><span id="sumPrice" style="color:var(--mint)">₪29/חודש</span>
-      </div>
+  <!-- STEP 2: PAYMENT METHOD -->
+  <div class="step-header" style="margin-bottom:12px">
+    <div class="step-num">2</div>
+    <div>
+      <div class="step-label">בחר שיטת תשלום</div>
     </div>
+  </div>
 
-    <div class="trial-badge"><i class="ti ti-gift" style="margin-left:5px"></i>7 ימי מנוי — לא נגבה כלום עכשיו</div>
-
-    <!-- Payment method tabs -->
+  <div class="sc" style="margin-bottom:14px">
     <div class="pay-tabs">
-      <div class="pay-tab active-card" id="tabCard" onclick="selectPayTab('card')">
-        <div class="pay-tab-radio"></div>
-        <div class="tab-logo-card">
-          <svg viewBox="0 0 48 32" fill="none"><rect width="48" height="32" rx="5" fill="#1e3a5f"/><rect x="0" y="8" width="48" height="8" fill="#2d5490"/><rect x="6" y="20" width="10" height="4" rx="1" fill="#f59e0b"/><rect x="20" y="20" width="6" height="4" rx="1" fill="rgba(255,255,255,0.3)"/></svg>
-        </div>
-        <div class="tab-label">כרטיס אשראי</div>
-      </div>
-      <div class="pay-tab" id="tabBit" onclick="selectPayTab('bit')">
-        <div class="pay-tab-radio"></div>
-        <div class="tab-logo-bit" dir="ltr">bit</div>
-        <div class="tab-label">Bit</div>
-      </div>
-      <div class="pay-tab" id="tabBank" onclick="selectPayTab('bank')">
-        <div class="pay-tab-radio"></div>
-        <div class="tab-logo-bank">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M4 14h24M6 14V24M12 14V24M20 14V24M26 14V24M4 24h24M16 6L4 12h24L16 6z" stroke="#8aaac8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="tab-label">העברה בנקאית</div>
-      </div>
-    </div>
-
-    <!-- Card form -->
-    <div class="pay-form-area" id="formCard">
-      <div class="form-row">
-        <div class="form-group" style="flex:2">
-          <div class="form-label">מספר כרטיס</div>
-          <input class="form-input" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <div class="form-label">תוקף</div>
-          <input class="form-input" id="cardExp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)">
-        </div>
-        <div class="form-group">
-          <div class="form-label">CVV</div>
-          <input class="form-input" id="cardCvv" placeholder="123" maxlength="4" type="password">
-        </div>
-        <div class="form-group" style="flex:2">
-          <div class="form-label">שם בעל הכרטיס</div>
-          <input class="form-input" id="cardName" placeholder="ישראל ישראלי" style="direction:rtl">
-        </div>
-      </div>
-      <button class="btn-pay" onclick="doPay()">התחל 7 ימי מנוי <i class="ti ti-arrow-left" style="margin-right:6px"></i></button>
-      <div class="secure-note"><i class="ti ti-lock"></i>מאובטח ב-SSL 256-bit</div>
-    </div>
-
-    <!-- Bit form -->
-    <div class="pay-form-area" id="formBit" style="display:none">
-      <div class="info-alt">
-        <i class="ti ti-info-circle" style="margin-left:6px;color:var(--mint)"></i>
-        תשלום דרך Bit יופעל בהמשך. <a href="contact.html">צור קשר</a> לסיוע.
-      </div>
-    </div>
-
-    <!-- Bank form -->
-    <div class="pay-form-area" id="formBank" style="display:none">
-      <div class="info-alt">
-        <i class="ti ti-info-circle" style="margin-left:6px;color:var(--mint)"></i>
-        להעברה בנקאית, <a href="contact.html">צור קשר</a> ונשלח פרטים.
-      </div>
+      <button class="pay-tab active-bank" id="btnBank" onclick="selectMethod('bank')" aria-pressed="true">
+        <span class="pay-tab-radio"></span>
+        <div class="pay-tab-icon"><i class="ti ti-building-bank" style="font-size:21px;color:var(--muted)"></i></div>
+        <span class="pay-tab-name">העברה בנקאית</span>
+      </button>
+      <button class="pay-tab" id="btnBit" onclick="selectMethod('bit')" aria-pressed="false">
+        <span class="pay-tab-radio"></span>
+        <div class="pay-tab-icon" style="background:rgba(0,174,207,.12)"><span class="tab-logo-bit" dir="ltr">bit</span></div>
+        <span class="pay-tab-name">bit</span>
+      </button>
+      <button class="pay-tab" id="btnPb" onclick="selectMethod('pb')" aria-pressed="false">
+        <span class="pay-tab-radio"></span>
+        <div class="pay-tab-icon" style="background:rgba(108,63,246,.12)"><span class="tab-logo-pb" dir="ltr"><span>PAY</span><span>BOX</span></span></div>
+        <span class="pay-tab-name">PayBox</span>
+      </button>
     </div>
   </div>
-</div>
 
-<!-- SUCCESS -->
-<div class="success-overlay" id="successOverlay">
-  <div class="success-icon"><i class="ti ti-check"></i></div>
-  <div class="success-title">ברוך הבא ל-Scout!</div>
-  <div class="success-sub" id="successSub">המנוי שלך פעיל. תוכל לגשת לכלים מיד.</div>
-  <a href="dashboard.html" class="btn-to-dash">עבור לדשבורד שלי <i class="ti ti-arrow-left" style="margin-right:5px"></i></a>
+  <!-- AMOUNT TO PAY — updated dynamically -->
+  <div class="amount-display" id="amountDisplay" style="display:none">
+    <div>
+      <div class="amount-label">סכום לתשלום</div>
+      <div class="amount-plan-name" id="amountPlanName">—</div>
+    </div>
+    <div class="amount-val" id="amountVal">—</div>
+  </div>
+
+  <!-- NO PLAN NOTICE -->
+  <div class="no-plan-notice" id="noPlanNotice">
+    <i class="ti ti-arrow-up" style="color:var(--mint)"></i> בחר מסלול למעלה כדי להמשיך
+  </div>
+
+  <!-- ══ BANK SECTION ══ -->
+  <div id="bankSection">
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--mint);border-radius:50%;display:inline-block"></span>שלבי ביצוע ההעברה
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-badge mint">1</div><div>העבר את הסכום לחשבון הבנק המפורט למטה</div></div>
+        <div class="step"><div class="step-badge mint">2</div><div>ציין בתיאור: <strong>שם המסלול</strong> ו<strong>האימייל</strong> שלך</div></div>
+        <div class="step"><div class="step-badge mint">3</div><div>שלח אישור העברה (צילום מסך) לכתובת המייל למטה</div></div>
+        <div class="step"><div class="step-badge mint">4</div><div>תוך <strong>24 שעות</strong> תקבל אישור והכלים ייפתחו לך</div></div>
+      </div>
+    </div>
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--mint);border-radius:50%;display:inline-block"></span>פרטי חשבון בנק
+      </div>
+      <div class="bank-grid">
+        <div class="bank-row"><span class="bank-label">בנק</span><span class="bank-value" id="bankName">בנק לאומי</span></div>
+        <div class="bank-row"><span class="bank-label">סניף</span><span class="bank-value" id="bankBranch">800</span></div>
+        <div class="bank-row"><span class="bank-label">מספר חשבון</span><span class="bank-value" id="bankAccount" style="font-size:19px;letter-spacing:1.5px">12345678</span></div>
+        <div class="bank-row"><span class="bank-label">שם בעל החשבון</span><span class="bank-value" id="bankHolder" style="font-family:inherit;direction:rtl">Scout Analytics</span></div>
+      </div>
+    </div>
+    <div class="contact-box"><i class="ti ti-mail"></i>
+      <div><strong style="color:rgba(255,255,255,.8);display:block;margin-bottom:3px">שליחת אישור תשלום</strong>
+        לאחר ביצוע ההעברה — שלח אישור לכתובת:
+        <span class="contact-email">support@auditera.co</span>
+      </div>
+    </div>
+    <div class="note"><i class="ti ti-refresh-off"></i><div>המנוי <strong style="color:var(--text)">אינו מתחדש אוטומטית</strong> — התשלום ידני בכל תקופת מנוי.</div></div>
+    <div class="terms-row"><label><input type="checkbox" id="termsBank"><span>קראתי ואני מסכים/ה ל<a href="legal.html" target="_blank">תנאי השימוש ומדיניות הפרטיות</a></span></label></div>
+    <button class="cta-btn bank-cta" id="ctaBank" onclick="markSent('bank')" disabled><i class="ti ti-check"></i> ביצעתי את ההעברה — שלחו לי אישור</button>
+  </div>
+
+  <!-- ══ BIT SECTION ══ -->
+  <div id="bitSection" hidden>
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:var(--bit);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--bit);border-radius:50%;display:inline-block"></span>שלבי תשלום ב-bit
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-badge bit">1</div><div>פתח את אפליקציית <strong>bit</strong> בנייד</div></div>
+        <div class="step"><div class="step-badge bit">2</div><div>חפש את <strong>מספר הטלפון</strong> המפורט למטה ושלח את הסכום</div></div>
+        <div class="step"><div class="step-badge bit">3</div><div>בהערת התשלום ציין: <strong>שם המסלול</strong> ו<strong>האימייל</strong> שלך</div></div>
+        <div class="step"><div class="step-badge bit">4</div><div>שלח לנו צילום מסך — גישה תאושר תוך <strong>24 שעות</strong></div></div>
+      </div>
+    </div>
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:var(--bit);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--bit);border-radius:50%;display:inline-block"></span>מספר bit לתשלום
+      </div>
+      <div class="phone-card">
+        <div class="phone-label" style="color:rgba(0,174,207,.7)">מספר לתשלום</div>
+        <span class="phone-num bit" id="bitPhone" dir="ltr">050-0000000</span>
+        <button class="copy-btn bit-btn" id="copyBitBtn" onclick="copyPhone('bit')"><i class="ti ti-copy"></i> העתק מספר</button>
+      </div>
+      <div style="text-align:center;font-size:13px;font-weight:700;color:var(--bit);padding:9px;background:rgba(0,174,207,.08);border:1px solid rgba(0,174,207,.2);border-radius:10px">
+        לתשלום: <span id="bitAmountText">—</span>
+      </div>
+    </div>
+    <div class="contact-box"><i class="ti ti-mail"></i>
+      <div><strong style="color:rgba(255,255,255,.8);display:block;margin-bottom:3px">שליחת אישור bit</strong>
+        לאחר התשלום — שלח אישור לכתובת:
+        <span class="contact-email">support@auditera.co</span>
+      </div>
+    </div>
+    <div class="note"><i class="ti ti-refresh-off"></i><div>המנוי <strong style="color:var(--text)">אינו מתחדש אוטומטית</strong> — התשלום ידני בכל תקופת מנוי.</div></div>
+    <div class="terms-row"><label><input type="checkbox" id="termsBit"><span>קראתי ואני מסכים/ה ל<a href="legal.html" target="_blank">תנאי השימוש ומדיניות הפרטיות</a></span></label></div>
+    <button class="cta-btn bit-cta" id="ctaBit" onclick="markSent('bit')" disabled><i class="ti ti-check"></i> שלחתי ב-bit — שלחו לי אישור</button>
+  </div>
+
+  <!-- ══ PAYBOX SECTION ══ -->
+  <div id="pbSection" hidden>
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:#a78bfa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--pb);border-radius:50%;display:inline-block"></span>שלבי תשלום ב-PayBox
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-badge pb">1</div><div>פתח את אפליקציית <strong>PayBox</strong> בנייד</div></div>
+        <div class="step"><div class="step-badge pb">2</div><div>חפש את <strong>מספר הטלפון</strong> המפורט למטה ושלח את הסכום</div></div>
+        <div class="step"><div class="step-badge pb">3</div><div>בהערת התשלום ציין: <strong>שם המסלול</strong> ו<strong>האימייל</strong> שלך</div></div>
+        <div class="step"><div class="step-badge pb">4</div><div>שלח לנו צילום מסך — גישה תאושר תוך <strong>24 שעות</strong></div></div>
+      </div>
+    </div>
+    <div class="sc">
+      <div style="font-size:12.5px;font-weight:800;color:#a78bfa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+        <span style="width:7px;height:7px;background:var(--pb);border-radius:50%;display:inline-block"></span>מספר PayBox לתשלום
+      </div>
+      <div class="phone-card">
+        <div class="phone-label" style="color:rgba(167,139,250,.7)">מספר לתשלום</div>
+        <span class="phone-num pb" id="pbPhone" dir="ltr">050-0000000</span>
+        <button class="copy-btn pb-btn" id="copyPbBtn" onclick="copyPhone('pb')"><i class="ti ti-copy"></i> העתק מספר</button>
+      </div>
+      <div style="text-align:center;font-size:13px;font-weight:700;color:#a78bfa;padding:9px;background:rgba(108,63,246,.08);border:1px solid rgba(108,63,246,.2);border-radius:10px">
+        לתשלום: <span id="pbAmountText">—</span>
+      </div>
+    </div>
+    <div class="contact-box"><i class="ti ti-mail"></i>
+      <div><strong style="color:rgba(255,255,255,.8);display:block;margin-bottom:3px">שליחת אישור PayBox</strong>
+        לאחר התשלום — שלח אישור לכתובת:
+        <span class="contact-email">support@auditera.co</span>
+      </div>
+    </div>
+    <div class="note"><i class="ti ti-refresh-off"></i><div>המנוי <strong style="color:var(--text)">אינו מתחדש אוטומטית</strong> — התשלום ידני בכל תקופת מנוי.</div></div>
+    <div class="terms-row"><label><input type="checkbox" id="termsPb"><span>קראתי ואני מסכים/ה ל<a href="legal.html" target="_blank">תנאי השימוש ומדיניות הפרטיות</a></span></label></div>
+    <button class="cta-btn pb-cta" id="ctaPb" onclick="markSent('pb')" disabled><i class="ti ti-check"></i> שלחתי ב-PayBox — שלחו לי אישור</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-box" id="successBox">
+    <span class="success-icon"><i class="ti ti-circle-check-filled"></i></span>
+    <div class="success-title">הפנייה התקבלה בהצלחה!</div>
+    <div class="success-text">לאחר אימות התשלום — הכלים שלך ייפתחו ותקבל אישור לאימייל <strong id="successEmail"></strong> תוך 24 שעות.</div>
+    <a href="dashboard.html" class="success-link">← עבור לדשבורד</a>
+  </div>
+
+  <div class="sec-strip">
+    <span><i class="ti ti-lock" style="font-size:13px"></i> חיבור מוצפן</span>
+    <span><i class="ti ti-shield-check" style="font-size:13px"></i> עיבוד מקומי</span>
+    <span><i class="ti ti-mail" style="font-size:13px"></i> תמיכה 24 שעות</span>
+  </div>
+
 </div>
 
 <footer>
-  <span>© 2026 Scout — מוצר של <a href="../index.html" style="color:var(--faint)">Auditera</a></span>
-  &nbsp;·&nbsp;<a href="legal.html">תנאי שימוש</a>
-  &nbsp;·&nbsp;<a href="contact.html">צור קשר</a>
+  <div class="footer-inner">
+    <div><strong>Scout</strong> · <a href="https://auditera.co" target="_blank" rel="noopener">Auditera</a></div>
+    <div class="footer-links">
+      <a href="departments.html">כל הכלים</a>
+      <a href="pricing.html">מחירון</a>
+      <a href="contact.html">צור קשר</a>
+      <a href="legal.html">תנאי שימוש</a>
+    </div>
+    <div>© 2026 Scout · הנתונים שלך נשארים אצלך</div>
+  </div>
 </footer>
 
 <script>
-const DEPTS = {
-  credit:  {name:'אשראי ועו"ש', tool:'credit_tool.html'},
-  payslip: {name:'תלוש שכר',    tool:'payslip_tool.html'},
-  pension: {name:'פנסיה',        tool:'pension_tool.html'},
+// ═══════════════════════════
+// PAYMENT DETAILS — עדכן כאן
+// ═══════════════════════════
+const PAY = {
+  bank:    { name:'בנק לאומי', branch:'800', account:'12345678', holder:'Scout Analytics' },
+  bit:     '050-0000000',
+  paybox:  '050-0000000',
+  email:   'support@auditera.co'
 };
-const TIERS = {
-  single: {label:'מחלקה אחת',  price:29, maxDepts:1, minDepts:1},
-  duo:    {label:'שתי מחלקות', price:49, maxDepts:2, minDepts:2},
-  all:    {label:'חבילה מלאה', price:69, maxDepts:3, minDepts:3},
+
+const PLANS = {
+  single: { name:'מחלקה אחת',  price:29 },
+  duo:    { name:'שתי מחלקות', price:49 },
+  all:    { name:'חבילה מלאה', price:69 }
 };
 
-let _tier = null;
-let _selectedDepts = [];
+let _planKey = null;
+let _planPrice = 0;
+let _method = 'bank';
 
-/* ── Auto-select from URL param ── */
-(function(){
-  const params = new URLSearchParams(location.search);
-  const tier = params.get('tier');
-  const dept = params.get('dept');
-  const keep = params.get('keep'); // pre-select a dept when upgrading from single
-
-  if(tier==='all'||dept==='all') { selectTier('all'); }
-  else if(tier==='duo') {
-    selectTier('duo');
-    // Pre-select the dept the user already has (if upgrading)
-    if(keep && ['credit','payslip','pension'].includes(keep)){
-      setTimeout(()=>{ toggleDept(keep); }, 50);
-    }
-  }
-  else if(tier==='single') { selectTier('single'); }
-  else if(dept==='credit'||dept==='payslip'||dept==='pension') {
-    selectTier('single');
-    setTimeout(()=>{ toggleDept(dept); goToPayment(); }, 50);
-  }
-})();
-
-/* ── TIER SELECTION ── */
-function selectTier(tier){
-  _tier = tier;
-  _selectedDepts = [];
-  document.querySelectorAll('.tier-card').forEach(c=>c.classList.remove('selected'));
-  document.getElementById('tier'+tier.charAt(0).toUpperCase()+tier.slice(1)).classList.add('selected');
-
-  if(tier === 'all'){
-    _selectedDepts = ['credit','payslip','pension'];
-    showDeptStep(false);
-    goToPayment();
-  } else {
-    showDeptStep(true);
-    updateDeptStep();
-  }
-}
-
-function showDeptStep(show){
-  document.getElementById('deptStep').classList.toggle('visible', show);
-  if(!show) document.getElementById('deptStep').classList.remove('visible');
-}
-
-function updateDeptStep(){
-  const t = TIERS[_tier];
-  document.getElementById('deptStepTitle').textContent =
-    _tier === 'single' ? 'בחר מחלקה' : 'בחר 2 מחלקות';
-  document.getElementById('deptStepHint').textContent =
-    _tier === 'single' ? 'לחץ על המחלקה הרצויה' : 'לחץ על שתי מחלקות';
-
-  // Reset cards
-  ['credit','payslip','pension'].forEach(d=>{
-    const el = document.getElementById('dept'+d.charAt(0).toUpperCase()+d.slice(1));
-    el.classList.remove('selected','disabled');
+// ── Plan selection ─────────────────────────
+function selectPlan(key) {
+  _planKey  = key;
+  _planPrice = PLANS[key].price;
+  // highlight cards
+  ['single','duo','all'].forEach(k => {
+    document.getElementById('plan-'+k).classList.toggle('active', k === key);
   });
-
-  updateDeptNextBtn();
-  setStep(2);
+  // show amount
+  const amtAmt  = _planPrice + ' ₪';
+  document.getElementById('amountPlanName').textContent = PLANS[key].name;
+  document.getElementById('amountVal').textContent = amtAmt;
+  document.getElementById('amountDisplay').style.display = 'flex';
+  document.getElementById('noPlanNotice').style.display  = 'none';
+  // update bit / paybox amount lines
+  document.getElementById('bitAmountText').textContent = amtAmt;
+  document.getElementById('pbAmountText').textContent  = amtAmt;
+  // enable CTAs
+  document.getElementById('ctaBank').disabled = false;
+  document.getElementById('ctaBit').disabled  = false;
+  document.getElementById('ctaPb').disabled   = false;
+  // scroll amount into view on mobile
+  document.getElementById('amountDisplay').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-function toggleDept(dept){
-  const el = document.getElementById('dept'+dept.charAt(0).toUpperCase()+dept.slice(1));
-  const t = TIERS[_tier];
-
-  if(_tier === 'single'){
-    _selectedDepts = [dept];
-    ['credit','payslip','pension'].forEach(d=>{
-      document.getElementById('dept'+d.charAt(0).toUpperCase()+d.slice(1)).classList.toggle('selected', d===dept);
-    });
-  } else {
-    // Duo
-    if(el.classList.contains('selected')){
-      _selectedDepts = _selectedDepts.filter(d=>d!==dept);
-      el.classList.remove('selected');
-    } else if(_selectedDepts.length < t.maxDepts){
-      _selectedDepts.push(dept);
-      el.classList.add('selected');
-    }
-    // Disable non-selected if max reached
-    ['credit','payslip','pension'].forEach(d=>{
-      const c = document.getElementById('dept'+d.charAt(0).toUpperCase()+d.slice(1));
-      c.classList.toggle('disabled', _selectedDepts.length >= t.maxDepts && !_selectedDepts.includes(d));
-    });
-  }
-  updateDeptNextBtn();
-}
-
-function updateDeptNextBtn(){
-  const t = TIERS[_tier];
-  const btn = document.getElementById('deptNextBtn');
-  btn.disabled = _selectedDepts.length < t.minDepts;
-  if(_selectedDepts.length >= t.minDepts){
-    btn.textContent = 'המשך לתשלום ←';
-  } else {
-    const rem = t.minDepts - _selectedDepts.length;
-    btn.textContent = _tier === 'single' ? 'בחר מחלקה' : `בחר עוד ${rem} מחלקה`;
-  }
-}
-
-/* ── GO TO PAYMENT ── */
-function goToPayment(){
-  if(_selectedDepts.length < TIERS[_tier].minDepts) return;
-  updateSummary();
-  document.getElementById('paySection').classList.add('visible');
-  document.getElementById('paySection').scrollIntoView({behavior:'smooth', block:'start'});
-  setStep(3);
-}
-
-function updateSummary(){
-  const t = TIERS[_tier];
-  document.getElementById('sumPlan').textContent = t.label;
-  document.getElementById('sumPrice').textContent = '₪'+t.price+'/חודש';
-
-  const tagsEl = document.getElementById('sumDeptTags');
-  const rowEl  = document.getElementById('sumDeptsRow');
-  if(_tier !== 'all'){
-    tagsEl.innerHTML = _selectedDepts.map(d=>`<span class="dept-tag">${DEPTS[d].name}</span>`).join('');
-    rowEl.style.display = 'flex';
-  } else {
-    tagsEl.innerHTML = '<span class="dept-tag">כל המחלקות</span>';
-    rowEl.style.display = 'flex';
-  }
-}
-
-/* ── STEPS INDICATOR ── */
-function setStep(n){
-  [1,2,3].forEach(i=>{
-    const el = document.getElementById('step'+i+'Ind');
-    el.classList.toggle('active', i===n);
-    el.classList.toggle('done', i<n);
+// ── Method selection ───────────────────────
+function selectMethod(m) {
+  _method = m;
+  document.getElementById('bankSection').hidden = (m !== 'bank');
+  document.getElementById('bitSection').hidden  = (m !== 'bit');
+  document.getElementById('pbSection').hidden   = (m !== 'pb');
+  ['bank','bit','pb'].forEach(id => {
+    const btn = document.getElementById('btn' + id.charAt(0).toUpperCase() + id.slice(1));
+    if (!btn) return;
+    btn.className = 'pay-tab' + (m === id ? ' active-' + id : '');
+    btn.setAttribute('aria-pressed', m === id);
   });
-  document.getElementById('sep1').classList.toggle('done', n>1);
-  document.getElementById('sep2').classList.toggle('done', n>2);
 }
 
-/* ── PAYMENT TABS ── */
-function selectPayTab(tab){
-  ['card','bit','bank'].forEach(t=>{
-    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).className='pay-tab';
-    document.getElementById('form'+t.charAt(0).toUpperCase()+t.slice(1)).style.display='none';
-  });
-  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).className='pay-tab active-'+tab;
-  document.getElementById('form'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+// ── Copy phone ─────────────────────────────
+function copyPhone(type) {
+  const num   = type === 'bit' ? PAY.bit : PAY.paybox;
+  const btnId = type === 'bit' ? 'copyBitBtn' : 'copyPbBtn';
+  navigator.clipboard.writeText(num).then(() => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="ti ti-check"></i> הועתק!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<i class="ti ti-copy"></i> העתק מספר';
+    }, 2500);
+  }).catch(() => {});
 }
 
-/* ── CARD FORMAT ── */
-function fmtCard(el){
-  let v=el.value.replace(/\D/g,'').substring(0,16);
-  el.value=v.replace(/(.{4})/g,'$1 ').trim();
-}
-function fmtExp(el){
-  let v=el.value.replace(/\D/g,'');
-  if(v.length>=2) v=v.substring(0,2)+'/'+v.substring(2,4);
-  el.value=v;
-}
-
-/* ── DO PAY ── */
-function doPay(){
-  const num = document.getElementById('cardNum').value.replace(/\s/g,'');
-  const exp = document.getElementById('cardExp').value;
-  const cvv = document.getElementById('cardCvv').value;
-  const name = document.getElementById('cardName').value.trim();
-  if(num.length<15||!exp||cvv.length<3||!name){
-    alert('אנא מלא את כל פרטי הכרטיס');
+// ── Confirm sent ───────────────────────────
+function markSent(method) {
+  if (!_planKey) { alert('בחר מסלול לפני ביצוע התשלום'); return; }
+  const cbMap = { bank:'termsBank', bit:'termsBit', pb:'termsPb' };
+  const cb    = document.getElementById(cbMap[method]);
+  if (cb && !cb.checked) {
+    cb.closest('label').style.outline = '2px solid var(--mint)';
+    setTimeout(() => cb.closest('label').style.outline = 'none', 2000);
+    alert('יש לאשר את תנאי השימוש לפני המשך');
     return;
   }
-  updateUserPlan();
-  showSuccess();
-}
-
-/* ── UPDATE SESSION ── */
-function updateUserPlan(){
-  try{
-    const sess = JSON.parse(sessionStorage.getItem('scout_session')||'null');
-    if(!sess||!sess.email) return;
-
-    // Determine plan key
-    let planKey;
-    if(_tier==='all') planKey='all';
-    else if(_tier==='duo') planKey='duo';
-    else planKey=_selectedDepts[0];
-
-    sess.plan = planKey;
-    sess.depts = _selectedDepts;
-    sess.planTier = _tier;
-    sess.trialStart = new Date().toISOString();
-    sessionStorage.setItem('scout_session', JSON.stringify(sess));
-
-    // Persist to localStorage
-    const users = JSON.parse(localStorage.getItem('scout_users_v1')||'[]');
-    const idx = users.findIndex(u=>u.email===sess.email);
-    if(idx>-1){
-      users[idx].plan = planKey;
-      users[idx].depts = _selectedDepts;
-      users[idx].planTier = _tier;
-      users[idx].planDate = new Date().toISOString();
+  let sess = {};
+  try { sess = JSON.parse(sessionStorage.getItem('scout_session') || '{}'); } catch(e) {}
+  const email = sess.email || '';
+  const name  = sess.name  || '';
+  const at    = new Date().toISOString();
+  // Update localStorage plan
+  try {
+    const users = JSON.parse(localStorage.getItem('scout_users_v1') || '[]');
+    const idx   = users.findIndex(u => u.email === email);
+    if (idx > -1) {
+      users[idx].plan       = _planKey;
+      users[idx].planStatus = 'pending_payment';
+      users[idx].planDate   = at;
       localStorage.setItem('scout_users_v1', JSON.stringify(users));
     }
-
-    // Webhook notify
-    const SCOUT_WEBHOOK='https://scout-tracker.auditera.workers.dev/track';
-    const tierLabelsWh={single:'מחלקה אחת',duo:'שתי מחלקות',all:'חבילה מלאה'};
-    const isUpgrade=sess&&sess.plan&&sess.plan!=='trial'&&sess.plan!==planKey;
-    fetch(SCOUT_WEBHOOK,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        event: isUpgrade ? 'subscription_update' : 'checkout',
-        email: sess.email,
-        name: sess.name||'',
-        plan_label: tierLabelsWh[_tier]||_tier,
-        tier: _tier,
-        depts: _selectedDepts,
-        purchased_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      })
-    }).catch(()=>{});
-  }catch(e){}
+    sess.plan       = _planKey;
+    sess.planStatus = 'pending_payment';
+    sessionStorage.setItem('scout_session', JSON.stringify(sess));
+  } catch(e) {}
+  // Track event
+  fetch('https://scout-tracker.auditera.workers.dev/track', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event: 'checkout', email, name,
+      plan: _planKey,
+      plan_label: PLANS[_planKey].name,
+      payment_method: method,
+      amount: _planPrice,
+      purchased_at: at
+    })
+  }).catch(() => {});
+  // Show success
+  document.getElementById('successEmail').textContent = email ? '(' + email + ')' : '';
+  document.getElementById('bankSection').hidden = true;
+  document.getElementById('bitSection').hidden  = true;
+  document.getElementById('pbSection').hidden   = true;
+  document.getElementById('amountDisplay').style.display = 'none';
+  document.getElementById('noPlanNotice').style.display  = 'none';
+  const box = document.getElementById('successBox');
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth' });
 }
 
-/* ── SUCCESS ── */
-function showSuccess(){
-  const tierLabels={single:'מחלקה אחת',duo:'שתי מחלקות',all:'חבילה מלאה'};
-  const tierLabel=tierLabels[_tier]||'המסלול שלך';
-  document.getElementById('successSub').textContent =
-    'שדרגת ל'+tierLabel+'! הכלים שלך פתוחים ומוכנים.';
-  document.querySelector('.btn-to-dash').href = 'dashboard.html?upgraded=1';
-  document.getElementById('successOverlay').classList.add('visible');
-}
+// ── Init ───────────────────────────────────
+(function() {
+  // Auth guard
+  let sess = {};
+  try { sess = JSON.parse(sessionStorage.getItem('scout_session') || '{}'); } catch(e) {}
+  if (!sess || !sess.email) { location.href = 'login.html?next=checkout.html'; return; }
+  // Render payment details
+  document.getElementById('bankName').textContent    = PAY.bank.name;
+  document.getElementById('bankBranch').textContent  = PAY.bank.branch;
+  document.getElementById('bankAccount').textContent = PAY.bank.account;
+  document.getElementById('bankHolder').textContent  = PAY.bank.holder;
+  document.getElementById('bitPhone').textContent    = PAY.bit;
+  document.getElementById('pbPhone').textContent     = PAY.paybox;
+  // Pre-select from URL param if any
+  const param = new URLSearchParams(location.search).get('plan');
+  if (param && PLANS[param]) selectPlan(param);
+  // Default method
+  selectMethod('bank');
+})();
 </script>
 </body>
 </html>

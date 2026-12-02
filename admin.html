@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#07090f;--bg2:#0c1018;--card:#111724;
+  --text:#dde8f5;--muted:#8aaac8;--mint:#00c4a7;
+  --border:rgba(255,255,255,0.09);
+  --red:#ef4444;--green:#10b981;--yellow:#f59e0b;--blue:#3b82f6;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;min-height:100vh}
+body{font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);direction:rtl;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.login-logo{font-size:28px;font-weight:900;margin-bottom:3px}.login-logo span{color:var(--mint)}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:28px;letter-spacing:.04em}
+.login-input{width:100%;padding:13px 16px;background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);font-family:inherit;outline:none;margin-bottom:14px;transition:.2s;direction:ltr;text-align:center}
+.login-input:focus{border-color:var(--mint)}
+.login-btn{width:100%;padding:14px;background:var(--mint);color:#07090f;border:none;border-radius:10px;font-size:15px;font-weight:900;transition:.18s}
+.login-btn:hover{background:#00e5c5}
+.login-err{font-size:12.5px;color:var(--red);margin-top:10px;display:none}
+
+/* ── LAYOUT ── */
+#appScreen{display:none;min-height:100vh;flex-direction:column}
+
+/* ── TOP NAV ── */
+.top-nav{background:rgba(7,9,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:1300px;margin:0 auto}
+.nav-logo{font-size:20px;font-weight:900}.nav-logo span{color:var(--mint)}
+.nav-badge{font-size:10px;font-weight:800;background:rgba(0,196,167,.12);color:var(--mint);border:1px solid rgba(0,196,167,.3);padding:2px 8px;border-radius:20px;margin-right:8px;vertical-align:middle}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;font-size:12.5px;font-weight:700;color:var(--muted);transition:.18s}
+.icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.icon-btn.danger:hover{color:var(--red);border-color:rgba(239,68,68,.3)}
+
+/* ── TABS ── */
+.tabs-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;overflow-x:auto}
+.tabs-inner{display:flex;max-width:1300px;margin:0 auto}
+.tab-btn{padding:13px 18px;font-size:13.5px;font-weight:700;color:var(--muted);border:none;background:transparent;border-bottom:2.5px solid transparent;transition:.2s;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--mint);border-bottom-color:var(--mint)}
+
+/* ── CONTENT ── */
+.content{flex:1;padding:24px;max-width:1300px;margin:0 auto;width:100%}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;left:0;height:3px}
+.stat-card.c-mint::after{background:var(--mint)}.stat-card.c-green::after{background:var(--green)}
+.stat-card.c-yellow::after{background:var(--yellow)}.stat-card.c-purple::after{background:var(--purple)}
+.stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:17px}
+.stat-icon.mint{background:rgba(0,196,167,.12);color:var(--mint)}
+.stat-icon.green{background:rgba(16,185,129,.12);color:var(--green)}
+.stat-icon.yellow{background:rgba(245,158,11,.12);color:var(--yellow)}
+.stat-icon.purple{background:rgba(167,139,250,.12);color:var(--purple)}
+.stat-num{font-size:26px;font-weight:900;line-height:1.1;margin-bottom:3px}
+.stat-label{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* ── TABLE WRAPPER ── */
+.tw{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.tw-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.tw-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px}
+.tw-title i{color:var(--mint)}
+.search-box{padding:8px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:inherit;outline:none;width:200px;transition:.2s}
+.search-box:focus{border-color:var(--mint)}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;text-align:right;background:rgba(255,255,255,.018);border-bottom:1px solid var(--border)}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.018)}
+.empty-row td{text-align:center;color:var(--muted);padding:36px;font-size:13.5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.bg{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.22)}
+.by{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.22)}
+.br{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.22)}
+.bb{background:rgba(59,130,246,.12);color:#93c5fd;border:1px solid rgba(59,130,246,.22)}
+.bm{background:rgba(0,196,167,.12);color:var(--mint);border:1px solid rgba(0,196,167,.22)}
+.bd{background:rgba(107,114,128,.12);color:#9ca3af;border:1px solid rgba(107,114,128,.22)}
+
+/* ── ACTION BUTTONS ── */
+.ab{padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:800;border:none;transition:.18s;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.ab-green{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.25)}
+.ab-green:hover{background:rgba(16,185,129,.22)}
+.ab-red{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.22)}
+.ab-red:hover{background:rgba(239,68,68,.2)}
+.ab-gray{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
+.ab-gray:hover{color:var(--text)}
+.ab-mint{background:rgba(0,196,167,.12);color:var(--mint);border:1px solid rgba(0,196,167,.25)}
+.ab-mint:hover{background:rgba(0,196,167,.22)}
+
+/* ── FILTER CHIPS ── */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:5px 13px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.18s;font-family:inherit}
+.chip.active{background:rgba(0,196,167,.1);color:var(--mint);border-color:rgba(0,196,167,.35)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-title{font-size:16px;font-weight:900;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.modal-title i{color:var(--mint)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px 13px;background:var(--bg2);border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;color:var(--text);font-family:inherit;outline:none;transition:.2s}
+.field input:focus,.field select:focus{border-color:var(--mint)}
+.field select{cursor:pointer}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.btn-primary{flex:1;padding:12px;background:var(--mint);color:#07090f;border:none;border-radius:9px;font-size:14px;font-weight:900;transition:.18s}
+.btn-primary:hover{background:#00e5c5}
+.btn-cancel{padding:12px 18px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:9px;font-size:13.5px;font-weight:700;transition:.18s}
+.btn-cancel:hover{color:var(--text)}
+
+/* ── SETTINGS ── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.sc-title{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.sc-title i{color:var(--mint);font-size:15px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.f input{width:100%;padding:10px 13px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:.2s}
+.f input:focus{border-color:var(--mint)}
+.save-btn{display:flex;align-items:center;gap:6px;padding:10px 18px;background:var(--mint);color:#07090f;border:none;border-radius:8px;font-size:13px;font-weight:800;transition:.18s;margin-top:6px}
+.save-btn:hover{background:#00e5c5}
+.flash{font-size:12px;color:var(--green);display:none;margin-top:8px}
+
+/* ── ACTIVITY ── */
+.act-list{display:flex;flex-direction:column}
+.act-item{display:flex;align-items:flex-start;gap:12px;padding:11px 18px;border-bottom:1px solid rgba(255,255,255,.04)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-text{font-size:13px;color:var(--muted);line-height:1.6}
+.act-text strong{color:var(--text)}
+.act-time{font-size:11px;color:rgba(255,255,255,.22);margin-top:1px}
+
+/* ── SPINNER ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.1);border-top-color:var(--mint);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-cell{text-align:center;padding:28px;color:var(--muted)}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .content{padding:14px}
+  .search-box{width:140px}
+}
+@media(max-width:460px){.stats-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">Scout<span>.</span></div>
+    <div class="login-sub">ממשק מנהל</div>
+    <input class="login-input" type="password" id="adminPwd" placeholder="••••••••" autocomplete="current-password">
+    <button class="login-btn" onclick="doLogin()">כניסה למערכת</button>
+    <div class="login-err" id="loginErr">סיסמה שגויה</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="appScreen">
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <div style="display:flex;align-items:center">
+        <span class="nav-logo">Scout<span>.</span></span>
+        <span class="nav-badge">Admin</span>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="loadAll()"><i class="ti ti-refresh"></i> רענן</button>
+        <span id="syncTime" style="font-size:11px;color:rgba(255,255,255,.25)"></span>
+        <button class="icon-btn danger" onclick="logout()"><i class="ti ti-logout"></i> יציאה</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="tabs-bar">
+    <div class="tabs-inner">
+      <button class="tab-btn active" onclick="go('stats')"><i class="ti ti-chart-bar"></i> סטטיסטיקות</button>
+      <button class="tab-btn" onclick="go('users')"><i class="ti ti-users"></i> משתמשים</button>
+      <button class="tab-btn" onclick="go('payments')"><i class="ti ti-credit-card"></i> תשלומים</button>
+      <button class="tab-btn" onclick="go('settings')"><i class="ti ti-settings"></i> הגדרות</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ STATS ══ -->
+    <div class="tab-panel active" id="tab-stats">
+      <div class="stats-grid">
+        <div class="stat-card c-mint"><div class="stat-icon mint"><i class="ti ti-users"></i></div><div class="stat-num" id="sTotal">—</div><div class="stat-label">סה"כ משתמשים</div></div>
+        <div class="stat-card c-green"><div class="stat-icon green"><i class="ti ti-user-check"></i></div><div class="stat-num" id="sPaid">—</div><div class="stat-label">פעילים (שילמו)</div></div>
+        <div class="stat-card c-yellow"><div class="stat-icon yellow"><i class="ti ti-currency-shekel"></i></div><div class="stat-num" id="sRevenue">—</div><div class="stat-label">הכנסה חודשית ₪</div></div>
+        <div class="stat-card c-purple"><div class="stat-icon purple"><i class="ti ti-clock"></i></div><div class="stat-num" id="sPending">—</div><div class="stat-label">ממתינים לאישור</div></div>
+      </div>
+      <div class="tw">
+        <div class="tw-head"><span class="tw-title"><i class="ti ti-activity"></i> פעילות אחרונה</span></div>
+        <div class="act-list" id="actList"><div class="act-item"><div class="act-dot" style="background:var(--muted)"></div><div class="act-text">טוען...<span class="spin" style="margin-right:8px"></span></div></div></div>
+      </div>
+    </div>
+
+    <!-- ══ USERS ══ -->
+    <div class="tab-panel" id="tab-users">
+      <div class="tw">
+        <div class="tw-head">
+          <span class="tw-title"><i class="ti ti-users"></i> כל המשתמשים</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="search-box" type="text" placeholder="חפש אימייל..." oninput="filterUsers(this.value)">
+            <button class="ab ab-mint" onclick="openAddUser()"><i class="ti ti-user-plus"></i> הוסף משתמש</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>אימייל</th><th>שם</th><th>מסלול</th><th>סטטוס</th>
+              <th>תאריך הצטרפות</th><th>הרצות כלים</th><th>פעולות</th>
+            </tr></thead>
+            <tbody id="usersBody"><tr><td colspan="7" class="loading-cell"><span class="spin"></span> טוען...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAYMENTS ══ -->
+    <div class="tab-panel" id="tab-payments">
+      <div class="chips">
+        <button class="chip active" onclick="filterPay('all',this)">הכל</button>
+        <button class="chip" onclick="filterPay('pending_payment',this)">ממתין</button>
+        <button class="chip" onclick="filterPay('active',this)">פעיל</button>
+        <button class="chip" onclick="filterPay('rejected',this)">נדחה</button>
+        <button class="chip" onclick="filterPay('blocked',this)">חסום</button>
+      </div>
+      <div class="tw">
+        <div class="tw-head"><span class="tw-title"><i class="ti ti-credit-card"></i> רשימת תשלומים</span></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>אימייל</th><th>שם</th><th>מסלול</th><th>סכום</th>
+              <th>שיטה</th><th>תאריך</th><th>סטטוס</th><th>פעולות</th>
+            </tr></thead>
+            <tbody id="payBody"><tr><td colspan="8" class="loading-cell"><span class="spin"></span> טוען...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="settings-grid">
+        <div class="sc">
+          <div class="sc-title"><i class="ti ti-building-bank"></i> העברה בנקאית</div>
+          <div class="f"><label>שם הבנק</label><input id="s_bName" placeholder="בנק לאומי"></div>
+          <div class="f"><label>מספר סניף</label><input id="s_bBranch" placeholder="800" style="direction:ltr"></div>
+          <div class="f"><label>מספר חשבון</label><input id="s_bAcct" placeholder="12345678" style="direction:ltr"></div>
+          <div class="f"><label>שם בעל החשבון</label><input id="s_bHolder" placeholder="Scout Analytics"></div>
+          <button class="save-btn" onclick="savePay()"><i class="ti ti-device-floppy"></i> שמור</button>
+          <div class="flash" id="ok_pay"><i class="ti ti-check"></i> נשמר</div>
+        </div>
+        <div class="sc">
+          <div class="sc-title"><i class="ti ti-phone"></i> Bit ו-PayBox</div>
+          <div class="f"><label>מספר Bit</label><input id="s_bit" placeholder="050-0000000" style="direction:ltr"></div>
+          <div class="f"><label>מספר PayBox</label><input id="s_pb" placeholder="050-0000000" style="direction:ltr"></div>
+          <div class="f"><label>אימייל תמיכה</label><input id="s_email" placeholder="support@auditera.co" style="direction:ltr"></div>
+          <button class="save-btn" onclick="savePay()"><i class="ti ti-device-floppy"></i> שמור</button>
+        </div>
+        <div class="sc">
+          <div class="sc-title"><i class="ti ti-database"></i> Airtable</div>
+          <div class="f"><label>API Key</label><input id="s_atKey" type="password" placeholder="pat..." style="direction:ltr"></div>
+          <div class="f"><label>Base ID</label><input id="s_atBase" placeholder="app..." style="direction:ltr"></div>
+          <div class="f"><label>שם הטבלה</label><input id="s_atTable" placeholder="Scout Events" style="direction:ltr"></div>
+          <button class="save-btn" onclick="saveAT()"><i class="ti ti-plug"></i> שמור וסנכרן</button>
+          <div class="flash" id="ok_at"><i class="ti ti-check"></i> נשמר</div>
+        </div>
+        <div class="sc">
+          <div class="sc-title"><i class="ti ti-lock"></i> סיסמת מנהל</div>
+          <div class="f"><label>סיסמה נוכחית</label><input id="p_cur" type="password" placeholder="••••••••"></div>
+          <div class="f"><label>סיסמה חדשה</label><input id="p_new" type="password" placeholder="••••••••"></div>
+          <div class="f"><label>אישור</label><input id="p_con" type="password" placeholder="••••••••"></div>
+          <button class="save-btn" onclick="changePwd()"><i class="ti ti-lock-check"></i> עדכן</button>
+          <div class="flash" id="ok_pwd"><i class="ti ti-check"></i> סיסמה עודכנה</div>
+          <div class="flash" id="err_pwd" style="color:var(--red)"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ADD USER MODAL ── -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus"></i> הוספת משתמש ידנית</div>
+    <div class="field"><label>אימייל *</label><input id="mu_email" type="email" placeholder="user@example.com" style="direction:ltr"></div>
+    <div class="field"><label>שם</label><input id="mu_name" placeholder="ישראל ישראלי"></div>
+    <div class="field"><label>מסלול *</label>
+      <select id="mu_plan">
+        <option value="single">מחלקה אחת — ₪29/חודש</option>
+        <option value="duo">שתי מחלקות — ₪49/חודש</option>
+        <option value="all" selected>חבילה מלאה — ₪69/חודש</option>
+      </select>
+    </div>
+    <div class="field"><label>סטטוס</label>
+      <select id="mu_status">
+        <option value="active">פעיל מיד</option>
+        <option value="pending_payment">ממתין לתשלום</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addUserModal')">ביטול</button>
+      <button class="btn-primary" onclick="addUser()">הוסף משתמש</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════
+// CONFIG
+// ═══════════════════════════════
+const DEFAULT_PWD = 'scout2026';
+const PLAN_LABELS = {single:'מחלקה אחת',duo:'שתי מחלקות',all:'חבילה מלאה'};
+const PLAN_PRICES = {single:29,duo:49,all:69};
+const METHOD_LABELS = {bank:'בנקאי',bit:'Bit',pb:'PayBox',paybox:'PayBox'};
+const EV_COLORS = {checkout:'#00c4a7',login:'#3b82f6',tool_run:'#f59e0b',subscription_update:'#a78bfa'};
+const EV_LABELS = {checkout:'רכישה',login:'כניסה',tool_run:'הרצת כלי',subscription_update:'עדכון מנוי'};
+const TOOL_LABELS = {credit_tool:'ניתוח אשראי',payslip_tool:'ניתוח תלוש',pension_tool:'ניתוח פנסיה'};
+
+// ── Auth ────────────────────────
+function h(p){return btoa(encodeURIComponent(p))}
+function doLogin(){
+  const p=document.getElementById('adminPwd').value;
+  const s=localStorage.getItem('scout_admin_pwd')||h(DEFAULT_PWD);
+  if(h(p)===s){sessionStorage.setItem('scout_admin','1');show()}
+  else{document.getElementById('loginErr').style.display='block'}
+}
+function logout(){sessionStorage.removeItem('scout_admin');location.reload()}
+function show(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='flex';
+  loadSettings();loadAll();
+}
+
+// ── Tab ─────────────────────────
+function go(name){
+  const tabs=['stats','users','payments','settings'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ── Airtable ────────────────────
+function getAT(){const c=JSON.parse(localStorage.getItem('scout_admin_at')||'{}');return{key:c.key||'',base:c.base||'',table:c.table||'Scout Events'}}
+
+async function atFetch(filter=''){
+  const{key,base,table}=getAT();
+  if(!key||!base)return[];
+  let url=`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}?pageSize=100`;
+  if(filter)url+='&filterByFormula='+encodeURIComponent(filter);
+  url+='&sort[0][field]=created_at&sort[0][direction]=desc';
+  try{
+    const r=await fetch(url,{headers:{Authorization:'Bearer '+key}});
+    if(!r.ok)return[];
+    return(await r.json()).records||[];
+  }catch{return[]}
+}
+
+async function atPatch(id,fields){
+  const{key,base,table}=getAT();
+  await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}/${id}`,{
+    method:'PATCH',
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({fields})
+  });
+}
+
+async function atCreate(fields){
+  const{key,base,table}=getAT();
+  const r=await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`,{
+    method:'POST',
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({fields})
+  });
+  return r.ok;
+}
+
+// ── Load all ────────────────────
+let ALL=[];
+let _payFilter='all';
+
+async function loadAll(){
+  const btn=document.querySelector('.icon-btn');
+  if(btn)btn.innerHTML='<span class="spin"></span> טוען...';
+  ALL=await atFetch();
+  renderStats();renderActivity();renderUsers();renderPayments(_payFilter);
+  document.getElementById('syncTime').textContent='עודכן: '+new Date().toLocaleTimeString('he-IL');
+  if(btn)btn.innerHTML='<i class="ti ti-refresh"></i> רענן';
+}
+
+// ── Stats ───────────────────────
+function renderStats(){
+  const co=ALL.filter(r=>r.fields.event==='checkout');
+  const emails=[...new Set(ALL.map(r=>r.fields.email).filter(Boolean))];
+  const active=co.filter(r=>r.fields.plan_status==='active');
+  const pending=co.filter(r=>!r.fields.plan_status||r.fields.plan_status==='pending_payment');
+  const rev=active.reduce((s,r)=>s+(PLAN_PRICES[r.fields.plan]||0),0);
+  document.getElementById('sTotal').textContent=emails.length;
+  document.getElementById('sPaid').textContent=active.length;
+  document.getElementById('sRevenue').textContent=rev.toLocaleString();
+  document.getElementById('sPending').textContent=pending.length;
+}
+
+// ── Activity ────────────────────
+function renderActivity(){
+  const html=ALL.slice(0,20).map(r=>{
+    const ev=r.fields.event||'';
+    const em=r.fields.email||'—';
+    const nm=r.fields.name?` (${r.fields.name})`:'';
+    let desc=`<strong>${em}</strong>${nm} — ${EV_LABELS[ev]||ev}`;
+    if(ev==='tool_run')desc+=` · ${TOOL_LABELS[r.fields.tool]||r.fields.tool||''}`;
+    if(ev==='checkout')desc+=` · ${PLAN_LABELS[r.fields.plan]||r.fields.plan||''} ₪${r.fields.amount||''}`;
+    const raw=r.fields.created_at||r.fields.purchased_at||r.fields.ran_at||r.fields.updated_at||'';
+    const t=raw?new Date(raw).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+    return`<div class="act-item"><div class="act-dot" style="background:${EV_COLORS[ev]||'#8aaac8'}"></div><div><div class="act-text">${desc}</div><div class="act-time">${t}</div></div></div>`;
+  }).join('');
+  document.getElementById('actList').innerHTML=html||'<div class="act-item"><div class="act-dot" style="background:var(--muted)"></div><div class="act-text">אין נתונים — הגדר Airtable בהגדרות</div></div>';
+}
+
+// ── Users ───────────────────────
+let _userSearch='';
+function renderUsers(search=_userSearch){
+  _userSearch=search;
+  const co=ALL.filter(r=>r.fields.event==='checkout');
+  const byEmail={};
+  co.forEach(r=>{
+    const em=r.fields.email;if(!em)return;
+    if(!byEmail[em]||new Date(r.fields.purchased_at||0)>new Date(byEmail[em].f.purchased_at||0))
+      byEmail[em]={id:r.id,f:r.fields};
+  });
+  const runs={};
+  ALL.filter(r=>r.fields.event==='tool_run').forEach(r=>{if(r.fields.email)runs[r.fields.email]=(runs[r.fields.email]||0)+1});
+
+  const rows=Object.entries(byEmail)
+    .filter(([em])=>!search||em.includes(search))
+    .map(([email,{id,f}])=>{
+      const st=f.plan_status||'pending_payment';
+      const badge=statusBadge(st);
+      const date=f.purchased_at?new Date(f.purchased_at).toLocaleDateString('he-IL'):'—';
+      const isBlocked=st==='blocked';
+      return`<tr id="u-${id}">
+        <td><span style="font-family:monospace;font-size:12px">${email}</span></td>
+        <td style="color:var(--muted)">${f.name||'—'}</td>
+        <td>${f.plan?`<span class="badge bm">${PLAN_LABELS[f.plan]||f.plan}</span>`:'—'}</td>
+        <td>${badge}</td>
+        <td style="color:var(--muted);font-size:12px">${date}</td>
+        <td style="color:var(--muted)">${runs[email]||0}</td>
+        <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+          <select class="search-box" style="width:auto;padding:4px 8px;font-size:12px" onchange="changePlan('${id}',this.value)">
+            <option value="">שנה מסלול...</option>
+            <option value="single">מחלקה אחת</option>
+            <option value="duo">שתי מחלקות</option>
+            <option value="all">חבילה מלאה</option>
+          </select>
+          ${isBlocked
+            ?`<button class="ab ab-green" onclick="setStatus('${id}','active')"><i class="ti ti-lock-open"></i> בטל חסימה</button>`
+            :`<button class="ab ab-red" onclick="blockUser('${id}','${email}')"><i class="ti ti-ban"></i> חסום</button>`
+          }
+        </div></td>
+      </tr>`;
+    }).join('');
+  document.getElementById('usersBody').innerHTML=rows||'<tr><td colspan="7" class="empty-row" style="text-align:center;padding:32px;color:var(--muted)">לא נמצאו משתמשים</td></tr>';
+}
+function filterUsers(v){renderUsers(v)}
+
+const PLAN_SECRET='scout_plan_2026';
+function linkHash(str){let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}return Math.abs(h).toString(36)}
+
+async function changePlan(id,plan){
+  if(!plan)return;
+  const rec=ALL.find(r=>r.id===id);
+  const email=rec?.fields?.email||'';
+  await atPatch(id,{plan,plan_label:PLAN_LABELS[plan],plan_status:'active'});
+  await loadAll();
+  if(email){showPlanLink(email,plan)}
+}
+
+function showPlanLink(email,plan){
+  const exp=Date.now()+(7*24*60*60*1000); // 7 days
+  const token=linkHash(email+plan+exp+PLAN_SECRET);
+  const base=location.hostname==='localhost'?location.origin:'https://scout.auditera.co';
+  const url=`${base}/update-plan.html?e=${encodeURIComponent(email)}&p=${plan}&t=${token}&x=${exp}`;
+  document.getElementById('planLinkText').textContent=url;
+  document.getElementById('planLinkModal').classList.add('open');
+}
+
+function copyLink(){
+  const text=document.getElementById('planLinkText').textContent;
+  navigator.clipboard.writeText(text).then(()=>flash('ok_link'));
+}
+
+async function blockUser(id,email){
+  if(!confirm(`לחסום את ${email}?`))return;
+  await atPatch(id,{plan_status:'blocked'});
+  await loadAll();
+}
+
+async function setStatus(id,status){
+  await atPatch(id,{plan_status:status});
+  await loadAll();
+}
+
+// ── Payments ────────────────────
+function filterPay(f,el){
+  _payFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderPayments(f);
+}
+
+function renderPayments(filter=_payFilter){
+  const co=ALL.filter(r=>r.fields.event==='checkout');
+  const rows=(filter==='all'?co:co.filter(r=>(r.fields.plan_status||'pending_payment')===filter))
+    .map(r=>{
+      const f=r.fields;
+      const st=f.plan_status||'pending_payment';
+      const badge=statusBadge(st);
+      const date=f.purchased_at?new Date(f.purchased_at).toLocaleDateString('he-IL'):'—';
+      const actions=st==='pending_payment'
+        ?`<button class="ab ab-green" onclick="approve('${r.id}')"><i class="ti ti-check"></i> אשר</button>
+           <button class="ab ab-red" onclick="setStatus('${r.id}','rejected')"><i class="ti ti-x"></i> דחה</button>`
+        :st==='blocked'
+        ?`<button class="ab ab-green" onclick="setStatus('${r.id}','active')"><i class="ti ti-lock-open"></i> בטל חסימה</button>`
+        :`<span style="font-size:11.5px;color:var(--muted)">טופל</span>`;
+      return`<tr>
+        <td><span style="font-family:monospace;font-size:12px">${f.email||'—'}</span></td>
+        <td style="color:var(--muted)">${f.name||'—'}</td>
+        <td>${f.plan?`<span class="badge bm">${PLAN_LABELS[f.plan]||f.plan}</span>`:'—'}</td>
+        <td style="color:var(--mint);font-weight:800">${f.amount||'—'} ₪</td>
+        <td style="color:var(--muted)">${METHOD_LABELS[f.payment_method]||f.payment_method||'—'}</td>
+        <td style="color:var(--muted);font-size:12px">${date}</td>
+        <td>${badge}</td>
+        <td><div style="display:flex;gap:5px">${actions}</div></td>
+      </tr>`;
+    }).join('');
+  document.getElementById('payBody').innerHTML=rows||`<tr><td colspan="8" class="empty-row" style="text-align:center;padding:32px;color:var(--muted)">אין רשומות</td></tr>`;
+}
+
+async function approve(id){
+  await atPatch(id,{plan_status:'active'});
+  await loadAll();
+}
+
+function statusBadge(s){
+  const m={active:'<span class="badge bg">פעיל</span>',pending_payment:'<span class="badge by">ממתין</span>',rejected:'<span class="badge br">נדחה</span>',blocked:'<span class="badge bd">חסום</span>'};
+  return m[s]||`<span class="badge bb">${s}</span>`;
+}
+
+// ── Add User ────────────────────
+function openAddUser(){document.getElementById('addUserModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+async function addUser(){
+  const email=document.getElementById('mu_email').value.trim();
+  const name=document.getElementById('mu_name').value.trim();
+  const plan=document.getElementById('mu_plan').value;
+  const status=document.getElementById('mu_status').value;
+  if(!email){alert('אימייל חובה');return}
+  const ok=await atCreate({
+    event:'checkout',email,name,plan,
+    plan_label:PLAN_LABELS[plan],
+    amount:PLAN_PRICES[plan],
+    payment_method:'manual',
+    plan_status:status,
+    purchased_at:new Date().toISOString()
+  });
+  if(ok){closeModal('addUserModal');await loadAll()}
+  else{alert('שגיאה ביצירת רשומה')}
+}
+
+// ── Settings ────────────────────
+function loadSettings(){
+  const p=JSON.parse(localStorage.getItem('scout_payment_config')||'{}');
+  document.getElementById('s_bName').value=p.bankName||'';
+  document.getElementById('s_bBranch').value=p.bankBranch||'';
+  document.getElementById('s_bAcct').value=p.bankAccount||'';
+  document.getElementById('s_bHolder').value=p.bankHolder||'';
+  document.getElementById('s_bit').value=p.bitPhone||'';
+  document.getElementById('s_pb').value=p.pbPhone||'';
+  document.getElementById('s_email').value=p.supportEmail||'support@auditera.co';
+  const at=JSON.parse(localStorage.getItem('scout_admin_at')||'{}');
+  document.getElementById('s_atKey').value=at.key||'';
+  document.getElementById('s_atBase').value=at.base||'';
+  document.getElementById('s_atTable').value=at.table||'Scout Events';
+}
+
+function savePay(){
+  const cfg={
+    bankName:document.getElementById('s_bName').value.trim(),
+    bankBranch:document.getElementById('s_bBranch').value.trim(),
+    bankAccount:document.getElementById('s_bAcct').value.trim(),
+    bankHolder:document.getElementById('s_bHolder').value.trim(),
+    bitPhone:document.getElementById('s_bit').value.trim(),
+    pbPhone:document.getElementById('s_pb').value.trim(),
+    supportEmail:document.getElementById('s_email').value.trim()
+  };
+  localStorage.setItem('scout_payment_config',JSON.stringify(cfg));
+  flash('ok_pay');
+}
+
+function saveAT(){
+  const cfg={
+    key:document.getElementById('s_atKey').value.trim(),
+    base:document.getElementById('s_atBase').value.trim(),
+    table:document.getElementById('s_atTable').value.trim()||'Scout Events'
+  };
+  localStorage.setItem('scout_admin_at',JSON.stringify(cfg));
+  flash('ok_at');
+  loadAll();
+}
+
+function changePwd(){
+  const cur=document.getElementById('p_cur').value;
+  const nw=document.getElementById('p_new').value;
+  const con=document.getElementById('p_con').value;
+  const stored=localStorage.getItem('scout_admin_pwd')||h(DEFAULT_PWD);
+  const err=document.getElementById('err_pwd');
+  err.style.display='none';
+  if(h(cur)!==stored){err.textContent='סיסמה נוכחית שגויה';err.style.display='block';return}
+  if(nw.length<6){err.textContent='לפחות 6 תווים';err.style.display='block';return}
+  if(nw!==con){err.textContent='הסיסמאות אינן תואמות';err.style.display='block';return}
+  localStorage.setItem('scout_admin_pwd',h(nw));
+  ['p_cur','p_new','p_con'].forEach(id=>document.getElementById(id).value='');
+  flash('ok_pwd');
+}
+
+function flash(id){
+  const el=document.getElementById(id);
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',2500);
+}
+
+// ── Init ─────────────────────────
+document.getElementById('adminPwd').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('addUserModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('addUserModal')});
+if(sessionStorage.getItem('scout_admin')==='1')show();
+</script>
+
+<!-- ── PLAN LINK MODAL ── -->
+<div class="modal-overlay" id="planLinkModal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-link"></i> קישור עדכון מסלול</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6">
+      שלח ללקוח את הקישור הבא. לחיצה עליו תעדכן אוטומטית את הגישה שלו למסלול החדש.
+    </p>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:16px;word-break:break-all;font-size:12px;font-family:monospace;direction:ltr;text-align:left;color:var(--mint)" id="planLinkText"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('planLinkModal')">סגור</button>
+      <button class="btn-primary" onclick="copyLink()"><i class="ti ti-copy"></i> העתק קישור</button>
+    </div>
+    <div class="flash" id="ok_link" style="text-align:center;margin-top:8px"><i class="ti ti-check"></i> הועתק!</div>
+  </div>
+</div>
+
+</body>
+</html>

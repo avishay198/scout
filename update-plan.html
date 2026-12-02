@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עדכון מנוי — Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--card:#111724;--text:#dde8f5;--muted:#8aaac8;--mint:#00c4a7;--border:rgba(255,255,255,0.09);--red:#ef4444;--green:#10b981}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:40px 36px;width:100%;max-width:400px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px}
+.icon.ok{background:rgba(0,196,167,.12);color:var(--mint)}
+.icon.err{background:rgba(239,68,68,.1);color:var(--red)}
+.title{font-size:22px;font-weight:900;margin-bottom:8px}
+.sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.plan-box{background:var(--bg);border:1.5px solid rgba(0,196,167,.3);border-radius:12px;padding:16px;margin-bottom:24px}
+.plan-name{font-size:18px;font-weight:900;color:var(--mint)}
+.plan-price{font-size:13px;color:var(--muted);margin-top:3px}
+.btn{display:block;width:100%;padding:14px;background:var(--mint);color:#07090f;border:none;border-radius:11px;font-size:15px;font-weight:900;font-family:Heebo,sans-serif;cursor:pointer;text-decoration:none;transition:.18s}
+.btn:hover{background:#00e5c5}
+.btn.gray{background:rgba(255,255,255,.07);color:var(--muted);margin-top:10px}
+.spinner{display:inline-block;width:36px;height:36px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--mint);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="spinner"></div>
+  <div class="title" style="color:var(--muted)">מאמת קישור...</div>
+</div>
+
+<script>
+const PLAN_LABELS = {single:'מחלקה אחת',duo:'שתי מחלקות',all:'חבילה מלאה'};
+const PLAN_PRICES = {single:'₪29/חודש',duo:'₪49/חודש',all:'₪69/חודש'};
+const PLAN_TOOLS  = {single:1,duo:2,all:99};
+
+function simpleHash(str){
+  let h=0;
+  for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}
+  return Math.abs(h).toString(36);
+}
+
+function ok(email,plan){
+  const card=document.getElementById('card');
+  card.innerHTML=`
+    <div class="icon ok">✓</div>
+    <div class="title">המנוי עודכן!</div>
+    <div class="sub">הגישה שלך עודכנה בהצלחה</div>
+    <div class="plan-box">
+      <div class="plan-name">${PLAN_LABELS[plan]||plan}</div>
+      <div class="plan-price">${PLAN_PRICES[plan]||''}</div>
+    </div>
+    <a class="btn" href="dashboard.html">כניסה לדשבורד</a>
+  `;
+}
+
+function fail(msg){
+  const card=document.getElementById('card');
+  card.innerHTML=`
+    <div class="icon err">✕</div>
+    <div class="title">קישור לא תקין</div>
+    <div class="sub">${msg||'הקישור פג תוקף או שגוי'}</div>
+    <a class="btn gray" href="index.html">חזרה לדף הבית</a>
+  `;
+}
+
+(function(){
+  const p=new URLSearchParams(location.search);
+  const email=p.get('e');
+  const plan=p.get('p');
+  const token=p.get('t');
+  const exp=p.get('x');  // expiry timestamp
+
+  if(!email||!plan||!token){return fail('פרמטרים חסרים')}
+  if(exp&&Date.now()>parseInt(exp)){return fail('הקישור פג תוקף')}
+
+  // verify token = hash(email+plan+exp+secret)
+  const SECRET='scout_plan_2026';
+  const expected=simpleHash(email+plan+(exp||'')+SECRET);
+  if(token!==expected){return fail('חתימה לא תואמת')}
+
+  // find user in localStorage
+  const users=JSON.parse(localStorage.getItem('scout_users_v1')||'{}');
+  if(!users[email]){return fail('משתמש לא נמצא במכשיר זה')}
+
+  // update plan
+  users[email].plan=plan;
+  users[email].plan_label=PLAN_LABELS[plan]||plan;
+  users[email].plan_updated=new Date().toISOString();
+  localStorage.setItem('scout_users_v1',JSON.stringify(users));
+
+  // update session too if this user is logged in
+  const sess=JSON.parse(sessionStorage.getItem('scout_session')||'{}');
+  if(sess.email===email){
+    sess.plan=plan;
+    sess.plan_label=PLAN_LABELS[plan]||plan;
+    sessionStorage.setItem('scout_session',JSON.stringify(sess));
+  }
+
+  ok(email,plan);
+})();
+</script>
+</body>
+</html>
