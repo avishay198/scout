@@ -689,8 +689,8 @@ function calculate(){
 
   // Bituach Leumi pension estimate (2026 rates)
   // Full BL pension requires 144 qualifying months; prorated by years worked
-  const BL_FULL_PENSION = 6900; // ₪ per month (2026 estimate, full entitlement)
-  const BL_MIN_PENSION = 1770;  // minimum
+  const BL_FULL_PENSION = 5500; // ₪ per month — קצבה מקסימלית כולל השלמת הכנסה (יחיד, 2026)
+  const BL_MIN_PENSION = 1838;  // קצבת זקנה בסיסית 2026 (יחיד, זכאות מלאה)
   const yearsWorked = retire - age; // approximate
   const blQualifyFraction = Math.min(1, yearsWorked / 36); // full at 36 years
   const blPension = Math.round(BL_MIN_PENSION + (BL_FULL_PENSION - BL_MIN_PENSION) * blQualifyFraction);
