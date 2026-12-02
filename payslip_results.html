@@ -253,6 +253,10 @@ body{font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);colo
 .btn-dl{background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:9px 24px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .15s;white-space:nowrap}
 .btn-dl:hover{opacity:.88;transform:scale(1.02)}
 .btn-dl:active{transform:scale(.98)}
+.includes-list{display:flex;flex-direction:column;gap:1px}
+.includes-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.includes-row:last-child{border-bottom:none}
+.includes-check{width:20px;height:20px;background:rgba(0,196,167,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:var(--mint)}
 
 </style>
 
@@ -530,31 +534,12 @@ nav.nav .ham {
 
   <!-- Tab: Download -->
   <div class="tab-content" id="tab-download">
-    <div class="card">
-      <div class="ch"><span class="ct"><i class="ti ti-download"></i> הורדת דוח</span></div>
-      <div class="cb">
-        <div class="download-grid">
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-text" style="color:var(--mint)"></i></div>
-            <div class="download-format">CSV</div>
-            <div class="download-desc">פורמט אוניברסלי — כל שדות התלוש בעמודות מסודרות, מוכן לכל גיליון אלקטרוני.</div>
-            <button class="btn-dl" onclick="dlPayslipCSV()">הורד CSV</button>
-          </div>
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-spreadsheet" style="color:var(--mint)"></i></div>
-            <div class="download-format">Excel</div>
-            <div class="download-desc">קובץ XLSX מעוצב עם ניתוח מלא, חישובי מס ופנסיה — מוכן להדפסה ולשיתוף.</div>
-            <button class="btn-dl" onclick="dlPayslipExcel()">הורד Excel</button>
-          </div>
-          <div class="download-card">
-            <div class="download-icon"><i class="ti ti-file-description" style="color:var(--mint)"></i></div>
-            <div class="download-format">PDF</div>
-            <div class="download-desc">דוח מסכם עם פירוק ניכויים, חישוב מס מלא וניתוח פנסיה — מושלם לשמירה.</div>
-            <button class="btn-dl" onclick="dlPayslipPDF()">הורד PDF</button>
-          </div>
-        </div>
-      </div>
+    <div class="download-grid">
+      <div class="download-card"><div class="download-icon"><i class="ti ti-file-text" style="font-size:1.8rem;color:var(--mint)"></i></div><div class="download-format">CSV</div><div class="download-desc">פורמט אוניברסלי — כל שדות התלוש בעמודות מסודרות, מוכן לכל גיליון אלקטרוני.</div><button class="btn-dl" onclick="dlPayslipCSV()">הורד CSV</button></div>
+      <div class="download-card"><div class="download-icon"><i class="ti ti-file-spreadsheet" style="font-size:1.8rem;color:var(--mint)"></i></div><div class="download-format">Excel</div><div class="download-desc">קובץ XLSX מעוצב עם ניתוח מלא, חישובי מס ופנסיה — מוכן להדפסה ולשיתוף.</div><button class="btn-dl" onclick="dlPayslipExcel()">הורד Excel</button></div>
+      <div class="download-card"><div class="download-icon"><i class="ti ti-file-description" style="font-size:1.8rem;color:var(--mint)"></i></div><div class="download-format">PDF</div><div class="download-desc">דוח מסכם עם פירוק ניכויים, חישוב מס מלא וניתוח פנסיה — מושלם לשמירה.</div><button class="btn-dl" onclick="dlPayslipPDF()">הורד PDF</button></div>
     </div>
+    <div class="card"><div class="ch"><span class="ct"><i class="ti ti-circle-check" style="margin-left:4px"></i> מה כלול בדוח?</span></div><div class="cb"><div class="includes-list"><div class="includes-row"><div class="includes-check">✓</div>פירוט ברוטו, נטו וסך ניכויים</div><div class="includes-row"><div class="includes-check">✓</div>חישוב מדרגות מס הכנסה</div><div class="includes-row"><div class="includes-check">✓</div>ניתוח ביטוח לאומי ומס בריאות</div><div class="includes-row"><div class="includes-check">✓</div>פנסיה וקרן השתלמות</div><div class="includes-row"><div class="includes-check">✓</div>תחזית שנתית והחזר מס צפוי</div></div></div></div>
   </div>
 </div>
 
