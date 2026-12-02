@@ -74,6 +74,24 @@ body{overflow-x:hidden;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans
 .stat-change.negative{color:#ef4444}
 .stat-change.neutral{color:#8aaccc}
 .stat-card{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.dow-bar{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #1a2235;font-size:13px}
+.dow-bar:last-child{border-bottom:none}
+.dow-bar-track{flex:1;height:7px;background:#1a2235;border-radius:4px;overflow:hidden}
+.dow-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#3b82f6,#60a5fa);transition:width .8s}
+.dow-name{width:70px;font-size:12px;color:#8aaccc;text-align:right}
+.dow-amt{width:70px;font-size:12px;font-weight:700;text-align:left;color:#dde8f5}
+.recurring-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#07090f;border:1px solid #1a2235;border-radius:10px;margin-bottom:8px;gap:12px}
+.recurring-name{font-weight:700;font-size:13px}
+.recurring-meta{font-size:11px;color:#8aaccc;margin-top:2px}
+.recurring-amount{font-size:14px;font-weight:800;color:#3b82f6}
+.budget-input-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1a2235}
+.budget-input-row:last-child{border-bottom:none}
+.budget-input-label{flex:1;font-size:13px}
+.budget-input-field{width:110px;background:#1a2235;border:1px solid #2a3755;border-radius:8px;padding:6px 10px;color:#dde8f5;font-family:inherit;font-size:13px;text-align:left}
+.budget-result-row{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;margin-bottom:8px;font-size:13px}
+.budget-result-row.ok{background:rgba(0,196,167,.06);border:1px solid rgba(0,196,167,.15)}
+.budget-result-row.over{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15)}
+.insight-box{background:#07090f;border:1px solid #1a2235;border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:13px;line-height:1.6;display:flex;align-items:flex-start;gap:10px}
 .health-score-bar{background:#1a2235;border-radius:12px;height:10px;margin:10px 0 6px;overflow:hidden}
 .health-score-fill{height:100%;border-radius:12px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
 .score-label{font-size:11px;color:#8aaccc;display:flex;justify-content:space-between}
@@ -926,6 +944,8 @@ nav.nav .ham {
     <button class="tab-btn" onclick="switchTab('anomalies')"><i class="ti ti-alert-triangle" style="margin-left:4px"></i> חריגות <span class="tab-badge" id="anomalyBadge">0</span></button>
     <button class="tab-btn" onclick="switchTab('subscriptions')"><i class="ti ti-refresh" style="margin-left:4px"></i> מנויים <span class="tab-badge" id="subsBadge">0</span></button>
     <button class="tab-btn" onclick="switchTab('categories')"><i class="ti ti-category" style="margin-left:4px"></i> קטגוריות</button>
+    <button class="tab-btn" onclick="switchTab('patterns')"><i class="ti ti-calendar-week" style="margin-left:4px"></i> דפוסים</button>
+    <button class="tab-btn" onclick="switchTab('recurring')"><i class="ti ti-repeat" style="margin-left:4px"></i> חוזרים</button>
     <button class="tab-btn" onclick="switchTab('download')"><i class="ti ti-download" style="margin-left:4px"></i> הורדה</button>
   </div>
   <div class="tab-content active" id="tab-dashboard">
@@ -1008,6 +1028,42 @@ nav.nav .ham {
     </div></div>
   </div>
   </div>
+  <!-- Tab: Spending Patterns -->
+  <div class="tab-content" id="tab-patterns">
+    <div class="card">
+      <div class="ch"><span class="ct"><i class="ti ti-calendar-week" style="margin-left:4px"></i> הוצאות לפי יום בשבוע</span></div>
+      <div class="cb" id="dayOfWeekContent"><div class="empty-state"><p>טען נתונים לצפייה בדפוסים</p></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="ch"><span class="ct"><i class="ti ti-calendar" style="margin-left:4px"></i> הוצאות לפי יום בחודש</span></div>
+      <div class="cb" id="dayOfMonthContent"><div class="empty-state"><p>טען נתונים לצפייה בדפוסים</p></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="ch"><span class="ct"><i class="ti ti-clock-hour-9" style="margin-left:4px"></i> תובנות הוצאה</span></div>
+      <div class="cb" id="spendingInsightsContent"><div class="empty-state"><p>טען נתונים לצפייה בתובנות</p></div></div>
+    </div>
+  </div>
+
+  <!-- Tab: Recurring Payments -->
+  <div class="tab-content" id="tab-recurring">
+    <div class="card">
+      <div class="ch">
+        <span class="ct"><i class="ti ti-repeat" style="margin-left:4px"></i> תשלומים חוזרים שזוהו</span>
+        <span style="font-size:12px;color:#8aaccc" id="recurringCount"></span>
+      </div>
+      <div class="cb" id="recurringContent"><div class="empty-state"><p>טען נתונים לזיהוי תשלומים חוזרים</p></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="ch"><span class="ct"><i class="ti ti-target" style="margin-left:4px"></i> תקציב vs. בפועל</span></div>
+      <div class="cb" id="budgetVsActualContent">
+        <p style="color:#8aaccc;font-size:13px;margin-bottom:14px">הגדר יעד חודשי לכל קטגוריה כדי לעקוב אחר ביצוע</p>
+        <div id="budgetInputs"></div>
+        <button onclick="renderBudgetVsActual()" style="margin-top:12px;padding:10px 20px;background:var(--navy);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700"><i class="ti ti-check" style="margin-left:4px"></i>עדכן תקציב</button>
+        <div id="budgetResults" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-content" id="tab-download">
     <div class="tab-empty-state" id="tabEmpty-download">
       <div class="tab-empty-icon"><i class="ti ti-download"></i></div>
@@ -1203,6 +1259,7 @@ function detectAnomalies(rows){
 function renderAll(){
   renderStats();renderMoMBadges();renderTrend();renderCashflow();renderMerchants();renderComparison();
   renderAnomalies();renderSubs();renderCategories();renderMonthPills();
+  setTimeout(function(){try{renderPatterns();}catch(e){}try{renderRecurring();}catch(e){}},100);
 }
 
 function renderMoMBadges(){
@@ -1683,9 +1740,174 @@ function getDateRange(){
   return{from:fd(dates[0]),to:fd(dates[dates.length-1])};
 }
 
+function renderPatterns(){
+  const rows=_rows.filter(r=>r.amount<0&&r.date);
+  if(!rows.length){
+    document.getElementById('dayOfWeekContent').innerHTML='<div class="empty-state"><p>אין נתוני תאריך</p></div>';
+    return;
+  }
+  
+  // Day of week (0=Sun, 1=Mon... 6=Sat)
+  const dayLabels=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const dayTotals=[0,0,0,0,0,0,0];
+  const dayCounts=[0,0,0,0,0,0,0];
+  for(const r of rows){
+    const d=new Date(r.date);
+    if(isNaN(d))continue;
+    const dow=d.getDay();
+    dayTotals[dow]+=Math.abs(r.amount);
+    dayCounts[dow]++;
+  }
+  const maxDay=Math.max(...dayTotals,1);
+  let html='';
+  for(let i=0;i<7;i++){
+    const w=Math.round((dayTotals[i]/maxDay)*100);
+    const avg=dayCounts[i]>0?Math.round(dayTotals[i]/dayCounts[i]):0;
+    html+=`<div class="dow-bar"><span class="dow-name">${dayLabels[i]}</span><div class="dow-bar-track"><div class="dow-bar-fill" style="width:${w}%"></div></div><span class="dow-amt">${fmt(dayTotals[i])}</span><span style="font-size:11px;color:#8aaccc;width:60px">${dayCounts[i]} עסקאות</span></div>`;
+  }
+  document.getElementById('dayOfWeekContent').innerHTML=html||'<div class="empty-state"><p>אין נתונים</p></div>';
+  
+  // Day of month analysis
+  const domTotals={};
+  for(const r of rows){
+    const d=new Date(r.date);
+    if(isNaN(d))continue;
+    const dom=d.getDate();
+    if(!domTotals[dom])domTotals[dom]=0;
+    domTotals[dom]+=Math.abs(r.amount);
+  }
+  const maxDom=Math.max(...Object.values(domTotals),1);
+  // Group: 1-7, 8-14, 15-21, 22-31
+  const groups=[
+    {label:'ימים 1-7',days:[1,2,3,4,5,6,7]},
+    {label:'ימים 8-14',days:[8,9,10,11,12,13,14]},
+    {label:'ימים 15-21',days:[15,16,17,18,19,20,21]},
+    {label:'ימים 22-31',days:[22,23,24,25,26,27,28,29,30,31]},
+  ];
+  let domHtml='';
+  for(const g of groups){
+    const total=g.days.reduce((s,d)=>s+(domTotals[d]||0),0);
+    const w=Math.round((total/maxDom/g.days.length)*100*g.days.length);
+    domHtml+=`<div class="dow-bar"><span class="dow-name" style="width:80px">${g.label}</span><div class="dow-bar-track"><div class="dow-bar-fill" style="width:${Math.min(100,w)}%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span class="dow-amt">${fmt(total)}</span></div>`;
+  }
+  document.getElementById('dayOfMonthContent').innerHTML=domHtml||'<div class="empty-state"><p>אין נתונים</p></div>';
+  
+  // Spending insights
+  const topDay=dayTotals.indexOf(Math.max(...dayTotals));
+  const lowDay=dayTotals.indexOf(Math.min(...dayTotals.filter(v=>v>0)));
+  const weekdayTotal=dayTotals.slice(0,5).reduce((s,v)=>s+v,0);
+  const weekendTotal=dayTotals[5]+dayTotals[6];
+  const insights=[];
+  if(dayTotals[topDay]>0)insights.push({icon:'ti-trending-up',color:'#f87171',text:'יום ההוצאה הגבוה ביותר: <strong>'+dayLabels[topDay]+'</strong> ('+fmt(dayTotals[topDay])+')'});
+  if(weekendTotal>weekdayTotal*0.6)insights.push({icon:'ti-sun',color:'#fbbf24',text:'הוצאות סוף שבוע גבוהות יחסית — '+fmt(weekendTotal)+' ('+Math.round((weekendTotal/(weekdayTotal+weekendTotal))*100)+'% מהסך)'});
+  else insights.push({icon:'ti-moon',color:'#60a5fa',text:'רוב ההוצאות בימי חול — '+fmt(weekdayTotal)+' ('+Math.round((weekdayTotal/(weekdayTotal+weekendTotal))*100)+'%)'});
+  
+  // Check if expenses spike at start/end of month
+  const startTotal=([1,2,3,4,5]).reduce((s,d)=>s+(domTotals[d]||0),0);
+  const endTotal=([26,27,28,29,30,31]).reduce((s,d)=>s+(domTotals[d]||0),0);
+  if(startTotal>endTotal*1.5)insights.push({icon:'ti-calendar-event',color:'#fbbf24',text:'הוצאות גבוהות בתחילת החודש (ימים 1-5) — בדוק חשבונות/שכירות'});
+  
+  document.getElementById('spendingInsightsContent').innerHTML=insights.map(i=>`<div class="insight-box"><i class="ti ${i.icon}" style="color:${i.color};font-size:18px;margin-top:1px"></i><span>${i.text}</span></div>`).join('');
+}
+
+let _budgetTargets={};
+function renderRecurring(){
+  const rows=_rows.filter(r=>r.amount<0);
+  
+  // Detect recurring: same merchant appearing 2+ times with similar amounts
+  const merchantMap={};
+  for(const r of rows){
+    const key=r.desc.trim().toLowerCase();
+    if(!merchantMap[key])merchantMap[key]={name:r.desc,amounts:[],months:new Set(),count:0};
+    merchantMap[key].amounts.push(Math.abs(r.amount));
+    if(r.month)merchantMap[key].months.add(r.month);
+    merchantMap[key].count++;
+  }
+  
+  const recurring=[];
+  for(const[key,m] of Object.entries(merchantMap)){
+    if(m.months.size<2)continue; // must appear in multiple months
+    const avg=m.amounts.reduce((s,v)=>s+v,0)/m.amounts.length;
+    const variance=m.amounts.reduce((s,v)=>s+Math.abs(v-avg),0)/m.amounts.length;
+    const isConsistent=variance<avg*0.3; // <30% variance
+    if(isConsistent&&avg>50){ // meaningful amount
+      // Check if it's already in _subs
+      const inSubs=_subs.some(s=>s.name.toLowerCase()===key||m.name.toLowerCase().includes(s.name.toLowerCase().slice(0,5)));
+      recurring.push({name:m.name,avg,months:m.months.size,count:m.count,isKnown:inSubs});
+    }
+  }
+  recurring.sort((a,b)=>b.avg-a.avg);
+  
+  document.getElementById('recurringCount').textContent=recurring.length+' תשלומים שזוהו';
+  
+  const el=document.getElementById('recurringContent');
+  if(!recurring.length){el.innerHTML='<div class="empty-state"><p>לא זוהו תשלומים חוזרים</p></div>';return;}
+  el.innerHTML=recurring.map(r=>`<div class="recurring-row">
+    <div>
+      <div class="recurring-name">${r.name}</div>
+      <div class="recurring-meta">${r.months} חודשים · ${r.count} עסקאות${r.isKnown?' · <span style="color:#00c4a7">זוהה כמנוי</span>':' · <span style="color:#fbbf24">חוזר לא מוגדר</span>'}</div>
+    </div>
+    <div class="recurring-amount">~${fmt(r.avg)}</div>
+  </div>`).join('');
+  
+  // Budget vs actual setup
+  const categories=[...new Set(_rows.filter(r=>r.amount<0).map(r=>r.category))].sort();
+  const sel=document.getElementById('monthPills') ? [...document.querySelectorAll('.month-pill.active')][0]?.dataset?.month||'all' : 'all';
+  const rows2=sel==='all'?_rows:_rows.filter(r=>r.month===sel);
+  const catActuals={};
+  for(const r of rows2){if(r.amount>=0)continue;if(!catActuals[r.category])catActuals[r.category]=0;catActuals[r.category]+=Math.abs(r.amount);}
+  
+  const inputsEl=document.getElementById('budgetInputs');
+  if(inputsEl){
+    inputsEl.innerHTML='<div style="font-size:12px;color:#8aaccc;margin-bottom:12px">הגדר יעד חודשי לכל קטגוריה (השאר ריק להחרגה)</div>'+
+      categories.map(cat=>`<div class="budget-input-row"><span class="budget-input-label">${cat}</span><input class="budget-input-field" type="number" id="bgt_${cat.replace(/[^a-zA-Zא-ת]/g,'_')}" placeholder="יעד ₪" value="${_budgetTargets[cat]||''}"><span style="font-size:12px;color:#8aaccc;width:80px">בפועל: ${fmt(catActuals[cat]||0)}</span></div>`).join('');
+    _catList=categories;
+    _catActuals=catActuals;
+  }
+}
+
+let _catList=[],_catActuals={};
+function renderBudgetVsActual(){
+  // Save targets
+  for(const cat of _catList){
+    const id='bgt_'+cat.replace(/[^a-zA-Zא-ת]/g,'_');
+    const val=parseFloat(document.getElementById(id)?.value)||0;
+    if(val>0)_budgetTargets[cat]=val;
+  }
+  
+  const el=document.getElementById('budgetResults');
+  const entries=Object.entries(_budgetTargets);
+  if(!entries.length){el.innerHTML='<p style="color:#8aaccc;font-size:13px">הגדר יעדים למעלה ולחץ עדכון</p>';return;}
+  
+  let totalBudget=0,totalActual=0;
+  let html='';
+  for(const[cat,budget] of entries){
+    const actual=_catActuals[cat]||0;
+    const diff=actual-budget;
+    const pct=budget>0?Math.round((actual/budget)*100):0;
+    const over=actual>budget;
+    totalBudget+=budget;totalActual+=actual;
+    const barW=Math.min(100,pct);
+    const barColor=over?'#ef4444':'#00c4a7';
+    html+=`<div class="budget-result-row ${over?'over':'ok'}">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>${cat}</strong><span style="color:${over?'#f87171':'#00c4a7'}">${over?'חריגה':'חיסכון'}: ${fmt(Math.abs(diff))}</span></div>
+        <div style="background:#1a2235;border-radius:4px;height:6px;overflow:hidden"><div style="width:${barW}%;height:100%;background:${barColor};border-radius:4px"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:#8aaccc"><span>בפועל: ${fmt(actual)}</span><span>יעד: ${fmt(budget)}</span><span>${pct}%</span></div>
+      </div>
+    </div>`;
+  }
+  // Summary
+  const totalOver=totalActual>totalBudget;
+  html=`<div style="padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px;font-weight:700;background:rgba(${totalOver?'239,68,68':'0,196,167'},.08);border:1px solid rgba(${totalOver?'239,68,68':'0,196,167'},.2);color:${totalOver?'#f87171':'#00c4a7'}">סה"כ: ${fmt(totalActual)} / ${fmt(totalBudget)} יעד (${Math.round((totalActual/totalBudget)*100)}%)</div>`+html;
+  el.innerHTML=html;
+}
+
 function switchTab(id){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  if(id==='patterns'&&_rows.length)try{renderPatterns();}catch(e){}
+  if(id==='recurring'&&_rows.length)try{renderRecurring();}catch(e){}
   event.currentTarget.classList.add('active');
   document.getElementById('tab-'+id).classList.add('active');
   // Resize charts when switching back to dashboard tab

@@ -762,12 +762,16 @@ function renderTaxTips(){
 
 function renderYearly(){
   const el=document.getElementById('yearlyContent');
+  if(!el||!R.bruto)return;
   const ann=x=>x*12;
-  el.innerHTML='<div class="yearly-grid">'+
+  
+  // Annual grid
+  const pensionTotal=(R.pensionEmp||0)+(R.pensionEmr||0)+(R.pensionSev||0)+(R.studEmp||0)+(R.studEmr||0);
+  let html='<div class="yearly-grid">'+
     '<div class="yearly-card"><div class="label">ברוטו שנתי</div><div class="val">'+fmt(ann(R.bruto))+'</div><div class="sub">'+fmt(R.bruto)+' × 12</div></div>'+
     '<div class="yearly-card"><div class="label">נטו שנתי</div><div class="val">'+fmt(ann(R.neto))+'</div><div class="sub">'+fmt(R.neto)+' × 12</div></div>'+
     '<div class="yearly-card"><div class="label">מס הכנסה שנתי</div><div class="val">'+fmt(ann(R.taxWithheld))+'</div><div class="sub">'+Math.round((R.taxWithheld/R.bruto)*100)+'% מהברוטו</div></div>'+
-    '<div class="yearly-card"><div class="label">חיסכון פנסיוני שנתי</div><div class="val">'+fmt(ann((R.pensionEmp||0)+(R.pensionEmr||0)+(R.pensionSev||0)+(R.studEmp||0)+(R.studEmr||0)))+'</div><div class="sub">כולל הפרשות מעסיק</div></div>'+
+    '<div class="yearly-card"><div class="label">חיסכון פנסיוני שנתי</div><div class="val">'+fmt(ann(pensionTotal))+'</div><div class="sub">כולל הפרשות מעסיק</div></div>'+
     '<div class="yearly-card"><div class="label">עלות שנתית למעסיק</div><div class="val">'+fmt(ann(R.employerCost))+'</div><div class="sub">כולל כל ההפרשות</div></div>'+
     '<div class="yearly-card" style="background:rgba(0,196,167,.08);border-color:rgba(0,196,167,.25)">'+
       '<div class="label" style="color:var(--mint)">ביטוח לאומי שנתי</div>'+
@@ -775,6 +779,59 @@ function renderYearly(){
       '<div class="sub">'+fmt(R.niWithheld)+' × 12</div>'+
     '</div>'+
   '</div>';
+  
+  // Bonus tax simulator
+  html+='<div class="card" style="margin-top:16px"><div class="ch"><span class="ct"><i class="ti ti-gift" style="margin-left:4px"></i> סימולטור בונוס / שכר 13</span></div><div class="cb">';
+  const bonusAmounts=[5000,10000,20000,30000,50000,80000];
+  const annualBruto=R.bruto*12;
+  html+='<p style="color:#8aaccc;font-size:12px;margin-bottom:12px">המס על הבונוס מחושב לפי מדרגת השולי. ברוטו שנתי: '+fmt(annualBruto)+'</p>';
+  html+='<table style="width:100%;border-collapse:collapse"><thead><tr>'+
+    '<th style="text-align:right;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">בונוס</th>'+
+    '<th style="text-align:left;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">מס על הבונוס</th>'+
+    '<th style="text-align:left;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">נטו מתוך הבונוס</th>'+
+    '<th style="text-align:left;padding:6px 8px;font-size:12px;color:#8aaccc;border-bottom:1px solid var(--border)">שיעור מס אפקטיבי</th>'+
+  '</tr></thead><tbody>';
+  for(const bonus of bonusAmounts){
+    const taxBefore=calcTax(annualBruto,R.points||2.25).netTax;
+    const taxAfter=calcTax(annualBruto+bonus,R.points||2.25).netTax;
+    const taxOnBonus=Math.max(0,taxAfter-taxBefore);
+    const netBonus=bonus-taxOnBonus;
+    const effRate=Math.round((taxOnBonus/bonus)*100);
+    html+=`<tr><td style="padding:7px 8px;font-weight:700;border-bottom:1px solid var(--border)">${fmt(bonus)}</td>`+
+      `<td style="padding:7px 8px;color:#f87171;border-bottom:1px solid var(--border)">${fmt(taxOnBonus)}</td>`+
+      `<td style="padding:7px 8px;color:#00c4a7;font-weight:700;border-bottom:1px solid var(--border)">${fmt(netBonus)}</td>`+
+      `<td style="padding:7px 8px;border-bottom:1px solid var(--border)"><span style="background:rgba(239,68,68,.1);color:#f87171;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700">${effRate}%</span></td>`+
+    '</tr>';
+  }
+  html+='</tbody></table></div></div>';
+  
+  // Credit points guide
+  html+='<div class="card" style="margin-top:16px"><div class="ch"><span class="ct"><i class="ti ti-star" style="margin-left:4px"></i> נקודות זיכוי — מדריך</span></div><div class="cb">';
+  const myPoints=R.points||2.25;
+  const myCredit=Math.round(myPoints*CREDIT_POINT);
+  const creditEntitlements=[
+    {title:'תושב ישראל',pts:2.25,desc:'בסיס לכל עובד'},
+    {title:'נשוי/אה (בן/בת זוג לא עובד)',pts:0.5,desc:'כאשר בן/בת הזוג אינם מרוויחים'},
+    {title:'ילד עד גיל 18',pts:'0.5–2',desc:'לפי מין וגיל הילד'},
+    {title:'ילד בחד-הורי',pts:1.0,desc:'נוספות לחד-הוריים'},
+    {title:'תעודת גמר תיכון',pts:0.5,desc:'בגרות'},
+    {title:'תואר ראשון',pts:1.0,desc:'B.A / B.Sc'},
+    {title:'תואר שני',pts:1.25,desc:'M.A / M.Sc'},
+    {title:'עולה חדש (3 שנים ראשונות)',pts:3.0,desc:'מיום עלייה'},
+  ];
+  html+='<p style="color:#8aaccc;font-size:12px;margin-bottom:12px">נקודות זיכוי נוכחיות: <strong style="color:var(--text)">'+myPoints+' נקודות = ₪'+myCredit+' הנחה במס לחודש</strong> (₪'+fmt(myCredit*12)+' לשנה)</p>';
+  html+='<table style="width:100%;border-collapse:collapse"><tbody>';
+  for(const e of creditEntitlements){
+    html+=`<tr><td style="padding:7px 8px;font-weight:600;border-bottom:1px solid var(--border)">${e.title}</td>`+
+      `<td style="padding:7px 8px;border-bottom:1px solid var(--border);color:#818cf8">${e.pts} נקודות</td>`+
+      `<td style="padding:7px 8px;border-bottom:1px solid var(--border);color:#8aaccc;font-size:12px">${e.desc}</td>`+
+    '</tr>';
+  }
+  html+='</tbody></table>';
+  html+='<div style="margin-top:12px;font-size:12px;color:#8aaccc"><i class="ti ti-info-circle" style="margin-left:4px"></i>כל נקודת זיכוי שווה ₪'+CREDIT_POINT+' הנחה במס לחודש. הגש טופס 101 מעודכן למעסיק לניצול מלא.</div>';
+  html+='</div></div>';
+  
+  el.innerHTML=html;
 }
 
 
