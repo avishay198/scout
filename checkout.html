@@ -195,6 +195,19 @@ footer a:hover{color:rgba(255,255,255,.6)}
 }
 body{animation:fi .3s ease}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* === Dept picker === */
+.dept-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dept-pick-opt{position:relative;border:1.5px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:16px 14px 14px;cursor:pointer;transition:all .2s;text-align:center}
+.dept-pick-opt:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.05)}
+.dept-pick-opt.active{border-color:rgba(0,196,167,.45);background:rgba(0,196,167,.07);box-shadow:0 0 20px rgba(0,196,167,.12)}
+.dp-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin:0 auto 10px}
+.dp-name{font-size:13px;font-weight:800;color:var(--text);margin-bottom:3px}
+.dp-sub{font-size:11px;color:var(--muted)}
+.dp-check{position:absolute;top:9px;left:9px;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;transition:.2s}
+.dept-pick-opt.active .dp-check{background:var(--mint);border-color:var(--mint);color:#07090f}
+.dept-pick-opt.disabled{opacity:.35;pointer-events:none}
+@media(max-width:600px){.dept-pick-grid{grid-template-columns:1fr;gap:8px}.dept-pick-opt{display:flex;align-items:center;gap:12px;text-align:right;padding:12px 14px}.dp-icon{width:36px;height:36px;flex-shrink:0;margin:0}.dp-check{position:static;margin-right:auto;order:3}}
 </style>
 </head>
 <body>
@@ -248,9 +261,41 @@ body{animation:fi .3s ease}
 
   </div>
 
-  <!-- STEP 2: PAYMENT METHOD -->
+  <!-- DEPT PICKER (shown for single/duo) -->
+  <div id="deptPickerSection" style="display:none;margin-bottom:20px">
+    <div class="step-header" style="margin-bottom:12px">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">בחר מחלקות</div>
+        <div style="font-size:12px;color:var(--muted)" id="deptPickerHint"></div>
+      </div>
+    </div>
+    <div class="dept-pick-grid" id="deptPickGrid">
+      <div class="dept-pick-opt" id="dp-credit" onclick="toggleDept('credit')">
+        <div class="dp-icon" style="background:rgba(239,68,68,.12);color:#f87171"><i class="ti ti-building-bank"></i></div>
+        <div class="dp-name">ניתוח אשראי</div>
+        <div class="dp-sub">תנועות בנק וכרטיסים</div>
+        <span class="dp-check"><i class="ti ti-check"></i></span>
+      </div>
+      <div class="dept-pick-opt" id="dp-payslip" onclick="toggleDept('payslip')">
+        <div class="dp-icon" style="background:rgba(37,99,235,.12);color:#60a5fa"><i class="ti ti-file-text"></i></div>
+        <div class="dp-name">ניתוח תלושי שכר</div>
+        <div class="dp-sub">שכר, מס והחזרים</div>
+        <span class="dp-check"><i class="ti ti-check"></i></span>
+      </div>
+      <div class="dept-pick-opt" id="dp-pension" onclick="toggleDept('pension')">
+        <div class="dp-icon" style="background:rgba(0,196,167,.12);color:var(--mint)"><i class="ti ti-shield-check"></i></div>
+        <div class="dp-name">ניתוח פנסיה</div>
+        <div class="dp-sub">קרנות פנסיה וביטוח</div>
+        <span class="dp-check"><i class="ti ti-check"></i></span>
+      </div>
+    </div>
+    <div id="deptPickErr" style="display:none;font-size:12px;color:#f87171;text-align:center;margin-top:8px"></div>
+  </div>
+
+  <!-- STEP 2/3: PAYMENT METHOD -->
   <div class="step-header" style="margin-bottom:12px">
-    <div class="step-num">2</div>
+    <div class="step-num" id="payStepNum">2</div>
     <div>
       <div class="step-label">בחר שיטת תשלום</div>
     </div>
@@ -453,6 +498,39 @@ const PLANS = {
 };
 
 let _planKey = null;
+let _selectedDepts = [];
+const DEPT_LIMIT = { single:1, duo:2, all:3 };
+const DEPT_NAMES = { credit:'ניתוח אשראי', payslip:'ניתוח תלושי שכר', pension:'ניתוח פנסיה' };
+
+function toggleDept(id){
+  const limit = DEPT_LIMIT[_planKey]||1;
+  const idx = _selectedDepts.indexOf(id);
+  if(idx >= 0){
+    _selectedDepts.splice(idx,1);
+  } else {
+    if(_selectedDepts.length >= limit){
+      // replace last if single, show hint if duo
+      if(limit === 1){ _selectedDepts = [id]; }
+      else { return; }
+    } else {
+      _selectedDepts.push(id);
+    }
+  }
+  renderDeptPicker();
+}
+
+function renderDeptPicker(){
+  const limit = DEPT_LIMIT[_planKey]||1;
+  ['credit','payslip','pension'].forEach(d=>{
+    const el = document.getElementById('dp-'+d);
+    if(!el) return;
+    const isActive = _selectedDepts.includes(d);
+    const isFull = !isActive && _selectedDepts.length >= limit;
+    el.classList.toggle('active', isActive);
+    el.classList.toggle('disabled', isFull);
+  });
+  document.getElementById('deptPickErr').style.display='none';
+}
 let _planPrice = 0;
 let _method = 'bank';
 
@@ -460,6 +538,7 @@ let _method = 'bank';
 function selectPlan(key) {
   _planKey  = key;
   _planPrice = PLANS[key].price;
+  _selectedDepts = [];
   // highlight cards
   ['single','duo','all'].forEach(k => {
     document.getElementById('plan-'+k).classList.toggle('active', k === key);
@@ -477,6 +556,19 @@ function selectPlan(key) {
   document.getElementById('ctaBank').disabled = false;
   document.getElementById('ctaBit').disabled  = false;
   document.getElementById('ctaPb').disabled   = false;
+  // dept picker
+  const needsPicker = key === 'single' || key === 'duo';
+  const pickerEl = document.getElementById('deptPickerSection');
+  pickerEl.style.display = needsPicker ? 'block' : 'none';
+  if(needsPicker){
+    const limit = DEPT_LIMIT[key];
+    document.getElementById('deptPickerHint').textContent = limit === 1 ? 'בחר מחלקה אחת' : 'בחר עד שתי מחלקות';
+    document.getElementById('payStepNum').textContent = '3';
+    renderDeptPicker();
+  } else {
+    _selectedDepts = ['credit','payslip','pension'];
+    document.getElementById('payStepNum').textContent = '2';
+  }
   // scroll amount into view on mobile
   document.getElementById('amountDisplay').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
@@ -514,6 +606,14 @@ function copyPhone(type) {
 // ── Confirm sent ───────────────────────────
 function markSent(method) {
   if (!_planKey) { alert('בחר מסלול לפני ביצוע התשלום'); return; }
+  if((_planKey==='single'||_planKey==='duo') && _selectedDepts.length < DEPT_LIMIT[_planKey]){
+    const need = DEPT_LIMIT[_planKey];
+    const errEl = document.getElementById('deptPickErr');
+    errEl.textContent = need===1 ? 'יש לבחור מחלקה אחת לפני המשך' : `יש לבחור ${need} מחלקות לפני המשך`;
+    errEl.style.display = 'block';
+    document.getElementById('deptPickerSection').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   const cbMap = { bank:'termsBank', bit:'termsBit', pb:'termsPb' };
   const cb    = document.getElementById(cbMap[method]);
   if (cb && !cb.checked) {
