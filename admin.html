@@ -307,6 +307,15 @@ tr:hover td{background:rgba(255,255,255,.018)}
           <div class="flash" id="ok_pwd"><i class="ti ti-check"></i> סיסמה עודכנה</div>
           <div class="flash" id="err_pwd" style="color:var(--red)"></div>
         </div>
+        <div class="sc">
+          <div class="sc-title"><i class="ti ti-address-book"></i> פרטי צור קשר</div>
+          <div class="f"><label>אימייל תמיכה</label><input id="c_email" placeholder="support@auditera.co" style="direction:ltr"></div>
+          <div class="f"><label>WhatsApp</label><input id="c_whatsapp" placeholder="050-000-0000" style="direction:ltr"></div>
+          <div class="f"><label>שעות פעילות</label><input id="c_hours" placeholder="ימים א׳-ה׳, 09:00–18:00"></div>
+          <div class="f"><label>אימייל עסקי</label><input id="c_bizemail" placeholder="business@auditera.co" style="direction:ltr"></div>
+          <button class="save-btn" onclick="saveContact()"><i class="ti ti-device-floppy"></i> שמור</button>
+          <div class="flash" id="ok_contact"><i class="ti ti-check"></i> נשמר — יופיע בדף צור קשר</div>
+        </div>
       </div>
     </div>
 
@@ -846,6 +855,23 @@ async function addUser(){
 }
 
 // ── Settings ────────────────────
+function loadContact(){
+  const c=JSON.parse(localStorage.getItem('scout_contact_info')||'{}');
+  document.getElementById('c_email').value=c.email||'support@auditera.co';
+  document.getElementById('c_whatsapp').value=c.whatsapp||'050-000-0000';
+  document.getElementById('c_hours').value=c.hours||"ימים א'-ה', 09:00–18:00";
+  document.getElementById('c_bizemail').value=c.bizEmail||'support@auditera.co';
+}
+function saveContact(){
+  const cfg={
+    email:document.getElementById('c_email').value.trim(),
+    whatsapp:document.getElementById('c_whatsapp').value.trim(),
+    hours:document.getElementById('c_hours').value.trim(),
+    bizEmail:document.getElementById('c_bizemail').value.trim()
+  };
+  localStorage.setItem('scout_contact_info',JSON.stringify(cfg));
+  flash('ok_contact');
+}
 function loadSettings(){
   const p=JSON.parse(localStorage.getItem('scout_payment_config')||'{}');
   document.getElementById('s_bName').value=p.bankName||'';
@@ -859,6 +885,7 @@ function loadSettings(){
   document.getElementById('s_atKey').value=at.key||'';
   document.getElementById('s_atBase').value=at.base||'';
   document.getElementById('s_atTable').value=at.table||'Scout Events';
+  loadContact();
 }
 
 function savePay(){
