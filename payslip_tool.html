@@ -11,7 +11,7 @@
 (function(){
   // Allow demo mode via ?demo=1 URL param
   if(new URLSearchParams(location.search).get('demo')==='1'){
-    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo'}));
+    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo',isAdmin:true}));
     history.replaceState({},'',location.pathname);
   }
   var s;
@@ -1049,9 +1049,11 @@ nav.nav .ham {
     <h1 class="tool-hero-title">ניתוח תלוש שכר</h1>
     <p class="tool-hero-sub">הזן נתוני תלוש וקבל פירוק מלא: ברוטו, נטו, ניכויים, חישוב מס, וחזרה על מס ששולם ביתר</p>
   </div>
+  <span id="demoBtnWrap" style="display:none">
   <button class="btn-demo-hero" onclick="loadDemo()">
     <i class="ti ti-player-play"></i> טען דמו מיידי
   </button>
+  </span>
 </div>
 
   <div class="card form-card">
@@ -1976,5 +1978,8 @@ function scoutNotify(tool){
     }
   }catch(e){}
 }
+</script>
+<script>
+try{var _s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');if(_s.isAdmin){var _el=document.getElementById('demoBtnWrap');if(_el)_el.style.display='';}}catch(e){}
 </script>
 </body></html>

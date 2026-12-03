@@ -12,7 +12,7 @@
 (function(){
   // Allow demo mode via ?demo=1 URL param
   if(new URLSearchParams(location.search).get('demo')==='1'){
-    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo'}));
+    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo',isAdmin:true}));
     history.replaceState({},'',location.pathname);
   }
   var s;
@@ -583,7 +583,7 @@ nav.nav .ham {
         </div>
       </div>
       <div class="btn-calc-wrap" style="gap:10px">
-        <button class="btn-calc" style="background:rgba(0,196,167,.12);color:#00c4a7;border:1px solid rgba(0,196,167,.35);box-shadow:none" onclick="loadDemo()"><i class="ti ti-player-play" style="margin-left:6px"></i> טען דמו</button>
+        <span id="demoBtnWrap" style="display:none"><button class="btn-calc" style="background:rgba(0,196,167,.12);color:#00c4a7;border:1px solid rgba(0,196,167,.35);box-shadow:none" onclick="loadDemo()"><i class="ti ti-player-play" style="margin-left:6px"></i> טען דמו</button></span>
         <button class="btn-calc" onclick="calculate()"><i class="ti ti-calculator" style="margin-left:6px"></i> חשב תחזית פנסיה</button>
       </div>
     </div>
@@ -1382,7 +1382,10 @@ function dlPensionPDF(){
     <tr><td>קרן השתלמות מעסיק</td><td>${gv('pStudEmr')}%</td></tr>
   </tbody></table>
   <div class="footer">דוח זה נוצר על ידי Scout · כל הנתונים עובדו מקומית בדפדפן שלך בלבד · scout.auditera.co</div>
-  </body></html>`;
+  <script>
+try{const s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');if(s.isAdmin){const el=document.getElementById('demoBtnWrap');if(el)el.style.display='';}}catch(e){}
+</script>
+</body></html>`;
   dlBlob(html,'text/html','pension-report.html');
 }
 </script>

@@ -10,7 +10,7 @@
 (function(){
   // Allow demo mode via ?demo=1 URL param
   if(new URLSearchParams(location.search).get('demo')==='1'){
-    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo'}));
+    sessionStorage.setItem('scout_session',JSON.stringify({loggedIn:true,plan:'all',name:'Demo',isAdmin:true}));
     history.replaceState({},'',location.pathname);
   }
   var s;
@@ -1077,9 +1077,11 @@ nav.nav .ham {
   </div>
   <div class="tab-content active" id="tab-dashboard">
     <div class="upload-section" id="uploadSection">
+  <span id="demoBtnWrap" style="display:none">
   <button class="btn-demo-hero" onclick="loadDemo()">
     <i class="ti ti-player-play"></i> טען דמו מיידי
   </button>
+  </span>
   <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="event.preventDefault();this.classList.remove('drag-over');if(event.dataTransfer.files[0])handleFile({target:{files:event.dataTransfer.files}})">
     <div class="drop-icon"><i class="ti ti-folder-open" style="font-size:2.5rem;color:var(--mint)"></i></div>
     <h3>גרור קובץ לכאן</h3>
@@ -2346,5 +2348,8 @@ function scoutNotify(tool){
     if(subSaved>prev)localStorage.setItem('scout_saved_'+s.email,Math.round(subSaved));
   }catch(e){}
 }
+</script>
+<script>
+try{var _s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');if(_s.isAdmin){var _el=document.getElementById('demoBtnWrap');if(_el)_el.style.display='';}}catch(e){}
 </script>
 </body></html>
