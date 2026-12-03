@@ -219,6 +219,19 @@ body{animation:pageFadeIn .3s ease}
 .snav-mobile a:hover{background:rgba(0,196,167,0.1);color:#00c4a7}
 .snav-mobile .snav-m-close{position:absolute;top:20px;left:20px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:40px;height:40px;color:#dde8f5;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snav-mobile .snav-m-cta{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;font-weight:800!important;margin-top:8px}
+
+/* CTA tools grid */
+.cta-tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px auto 0;max-width:580px}
+.cta-tool-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:16px 12px;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;transition:.2s}
+.cta-tool-btn i{font-size:20px}
+.cta-tool-credit{background:var(--mint);color:#07090f}
+.cta-tool-payslip{background:#10b981;color:#07090f}
+.cta-tool-pension{background:#f59e0b;color:#07090f}
+.cta-tool-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.25)}
+@media(max-width:600px){
+  .cta-tools-grid{grid-template-columns:1fr;gap:12px;max-width:340px}
+  .cta-tool-btn{padding:17px 20px;font-size:17px}
+}
 </style>
 
 <style id="scout-dark">
@@ -830,7 +843,11 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
     <div class="section-tag">מוכן לגלות?</div>
     <h2>מוכן להתחיל?</h2>
     <p>בחר מחלקה, גרור קובץ, וגלה תוך שניות אם הכסף שמגיע לך — באמת מגיע אליך.</p>
-    <a href="credit.html" class="btn-primary"><i class="ti ti-credit-card"></i>אשראי ועו"ש</a> <a href="payslip.html" class="btn-primary" style="background:#10b981"><i class="ti ti-file-text"></i>תלוש שכר</a> <a href="pension.html" class="btn-primary" style="background:#f59e0b;color:#0f2744"><i class="ti ti-shield-check"></i>פנסיה</a>
+    <div class="cta-tools-grid">
+      <a href="credit.html" class="cta-tool-btn cta-tool-credit"><i class="ti ti-credit-card"></i>אשראי ועו"ש</a>
+      <a href="payslip.html" class="cta-tool-btn cta-tool-payslip"><i class="ti ti-file-text"></i>תלוש שכר</a>
+      <a href="pension.html" class="cta-tool-btn cta-tool-pension"><i class="ti ti-shield-check"></i>פנסיה</a>
+    </div>
     <p style="margin-top:16px;font-size:13px;color:var(--muted)">✓ ללא כרטיס אשראי &nbsp;·&nbsp; ✓ ללא הרשמה &nbsp;·&nbsp; ✓ תוצאות מיידיות</p>
   </div>
 </section>
