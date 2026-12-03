@@ -824,7 +824,8 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 .fields-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .fields-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:900px){.fields-5,.fields-4{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.fields-5,.fields-4,.fields-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.fields-5,.fields-4,.fields-3,.fields-2{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}.form-row-3{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.fields-5,.fields-4,.fields-3,.fields-2,.form-row,.form-row-3{grid-template-columns:1fr}}
 .benchmark-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
 .benchmark-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1a2235;font-size:13px}
 .benchmark-row:last-child{border-bottom:none}
@@ -837,7 +838,7 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 .pension-adequacy.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
 .pension-adequacy.low{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171}
 .bruto-opt{background:rgba(0,196,167,.06);border:1px solid rgba(0,196,167,.2);border-radius:12px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
-.bruto-opt .form-group{flex:1;min-width:200px}
+.bruto-opt .form-group{flex:1;min-width:140px}
 .bruto-hint{font-size:11px;color:var(--muted);line-height:1.65;max-width:320px;padding-top:4px}
 .bruto-hint i{color:var(--mint)}
 .btn-calc-big{width:100%;background:linear-gradient(135deg,#00c4a7,#009e87);color:#07090f;border:none;padding:17px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s,transform .15s;box-shadow:0 4px 24px rgba(0,196,167,.3)}
@@ -1006,6 +1007,13 @@ nav.nav .ham {
 .sf-copy { font-size: 12px !important; color: rgba(255,255,255,0.3) !important; display: flex !important; align-items: center !important; gap: 5px !important; }
 @media (max-width: 600px) {
   .site-footer-inner { flex-direction: column !important; align-items: flex-end !important; gap: 16px !important; }
+}
+
+@media(max-width:600px){
+  .bruto-opt{flex-wrap:wrap}
+  .bruto-opt .form-group{min-width:0;width:100%}
+  input[type=number],input[type=text],select{max-width:100%;box-sizing:border-box}
+  .sample-kpi-row{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 
