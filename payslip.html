@@ -40,13 +40,15 @@ nav,#scoutNav{background:rgba(7,9,15,0.90)!important;backdrop-filter:blur(20px)!
 .snav-chip-nm{font-size:13px;font-weight:600;color:#e8f0fa}
 .snav-btn-out{background:none;border:none;color:rgba(221,232,245,0.5);font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;transition:.15s}
 .snav-btn-out:hover{color:#f87171;background:rgba(248,113,113,0.08)}
-.snav-ham{display:none;background:none;border:none;color:#e8f0fa;font-size:1.4rem;cursor:pointer;padding:6px}
-.snav-mobile{display:none;position:fixed;inset:0;background:rgba(7,9,15,0.98);z-index:200;padding:24px 20px;flex-direction:column;gap:4px}
+.snav-ham{display:none;background:none;border:none;color:#dde8f5;font-size:22px;cursor:pointer;padding:4px;margin-right:auto;align-items:center;justify-content:center}
+@media(max-width:768px){.snav-links,.snav-end{display:none!important}.snav-ham{display:flex!important}}
+.snav-mobile{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,9,15,0.98);backdrop-filter:blur(16px);flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px}
 .snav-mobile.open{display:flex}
-.snav-m-close{background:none;border:none;color:#8aaac8;font-size:1.3rem;cursor:pointer;align-self:flex-end;padding:4px 8px;margin-bottom:12px}
-.snav-mobile a{color:#dde8f5;font-size:1.1rem;font-weight:600;padding:14px 10px;border-bottom:1px solid rgba(255,255,255,0.06)}
-.snav-m-cta{background:var(--mint)!important;color:#07090f!important;border-radius:10px!important;text-align:center;margin-top:12px;border:none!important}
-@media(max-width:768px){.snav-links,.snav-end{display:none}.snav-ham{display:block}}
+.snav-m-close{position:absolute;top:18px;left:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#8aaac8;font-size:18px;cursor:pointer;padding:7px 10px;border-radius:9px;transition:.15s;line-height:1}
+.snav-m-close:hover{color:#dde8f5;background:rgba(255,255,255,.12)}
+.snav-mobile a{display:block;padding:14px 24px;font-size:1rem;font-weight:600;color:#8aaac8;text-decoration:none;border-radius:12px;transition:all .2s;width:100%;text-align:center;max-width:280px}
+.snav-mobile a:hover{background:rgba(0,196,167,0.1);color:#00c4a7}
+.snav-m-cta{background:linear-gradient(135deg,#00c4a7,#009e87)!important;color:#07090f!important;border-radius:12px!important;font-weight:800!important;margin-top:8px}
 
 /* ── DEPT BAR ── */
 .dept-bar{background:rgba(7,9,15,0.6);border-bottom:1px solid rgba(255,255,255,0.07);padding:0 5vw}
