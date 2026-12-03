@@ -227,6 +227,7 @@ input:focus,select:focus{border-color:var(--mint)!important;box-shadow:0 0 0 3px
 .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 @media(max-width:900px){.form-row-4{grid-template-columns:repeat(2,1fr)}.form-row-2{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.form-row-4{grid-template-columns:1fr 1fr}.form-row-2{grid-template-columns:1fr}}
+@media(max-width:420px){.form-row-4,.form-row-2,.form-row{grid-template-columns:1fr}}
 .btn-calc-wrap{display:flex;justify-content:flex-end;margin-top:16px}
 .btn-calc{width:auto;min-width:200px;padding:12px 32px}
 
@@ -284,6 +285,13 @@ input:focus,select:focus{border-color:var(--mint)!important;box-shadow:0 0 0 3px
 .info-row{transition:background .15s}
 .info-row:hover{background:rgba(255,255,255,.02)!important;border-radius:6px!important}
 /* ═══ END ═══ */
+
+@media(max-width:600px){
+  input[type=number],input[type=text],select,.form-input{max-width:100%;box-sizing:border-box;width:100%}
+  .range-row{gap:8px}
+  .two-col{gap:12px}
+  .section-title{font-size:13px}
+}
 </style>
 
 
