@@ -262,7 +262,7 @@ tr:hover td{background:rgba(255,255,255,.018)}
         <div style="overflow-x:auto">
           <table>
             <thead><tr>
-              <th>אימייל</th><th>שם</th><th>מסלול</th><th>סכום</th>
+              <th>אימייל</th><th>שם</th><th>מסלול</th><th>מחלקות</th><th>סכום</th>
               <th>שיטה</th><th>תאריך</th><th>סטטוס</th><th>פעולות</th>
             </tr></thead>
             <tbody id="payBody"><tr><td colspan="8" class="loading-cell"><span class="spin"></span> טוען...</td></tr></tbody>
@@ -788,10 +788,13 @@ function renderPayments(filter=_payFilter){
         :st==='blocked'
         ?`<button class="ab ab-green" onclick="setStatus('${r.id}','active')"><i class="ti ti-lock-open"></i> בטל חסימה</button>`
         :`<span style="font-size:11.5px;color:var(--muted)">טופל</span>`;
+      const depts = f.dept_names || (f.departments ? f.departments.split(',').join(', ') : '');
+      const deptsCell = depts ? `<span style="font-size:11px;color:#8aaac8">${depts}</span>` : (f.plan==='all' ? '<span style="font-size:11px;color:var(--mint)">כל 3</span>' : '<span style="color:var(--muted)">—</span>');
       return`<tr>
         <td><span style="font-family:monospace;font-size:12px">${f.email||'—'}</span></td>
         <td style="color:var(--muted)">${f.name||'—'}</td>
         <td>${f.plan?`<span class="badge bm">${PLAN_LABELS[f.plan]||f.plan}</span>`:'—'}</td>
+        <td>${deptsCell}</td>
         <td style="color:var(--mint);font-weight:800">${f.amount||'—'} ₪</td>
         <td style="color:var(--muted)">${METHOD_LABELS[f.payment_method]||f.payment_method||'—'}</td>
         <td style="color:var(--muted);font-size:12px">${date}</td>
@@ -802,8 +805,8 @@ function renderPayments(filter=_payFilter){
   if(!rows){
     const{key,base}=getAT();
     const msg=(!key||!base)
-      ?'<td colspan="8" style="text-align:center;padding:36px;color:var(--muted)">⚙️ הגדר Airtable בטאב <strong style=\'color:var(--mint)\'>הגדרות</strong> כדי לטעון נתונים</td>'
-      :'<td colspan="8" style="text-align:center;padding:36px;color:var(--muted)">אין רשומות</td>';
+      ?'<td colspan="9" style="text-align:center;padding:36px;color:var(--muted)">⚙️ הגדר Airtable בטאב <strong style=\'color:var(--mint)\'>הגדרות</strong> כדי לטעון נתונים</td>'
+      :'<td colspan="9" style="text-align:center;padding:36px;color:var(--muted)">אין רשומות</td>';
     document.getElementById('payBody').innerHTML=`<tr>${msg}</tr>`;
   } else {
     document.getElementById('payBody').innerHTML=rows;

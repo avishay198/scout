@@ -642,6 +642,7 @@ function markSent(method) {
     sessionStorage.setItem('scout_session', JSON.stringify(sess));
   } catch(e) {}
   // Track event
+  const deptNames = _selectedDepts.map(d=>DEPT_NAMES[d]||d).join(', ');
   fetch('https://scout-tracker.auditera.workers.dev/track', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -651,7 +652,9 @@ function markSent(method) {
       plan_label: PLANS[_planKey].name,
       payment_method: method,
       amount: _planPrice,
-      purchased_at: at
+      purchased_at: at,
+      departments: _selectedDepts.join(','),
+      dept_names: deptNames
     })
   }).catch(() => {});
   // Show success
