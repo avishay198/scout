@@ -298,6 +298,50 @@ input:focus,select:focus{border-color:var(--mint)!important;box-shadow:0 0 0 3px
   .two-col{gap:12px}
   .section-title{font-size:13px}
 }
+
+/* === Performance tab redesign === */
+.perf-kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.perf-kpi-card{border:1px solid var(--border);border-radius:14px;padding:16px 14px;text-align:center;transition:.2s}
+.pkc-icon{font-size:22px;color:var(--mint);display:block;margin-bottom:8px}
+.pkc-val{font-size:19px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.1}
+.pkc-label{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3}
+.pkc-sub{font-size:10px;color:rgba(138,170,200,0.55);margin-top:2px}
+.perf-src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.perf-src-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--sc);border-radius:14px;padding:14px 14px 12px;box-sizing:border-box;min-width:0;transition:.2s}
+.psc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.psc-icon{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--sc) 18%,transparent);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--sc)}
+.psc-pct{font-size:12px;font-weight:800;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent);padding:3px 8px;border-radius:20px}
+.psc-label{font-size:11px;font-weight:600;color:#8aaac8;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psc-amount{font-size:16px;font-weight:900;color:#dde8f5;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.psc-desc{font-size:10px;color:rgba(138,170,200,0.55);margin-bottom:9px}
+.psc-bar{height:3px;background:rgba(255,255,255,.07);border-radius:2px}
+.psc-fill{height:3px;background:var(--sc);border-radius:2px;transition:width .6s ease}
+.perf-eff-note{display:flex;align-items:center;justify-content:center;gap:0;background:rgba(0,196,167,0.06);border:1px solid rgba(0,196,167,0.15);border-radius:12px;padding:14px 10px;margin-top:4px}
+.pen-stat{flex:1;text-align:center;padding:0 8px}
+.pen-val{display:block;font-size:20px;font-weight:900;color:var(--mint);font-variant-numeric:tabular-nums;line-height:1.1}
+.pen-lbl{display:block;font-size:11px;font-weight:700;color:#8aaac8;margin-top:4px}
+.pen-sub{display:block;font-size:10px;color:rgba(138,170,200,0.5);margin-top:2px}
+.pen-divider{width:1px;height:48px;background:rgba(0,196,167,0.2);flex-shrink:0}
+.perf-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+/* Mobile */
+@media(max-width:600px){
+  .perf-kpi-strip{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .perf-kpi-card{padding:11px 8px}
+  .pkc-val{font-size:14px}
+  .pkc-label{font-size:10px}
+  .pkc-icon{font-size:18px;margin-bottom:5px}
+  .perf-src-grid{grid-template-columns:1fr;gap:10px}
+  .perf-eff-note{flex-direction:column;gap:12px;padding:14px}
+  .pen-divider{width:80px;height:1px}
+  .pen-stat{padding:0}
+  .perf-extra-grid{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:420px){
+  .perf-kpi-strip{grid-template-columns:1fr}
+  .perf-kpi-card{padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:right}
+  .pkc-icon{margin-bottom:0;flex-shrink:0}
+  .psc-label{white-space:normal}
+}
 </style>
 
 
@@ -570,15 +614,13 @@ nav.nav .ham {
       </div>
       <div class="tab-content" id="tab-performance">
         <!-- KPI strip -->
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px" id="perfKpis"></div>
-        <!-- Donut + breakdown side by side -->
-        <div class="card">
-          <div class="ch"><span class="ct"><i class="ti ti-bolt" style="margin-left:4px"></i> פירוק מקורות הצבירה</span></div>
+        <div class="perf-kpi-strip" id="perfKpis"></div>
+        <!-- Sources breakdown -->
+        <div class="card perf-sources-card">
+          <div class="ch"><span class="ct"><i class="ti ti-chart-pie-2" style="margin-left:4px"></i> פירוק מקורות הצבירה</span></div>
           <div class="cb">
-            <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
-              <div style="flex:0 0 200px"><canvas id="perfDonut" height="200" style="display:block;width:200px;height:200px"></canvas></div>
-              <div style="flex:1;min-width:200px" id="perfList"></div>
-            </div>
+            <div id="perfSourceCards" class="perf-src-grid"></div>
+            <div id="perfEffNote"></div>
           </div>
         </div>
         <!-- Milestones + fee impact -->
@@ -789,56 +831,47 @@ function renderForecast(proj){
 }
 
 function renderPerformance(proj){
-  const donutCtx = document.getElementById('perfDonut');
-  const listEl   = document.getElementById('perfList');
   const kpisEl   = document.getElementById('perfKpis');
+  const srcCards = document.getElementById('perfSourceCards');
+  const effNote  = document.getElementById('perfEffNote');
   const extraEl  = document.getElementById('perfExtra');
-  if(!donutCtx || !proj.acc || typeof Chart==='undefined') return;
-  if(_perfChart){_perfChart.destroy();}
+  if(!proj.acc) return;
 
   const items=[
-    {label:'הפקדות מצטברות', amount:proj.totalContrib, color:'rgba(37,99,235,0.8)'},
-    {label:'תשואה על ההשקעה', amount:proj.totalReturn,  color:'rgba(0,196,167,0.85)'},
-    {label:'צבירה התחלתית',  amount:proj.acc0,          color:'rgba(139,92,246,0.75)'},
+    {label:'הפקדות מצטברות', amount:proj.totalContrib, color:'rgba(37,99,235,0.85)',  icon:'ti-coins',       desc:'סה״כ הפקדות עובד ומעסיק'},
+    {label:'תשואה על ההשקעה', amount:proj.totalReturn,  color:'rgba(0,196,167,0.9)',   icon:'ti-trending-up', desc:'רווחי השקעה נצברים'},
+    {label:'צבירה התחלתית',  amount:proj.acc0,          color:'rgba(139,92,246,0.85)', icon:'ti-database',    desc:'יתרת פתיחה'},
   ].filter(it=>it.amount>0);
 
-  _perfChart = new Chart(donutCtx,{
-    type:'doughnut',
-    data:{
-      labels: items.map(it=>it.label),
-      datasets:[{data:items.map(it=>Math.round(it.amount)), backgroundColor:items.map(it=>it.color), borderWidth:0, hoverOffset:6}]
-    },
-    options:{
-      cutout:'68%', responsive:false, maintainAspectRatio:false,
-      plugins:{
-        legend:{display:false},
-        tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt(ctx.raw)}}
-      }
-    }
-  });
+  const total = proj.acc || 1;
 
-  // List with pct bar
-  if(listEl){
-    const total=proj.acc||1;
-    listEl.innerHTML=items.map(it=>{
-      const pct=Math.round((it.amount/total)*100);
-      const barColor=it.color;
-      return `<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
-        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-          <span style="color:#8aaac8;font-size:13px">${it.label}</span>
-          <span style="font-weight:700;color:#dde8f5;font-size:13px">${fmt(it.amount)}<span style="color:var(--mint);font-size:11px;margin-right:5px"> ${pct}%</span></span>
+  // Source cards
+  if(srcCards){
+    srcCards.innerHTML = items.map(it=>{
+      const pct = Math.round((it.amount/total)*100);
+      return `<div class="perf-src-card" style="--sc:${it.color}">
+        <div class="psc-top">
+          <div class="psc-icon"><i class="ti ${it.icon}"></i></div>
+          <span class="psc-pct">${pct}%</span>
         </div>
-        <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:2px">
-          <div style="height:4px;width:${pct}%;background:${barColor};border-radius:2px;transition:width .5s"></div>
-        </div>
+        <div class="psc-label">${it.label}</div>
+        <div class="psc-amount">${fmt(it.amount)}</div>
+        <div class="psc-desc">${it.desc}</div>
+        <div class="psc-bar"><div class="psc-fill" style="width:${pct}%"></div></div>
       </div>`;
     }).join('');
+  }
 
-    // Efficiency note
+  // Efficiency note
+  if(effNote){
     const mult=(proj.acc/Math.max(proj.totalContrib,1)).toFixed(1);
-    listEl.innerHTML+=`<div style="margin-top:12px;padding:10px;background:rgba(0,196,167,0.08);border-radius:8px;border:1px solid rgba(0,196,167,0.18);font-size:12px;color:#8aaac8;line-height:1.6">
-      <span style="color:var(--mint);font-weight:700">מכפיל השקעה × ${mult}</span> — על כל ₪1 שהפקדת, תקבל בפרישה ₪${mult}<br>
-      <span style="color:var(--mint);font-weight:700">יחס תשואה/הפקדה: ${Math.round((proj.totalReturn/Math.max(proj.totalContrib,1))*100)}%</span> — חלק מהצבירה שנוצר מתשואה
+    const retRatio=Math.round((proj.totalReturn/Math.max(proj.totalContrib,1))*100);
+    effNote.innerHTML=`<div class="perf-eff-note">
+      <div class="pen-stat"><span class="pen-val">×${mult}</span><span class="pen-lbl">מכפיל השקעה</span><span class="pen-sub">על כל ₪1 שהפקדת</span></div>
+      <div class="pen-divider"></div>
+      <div class="pen-stat"><span class="pen-val">${retRatio}%</span><span class="pen-lbl">יחס תשואה</span><span class="pen-sub">מתוך סך הצבירה</span></div>
+      <div class="pen-divider"></div>
+      <div class="pen-stat"><span class="pen-val">${proj.years}</span><span class="pen-lbl">שנות חיסכון</span><span class="pen-sub">עד גיל פרישה</span></div>
     </div>`;
   }
 
@@ -847,40 +880,38 @@ function renderPerformance(proj){
     const monthlyContrib=proj.totalContrib/(proj.years*12);
     const annualGrowth=Math.pow(proj.acc/Math.max((proj.acc0||0)+proj.totalContrib,1),1/Math.max(proj.years,1))-1;
     const kpis=[
-      {icon:'ti-coins',label:'הפקדה חודשית ממוצעת',val:fmt(monthlyContrib),sub:'עובד + מעסיק'},
-      {icon:'ti-chart-line',label:'צמיחה שנתית ממוצעת',val:(annualGrowth*100).toFixed(1)+'%',sub:'אחרי דמי ניהול'},
-      {icon:'ti-calendar-stats',label:'שנות חיסכון',val:proj.years+' שנים',sub:'עד גיל פרישה'},
+      {icon:'ti-coins',label:'הפקדה חודשית ממוצעת',val:fmt(monthlyContrib),sub:'עובד + מעסיק',color:'rgba(37,99,235,0.15)'},
+      {icon:'ti-chart-line',label:'צמיחה שנתית ממוצעת',val:(annualGrowth*100).toFixed(1)+'%',sub:'אחרי דמי ניהול',color:'rgba(0,196,167,0.12)'},
+      {icon:'ti-trophy',label:'צבירה סופית',val:fmt(proj.acc),sub:'ביום הפרישה',color:'rgba(139,92,246,0.12)'},
     ];
     kpisEl.innerHTML=kpis.map(k=>`
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">
-        <i class="ti ${k.icon}" style="font-size:20px;color:var(--mint);display:block;margin-bottom:6px"></i>
-        <div style="font-size:17px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums">${k.val}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${k.label}</div>
-        <div style="font-size:10px;color:rgba(138,170,200,0.6);margin-top:1px">${k.sub}</div>
+      <div class="perf-kpi-card" style="background:${k.color}">
+        <i class="ti ${k.icon} pkc-icon"></i>
+        <div class="pkc-val">${k.val}</div>
+        <div class="pkc-label">${k.label}</div>
+        <div class="pkc-sub">${k.sub}</div>
       </div>`).join('');
   }
 
   // Milestones + fee impact
   if(extraEl && proj.timeline && proj.timeline.length){
-    // Milestone table: every ~5 years
     const step=Math.max(1,Math.round(proj.years/5));
     const milestones=proj.timeline.filter((_,i)=>i%step===0||i===proj.timeline.length-1);
     const milesHtml=milestones.map(m=>`
       <tr>
-        <td style="padding:6px 8px;color:#8aaac8;font-size:12px">גיל ${m.year}</td>
-        <td style="padding:6px 8px;text-align:left;font-size:12px;font-weight:700;color:#dde8f5">${fmt(m.acc)}</td>
-        <td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--mint)">${fmt(m.contrib)}</td>
-        <td style="padding:6px 8px;text-align:left;font-size:11px;color:rgba(0,196,167,0.7)">${fmt(m.ret)}</td>
+        <td style="padding:7px 8px;color:#8aaac8;font-size:12px">גיל ${m.year}</td>
+        <td style="padding:7px 8px;text-align:left;font-size:12px;font-weight:700;color:#dde8f5">${fmt(m.acc)}</td>
+        <td style="padding:7px 8px;text-align:left;font-size:11px;color:var(--mint)">${fmt(m.contrib)}</td>
+        <td style="padding:7px 8px;text-align:left;font-size:11px;color:rgba(0,196,167,0.7)">${fmt(m.ret)}</td>
       </tr>`).join('');
 
-    // Fee impact: calc what acc would be at fee=0
     const totalFeeImpact=proj.totalReturn*(proj.fee/(proj.ret||5));
 
     extraEl.innerHTML=`
       <div class="card" style="margin-top:0">
         <div class="ch"><span class="ct"><i class="ti ti-calendar-event" style="margin-left:4px"></i> אבני דרך בצבירה</span></div>
-        <div class="cb" style="padding:0 4px">
-          <table style="width:100%;border-collapse:collapse">
+        <div class="cb" style="padding:0 4px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:280px">
             <thead><tr style="border-bottom:1px solid var(--border)">
               <th style="padding:6px 8px;text-align:right;font-size:11px;color:var(--muted);font-weight:600">גיל</th>
               <th style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:600">סה"כ</th>
