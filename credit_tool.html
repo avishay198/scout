@@ -447,6 +447,20 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
   .cat-donut-wrap{width:180px!important;height:180px!important;margin:0 auto;padding-top:0;order:2!important;margin-top:-12px}
   .cat-bars-wrap{width:100%;order:1!important}
 }
+
+/* Category cards grid */
+.cat-cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 14px 10px;transition:.2s;cursor:default;border-top:3px solid var(--cc)}
+.cat-card:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.cat-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cat-card-icon{width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--cc) 15%,transparent);display:flex;align-items:center;justify-content:center}
+.cat-card-icon i{font-size:17px;color:var(--cc)}
+.cat-card-pct{font-size:12px;font-weight:800;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);padding:3px 8px;border-radius:20px}
+.cat-card-name{font-size:12px;font-weight:600;color:#8aaac8;margin-bottom:3px}
+.cat-card-amount{font-size:16px;font-weight:900;color:#dde8f5;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.cat-card-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.cat-card-fill{height:100%;background:var(--cc);border-radius:2px;transition:width .4s}
+@media(max-width:480px){.cat-cards-grid{grid-template-columns:1fr 1fr;gap:8px}}
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -1123,11 +1137,7 @@ nav.nav .ham {
     </div>
     <div id="tabData-categories" style="display:none">
     <div class="card"><div class="ch"><span class="ct"><i class="ti ti-category" style="margin-left:4px"></i> הוצאות לפי קטגוריה</span><div id="monthPills" class="month-pills" style="margin:0"></div></div>
-    <div class="cat-layout">
-      <div class="cat-donut-wrap">
-        <canvas id="catDonut" style="display:block;width:100%;height:100%"></canvas>
-      </div>
-      <div id="catBars" class="cat-bars-wrap"></div>
+    <div id="catBars" style="margin-top:4px"></div>
     </div></div>
   </div>
   </div>
@@ -1838,17 +1848,35 @@ function renderCatBars(month){
   const el=document.getElementById('catBars');el.innerHTML='';
   const sorted=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
   if(!sorted.length){el.innerHTML='<div class="empty-state"><p>אין נתונים לתקופה זו</p></div>';return;}
-  const maxVal=sorted[0][1];
   const total=sorted.reduce((s,[,v])=>s+v,0);
-  for(const[name,val]of sorted){
+  const COLORS=['#00c4a7','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#10b981','#f97316','#6366f1'];
+  const CAT_ICONS={
+    'קניות':'ti-shopping-cart','מזון וסופר':'ti-basket','מסעדות וקפה':'ti-coffee',
+    'חשמל ומים':'ti-bolt','ביטוח':'ti-shield','בידור':'ti-device-tv',
+    'בריאות':'ti-heart','תחבורה':'ti-car','הכנסות':'ti-trending-up',
+    'אחר':'ti-dots'
+  };
+  const grid=document.createElement('div');grid.className='cat-cards-grid';
+  for(let i=0;i<sorted.length;i++){
+    const[name,val]=sorted[i];
     const pct=Math.round((val/total)*100);
-    const barW=Math.round((val/maxVal)*100);
-    const row=mk('div','cat-row');
-    row.innerHTML=`<div class="cat-header"><span class="cat-name">${name}</span><div class="cat-right"><span class="cat-pct">${pct}%</span><span class="cat-amount">${fmt(val)}</span></div></div><div class="cat-track"><div class="cat-fill" style="width:${barW}%"></div></div>`;
-    el.append(row);
+    const color=COLORS[i%COLORS.length];
+    const icon=CAT_ICONS[name]||'ti-tag';
+    const card=document.createElement('div');
+    card.className='cat-card';
+    card.style.setProperty('--cc',color);
+    card.innerHTML=`
+      <div class="cat-card-top">
+        <div class="cat-card-icon"><i class="ti ${icon}"></i></div>
+        <span class="cat-card-pct">${pct}%</span>
+      </div>
+      <div class="cat-card-name">${name}</div>
+      <div class="cat-card-amount">${fmt(val)}</div>
+      <div class="cat-card-bar"><div class="cat-card-fill" style="width:${pct}%"></div></div>
+    `;
+    grid.append(card);
   }
-  // Render donut chart
-  renderCatDonut(sorted);
+  el.append(grid);
 }
 
 let _donutInst=null;
