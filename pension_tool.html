@@ -115,8 +115,10 @@ body{overflow-x:hidden;font-family:Heebo,'Segoe UI',system-ui,sans-serif;backgro
 .inflation-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);margin-bottom:12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .inflation-toggle input[type=checkbox]{accent-color:var(--mint);cursor:pointer}
 /* ── TABS ── */
-.tabs-nav{display:flex;gap:3px;background:var(--card);border-radius:var(--radius);padding:5px;margin-bottom:16px;border:1px solid var(--border)}
-.tab-btn{flex:1;padding:8px 10px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .18s;white-space:nowrap;font-family:inherit;overflow:hidden;text-overflow:ellipsis}
+.tabs-nav{display:flex;gap:3px;background:var(--card);border-radius:var(--radius);padding:5px;margin-bottom:16px;border:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs-nav::-webkit-scrollbar{display:none}
+.tab-btn{flex:0 0 auto;padding:8px 12px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .18s;white-space:nowrap;font-family:inherit}
+@media(max-width:600px){.tab-btn{font-size:11px;padding:7px 10px}}
 .tab-btn:hover:not(.active){background:rgba(0,196,167,.1);color:var(--mint)}
 .tab-btn.active{background:var(--bg4);color:#dde8f5;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid rgba(0,196,167,.22)}
 .tab-content{display:none}.tab-content.active{display:block}
