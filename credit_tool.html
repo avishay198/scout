@@ -294,6 +294,21 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 .sub-table{background:#111724!important;border-color:rgba(255,255,255,.09)!important}
 .sub-table-header{background:rgba(255,255,255,.04)!important;color:#8aaac8!important;border-color:rgba(255,255,255,.09)!important}
 .sub-row{border-color:rgba(255,255,255,.07)!important}.sub-row:hover{background:rgba(255,255,255,.03)!important}
+@media(max-width:600px){
+  .sub-table{overflow-x:hidden}
+  .sub-table-header{grid-template-columns:1fr 70px 70px 80px!important;gap:4px;padding:8px 10px;font-size:10px}
+  .sub-row{grid-template-columns:1fr 70px 70px 80px!important;gap:4px;padding:9px 10px}
+  .sub-name{font-size:12px}
+  .sub-monthly{font-size:12px}
+  .sub-yearly{font-size:11px}
+}
+@media(max-width:420px){
+  .sub-table-header{grid-template-columns:1fr 60px 90px!important;font-size:10px}
+  .sub-table-header span:nth-child(3){display:none}
+  .sub-row{grid-template-columns:1fr 60px 90px!important}
+  .sub-row>div:nth-child(3){display:none}
+  .sub-name{font-size:11px}
+}
 .sub-name{color:#dde8f5!important}.sub-monthly{color:#dde8f5!important}.sub-yearly{color:#8aaac8!important}
 .price-tag{background:rgba(251,191,36,.15)!important;border-color:rgba(251,191,36,.3)!important;color:#fbbf24!important}
 /* ── Month pills ── */
