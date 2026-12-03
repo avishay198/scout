@@ -253,6 +253,16 @@ body{font-family:Heebo,'Segoe UI',system-ui,sans-serif;background:var(--bg);colo
 .btn-dl{background:linear-gradient(135deg,var(--mint),#009e87);color:#07090f;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .2s;width:100%}
 .btn-dl:hover{opacity:.88}
 
+
+/* Breakdown layout */
+.bd-layout{display:flex;flex-direction:row-reverse;gap:28px;align-items:center}
+.bd-donut-wrap{flex-shrink:0;width:220px;height:220px;position:relative}
+.bd-list-wrap{flex:1;min-width:0}
+@media(max-width:600px){
+  .bd-layout{flex-direction:column;gap:16px;align-items:stretch}
+  .bd-list-wrap{order:1;width:100%}
+  .bd-donut-wrap{order:2;width:180px!important;height:180px!important;margin:0 auto}
+}
 </style>
 
 <style id="nav-final-override">
@@ -467,11 +477,13 @@ nav.nav .ham {
     <div class="card">
       <div class="ch"><span class="ct"><i class="ti ti-chart-pie"></i> פירוק ניכויים</span></div>
       <div class="cb">
-        <div style="display:flex;flex-direction:row-reverse;gap:28px;align-items:center">
-          <div style="flex-shrink:0;width:220px;height:220px;position:relative">
+        <div class="bd-layout">
+          <div class="bd-list-wrap">
+            <div id="breakdownList"></div>
+          </div>
+          <div class="bd-donut-wrap">
             <canvas id="breakdownDonut" style="display:block;width:100%;height:100%"></canvas>
           </div>
-          <div id="breakdownList" style="flex:1;min-width:0"></div>
         </div>
       </div>
     </div>
