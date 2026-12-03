@@ -288,7 +288,8 @@ tr:hover td{background:rgba(255,255,255,.018)}
           <div class="f"><label>מספר Bit</label><input id="s_bit" placeholder="050-0000000" style="direction:ltr"></div>
           <div class="f"><label>מספר PayBox</label><input id="s_pb" placeholder="050-0000000" style="direction:ltr"></div>
           <div class="f"><label>אימייל תמיכה</label><input id="s_email" placeholder="support@auditera.co" style="direction:ltr"></div>
-          <button class="save-btn" onclick="savePay()"><i class="ti ti-device-floppy"></i> שמור</button>
+          <button class="save-btn" onclick="savePay();flash('ok_bit')"><i class="ti ti-device-floppy"></i> שמור</button>
+          <div class="flash" id="ok_bit"><i class="ti ti-check"></i> נשמר</div>
         </div>
         <div class="sc">
           <div class="sc-title"><i class="ti ti-database"></i> Airtable</div>
