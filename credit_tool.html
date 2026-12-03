@@ -437,6 +437,16 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 .budget-input-field:focus{outline:none;border-color:rgba(0,196,167,.4);background:#1f2d42}
 
 /* ═══ END DESIGN UPGRADE ═══ */
+
+/* Categories responsive layout */
+.cat-layout{display:flex;flex-direction:row-reverse;gap:28px;align-items:flex-start}
+.cat-donut-wrap{flex-shrink:0;width:220px;height:220px;position:relative;padding-top:10px}
+.cat-bars-wrap{flex:1;min-width:0}
+@media(max-width:600px){
+  .cat-layout{flex-direction:column!important;gap:16px;align-items:stretch}
+  .cat-donut-wrap{width:180px!important;height:180px!important;margin:0 auto;padding-top:0;order:2!important}
+  .cat-bars-wrap{width:100%;order:1!important}
+}
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -2180,19 +2190,6 @@ function downloadPDF(){
   tr:nth-child(even) td{background:#f8fafc}
   .footer{margin-top:30px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px}
   
-/* Categories responsive layout */
-.cat-layout{display:flex;flex-direction:row-reverse;gap:28px;align-items:flex-start}
-.cat-donut-wrap{flex-shrink:0;width:220px;height:220px;position:relative;padding-top:10px}
-.cat-bars-wrap{flex:1;min-width:0}
-@media(max-width:600px){
-  .cat-layout{flex-direction:column;gap:16px;align-items:stretch}
-  .cat-donut-wrap{width:180px;height:180px;margin:0 auto;padding-top:0;order:2}
-  .cat-bars-wrap{width:100%;order:1}
-  .cat-row{margin-bottom:8px}
-  .cat-name{font-size:12px}
-  .cat-amount{font-size:12px}
-  .cat-pct{font-size:10px}
-}
 </style></head><body>
   <h1>Scout — דוח ניתוח פיננסי</h1>
   <div class="sub">תקופה: ${from} – ${to} · ${_rows.length} עסקאות</div>
