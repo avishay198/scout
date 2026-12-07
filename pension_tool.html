@@ -1382,9 +1382,6 @@ function dlPensionPDF(){
     <tr><td>קרן השתלמות מעסיק</td><td>${gv('pStudEmr')}%</td></tr>
   </tbody></table>
   <div class="footer">דוח זה נוצר על ידי Scout · כל הנתונים עובדו מקומית בדפדפן שלך בלבד · scout.auditera.co</div>
-  <script>
-try{const s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');if(s.isAdmin){const el=document.getElementById('demoBtnWrap');if(el)el.style.display='';}}catch(e){}
-</script>
 </body></html>`;
   dlBlob(html,'text/html','pension-report.html');
 }
@@ -1516,5 +1513,8 @@ function scoutNotify(tool){
     localStorage.setItem(key,JSON.stringify(hist));
   }catch(e){}
 }
+</script>
+<script>
+try{var _s=JSON.parse(sessionStorage.getItem('scout_session')||'{}');if(_s.isAdmin){var _el=document.getElementById('demoBtnWrap');if(_el)_el.style.display='';}}catch(e){}
 </script>
 </body></html>
