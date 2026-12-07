@@ -147,6 +147,13 @@ footer a{color:rgba(138,170,200,0.45)}
   .dept-hero{padding:48px 5vw}
   .section{padding:48px 5vw}
 }
+
+/* Video modal */
+.vmodal-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center}
+.vmodal-overlay.open{display:flex}
+.vmodal-box{position:relative;width:90vw;max-width:900px;border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.7)}
+.vmodal-box video{width:100%;display:block;background:#000}
+.vmodal-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;line-height:1}
 </style>
 
 </head>
@@ -230,7 +237,7 @@ footer a{color:rgba(138,170,200,0.45)}
       </div>
       <p class="hero-note">✓ ביטול בכל עת &nbsp;·&nbsp; ✓ הנתונים לא עוזבים את המחשב שלך</p>
     </div>
-    <div class="video-wrap" onclick="alert('הסרטון יהיה זמין בקרוב')">
+    <div class="video-wrap" onclick="openVModal('videos/credit_demo.mp4')" style="cursor:pointer">
       <div class="video-play"><i class="ti ti-player-play"></i></div>
       <div class="video-label">ראה איך Scout מנתח קובץ אשראי</div>
       <div style="font-size:.75rem;color:rgba(138,170,200,0.4);margin-top:4px">דמו חי · 2 דקות</div>
@@ -442,5 +449,16 @@ function _scoutToggleMenu(){
   window.doLogout=window._scoutLogout;
   window._scoutToggleMenu=window._snavToggle;
 })();</script>
+<!-- Video Modal -->
+<div class="vmodal-overlay" id="vmodal" onclick="closeVModal(event)">
+  <div class="vmodal-box">
+    <button class="vmodal-close" onclick="closeVModal(null,true)">×</button>
+    <video id="vmodal-vid" controls playsinline></video>
+  </div>
+</div>
+<script>
+function openVModal(src){var m=document.getElementById('vmodal');var v=document.getElementById('vmodal-vid');v.src=src;m.classList.add('open');v.play();}
+function closeVModal(e,force){if(force||e.target===document.getElementById('vmodal')){var v=document.getElementById('vmodal-vid');v.pause();v.src='';document.getElementById('vmodal').classList.remove('open');}}
+</script>
 </body>
 </html>
