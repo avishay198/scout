@@ -1279,6 +1279,23 @@ window.switchTab=function(id){
   </div>
 </footer>
 <script>
+function dlHtmlAsPdf(html,filename,fallback){
+  function run(){
+    var fr=document.createElement('iframe');
+    fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden';
+    document.body.appendChild(fr);
+    var d=fr.contentDocument;d.open();d.write(html);d.close();
+    setTimeout(function(){
+      html2pdf().set({margin:8,filename:filename,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(d.body).save().then(function(){fr.remove();}).catch(function(){fr.remove();fallback();});
+    },300);
+  }
+  if(window.html2pdf){run();return;}
+  var s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  s.onload=run;s.onerror=fallback;
+  document.head.appendChild(s);
+}
+
 function dlBlob(content,type,filename){
   const blob=new Blob([content],{type:type+';charset=utf-8'});
   const a=document.createElement('a');
@@ -1383,7 +1400,7 @@ function dlPensionPDF(){
   </tbody></table>
   <div class="footer">דוח זה נוצר על ידי Scout · כל הנתונים עובדו מקומית בדפדפן שלך בלבד · scout.auditera.co</div>
 </body></html>`;
-  dlBlob(html,'text/html','pension-report.html');
+  dlHtmlAsPdf(html,'scout_pension.pdf',function(){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400);}else{dlBlob(html,'text/html','scout_pension.html');}});
 }
 </script>
 
@@ -1404,13 +1421,6 @@ function showAccessDenied(dept, label){
   // Update upgrade link with correct dept
   var btn = document.querySelector('.ad-btn-upgrade');
   if(btn) btn.href = 'checkout.html?dept=' + dept;
-}
-<\/script>
-
-<\/body><\/html>`;
-  const w=window.open('','_blank');
-  if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400);}
-  else{dlBlob(html,'text/html','scout_pension.html');}
 }
 </script>
 <script id="scout-mobile-nav">
