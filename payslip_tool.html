@@ -436,7 +436,8 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 .info-row:hover{background:rgba(255,255,255,.02)!important;border-radius:6px!important}
 /* ═══ END ═══ */
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="imgutil.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -1040,7 +1041,8 @@ nav.nav .ham {
   <a href="departments.html"><i class="ti ti-stack-2"></i> כל הכלים</a>
   <a href="#" class="m-cta" onclick="_scoutLogout()"><i class="ti ti-logout"></i> יציאה</a>
 </div>
-<input type="file" id="psFileInput" accept=".csv,.xlsx,.xls,.pdf" style="display:none" onchange="handlePayslipFile(event)">
+<input type="file" id="psFileInput" accept=".csv,.xlsx,.xls,.pdf,image/*" style="display:none" onchange="handlePayslipFile(event)">
+<input type="file" id="psFileInputCam" accept="image/*" capture="environment" style="display:none" onchange="handlePayslipFile(event)">
 <input type="file" id="psFileInputImg" accept="image/*,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handlePayslipFile(event)">
 <div class="page">
   <div class="tool-hero" id="toolHero">
@@ -1063,7 +1065,7 @@ nav.nav .ham {
         <button class="upload-btn-sm" onclick="document.getElementById('psFileInput').click()">
           <i class="ti ti-upload"></i> העלה קובץ
         </button>
-        <button class="upload-btn-sm upload-btn-cam" onclick="document.getElementById('psFileInputImg').click()">
+        <button class="upload-btn-sm upload-btn-cam" onclick="document.getElementById('psFileInputCam').click()">
           <i class="ti ti-camera"></i> סרוק תמונה
         </button>
         <span class="upload-or">או מלא ידנית ↓</span>
@@ -1209,17 +1211,22 @@ function liveCalc(){
   });
 }
 
-// Tesseract pre-init
-let _tessWorker=null;
-(async function preInitTesseract(){
-  try{
-    await new Promise(r=>setTimeout(r,3000)); // wait 3s after page load
-    if(typeof Tesseract==='undefined'){
-      await loadScript('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
-    }
-    _tessWorker=await Tesseract.createWorker(['heb','eng'],1,{logger:()=>{}});
-  }catch(e){}
-})();
+// Tesseract (self-hosted, lazy; warmed after page load)
+let _tessWorker=null,_tessP=null;
+function getTessWorker(){
+  if(_tessWorker)return Promise.resolve(_tessWorker);
+  if(!_tessP){
+    _tessP=(async function(){
+      if(typeof Tesseract==='undefined')await loadScript('vendor/tesseract.min.js');
+      const base=new URL('vendor/',location.href).href;
+      _tessWorker=await Tesseract.createWorker(['heb','eng'],1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',logger:()=>{}});
+      return _tessWorker;
+    })();
+    _tessP.catch(function(){_tessP=null;});
+  }
+  return _tessP;
+}
+setTimeout(function(){getTessWorker().catch(function(){});},3000);
 
 
 // מדרגות מס הכנסה 2026 (חודשי) — עפ"י חוק ההתייעלות הכלכלית, ינואר 2026
@@ -1670,7 +1677,7 @@ function switchTab(id,ns){
 }
 
 // ---- File Upload & Parsing ----
-if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.js',location.href).href;
 
 function showBanner(type,msg){const b=document.getElementById('psBanner');b.className='parse-banner active '+type;b.innerHTML=msg;}
 
@@ -1736,20 +1743,82 @@ async function extractPDFText(file){
   return text;
 }
 
+// --- photo OCR: auto-crop the page, grayscale/contrast, binarized retry if weak, best result wins ---
+async function _psBitmap(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch(e){
+    return await new Promise(function(ok,bad){
+      const im=new Image(),u=URL.createObjectURL(file);
+      im.onload=function(){ok(im);};im.onerror=function(){bad(new Error('לא ניתן לפתוח את התמונה'));};im.src=u;
+    });
+  }
+}
+function _psAutoCrop(bmp){
+  try{
+    const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp.naturalHeight,k=320/Math.max(W,H);
+    const sw=Math.max(20,Math.round(W*k)),sh=Math.max(20,Math.round(H*k));
+    const c=document.createElement('canvas');c.width=sw;c.height=sh;
+    const cx=c.getContext('2d');cx.drawImage(bmp,0,0,sw,sh);
+    const d=cx.getImageData(0,0,sw,sh).data,g=new Uint8Array(sw*sh);
+    for(let i=0;i<g.length;i++)g[i]=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)|0;
+    const b=window.BilltraceImg&&BilltraceImg.findPageBox(g,sw,sh);
+    if(!b)return bmp;
+    const out=document.createElement('canvas');out.width=Math.round(b.w*W);out.height=Math.round(b.h*H);
+    out.getContext('2d').drawImage(bmp,Math.round(b.x*W),Math.round(b.y*H),out.width,out.height,0,0,out.width,out.height);
+    return out;
+  }catch(e){return bmp;}
+}
+function _psPrep(src,mode){
+  const sw=src.width||src.naturalWidth,sh=src.height||src.naturalHeight;
+  let sc=2400/Math.max(sw,sh);if(sc>3)sc=3;if(sc<0.25)sc=0.25;
+  const w=Math.max(1,Math.round(sw*sc)),h=Math.max(1,Math.round(sh*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(src,0,0,w,h);
+  const img=ctx.getImageData(0,0,w,h),d=img.data,n=w*h,hist=new Uint32Array(256),g=new Uint8Array(n);
+  for(let i=0;i<n;i++){const v=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)|0;g[i]=v;hist[v]++;}
+  let lo=0,hi=255,acc=0;const cut=n*0.01;
+  for(lo=0;lo<255;lo++){acc+=hist[lo];if(acc>cut)break;}
+  acc=0;for(hi=255;hi>0;hi--){acc+=hist[hi];if(acc>cut)break;}
+  const range=Math.max(40,hi-lo);
+  const thr=mode==='bin'?BilltraceImg.otsu(g):0;
+  for(let i=0;i<n;i++){
+    const o=mode==='bin'?(g[i]>thr?255:0):Math.max(0,Math.min(255,((g[i]-lo)*255)/range));
+    d[i*4]=d[i*4+1]=d[i*4+2]=o;d[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  return c;
+}
+function _psScore(text){
+  const f=extractPayslipFields(text);let s=0;
+  for(const k in f)if(f[k]!=null)s++;
+  return s;
+}
 async function ocrImage(file){
-  // Use pre-warmed worker if available
-  if(_tessWorker){
-    showBanner('loading','<div class="spinner-sm"></div>מריץ OCR...');
-    const result=await _tessWorker.recognize(file);
-    return result.data.text;
-  }
-  if(typeof Tesseract==='undefined'){
-    // Lazy-load Tesseract
-    await loadScript('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
-  }
+  showBanner('loading','<div class="spinner-sm"></div>מכין את התמונה...');
+  let bmp=await _psBitmap(file);
+  bmp=_psAutoCrop(bmp);
+  const w=await getTessWorker();
   showBanner('loading','<div class="spinner-sm"></div>מריץ OCR על התמונה... (עשוי לקחת כ-30 שניות)');
-  const result=await Tesseract.recognize(file,['heb','eng'],{logger:m=>{}});
-  return result.data.text;
+  const c1=_psPrep(bmp,'gray');
+  const r1=await w.recognize(c1);
+  let best=r1.data.text||'',bs=_psScore(best);
+  c1.width=0;c1.height=0;
+  if(bs<4){
+    showBanner('loading','<div class="spinner-sm"></div>איכות הזיהוי נמוכה, מנסה שוב בעיבוד נוסף...');
+    const c2=_psPrep(bmp,'bin');
+    try{
+      await w.setParameters({tessedit_pageseg_mode:'6'});
+      const r2=await w.recognize(c2);
+      const t2=r2.data.text||'',s2=_psScore(t2);
+      if(s2>bs||(s2===bs&&t2.length>best.length)){best=t2;bs=s2;}
+    }finally{
+      try{await w.setParameters({tessedit_pageseg_mode:'3'});}catch(e){}
+      c2.width=0;c2.height=0;
+    }
+  }
+  if(bmp.close)try{bmp.close();}catch(e){}
+  return best;
 }
 
 function loadScript(src){
