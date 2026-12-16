@@ -1,0 +1,163 @@
+/* Scout payslip: layout-aware field extraction from word boxes (OCR words or PDF text items).
+   Pure functions, no DOM. words: [{t, x0, y0, x1, y1}] in a single coordinate space (y grows downward). */
+(function (root) {
+  'use strict';
+  var NUM_RE = /^\(?-?\d{1,3}(?:,\d{3})*(?:\.\d+)?%?\)?$|^\(?-?\d+(?:\.\d+)?%?\)?$/;
+  function norm(s) { return String(s || '').replace(/[‎‏‪-‮"'`´׳״”“‘’.,:;()\[\]|]/g, '').replace(/\s+/g, ' ').trim(); }
+  function parseNum(t) {
+    var s = String(t).replace(/[()|\u200e\u200f]/g, '').replace(/%$/, '').replace(/,/g, '');
+    var v = parseFloat(s); return isNaN(v) ? null : v;
+  }
+  function isNum(t) { return NUM_RE.test(String(t).replace(/[‎‏]/g, '')); }
+
+  var AMOUNT = {
+    gross: ['סהכ ברוטו', 'סך ברוטו', 'שכר ברוטו', 'סהכ תשלומים', 'סך תשלומים', 'סהכ זכויות', 'ברוטו', 'gross'],
+    base: ['שכר בסיס', 'שכר יסוד', 'שכר בסיסי', 'שכר חודשי', 'משכורת', 'בסיס', 'base salary', 'basic'],
+    ot: ['שעות נוספות', 'שעות נוסף', 'שנ', 'נוספות', 'עבודה בשבת'],
+    bonus: ['פרמיה', 'בונוס', 'עמלות', 'תמריץ', 'מענק'],
+    travel: ['דמי נסיעה', 'דמי נסיעות', 'הוצאות נסיעה', 'נסיעות', 'נסיעה'],
+    tax: ['מס הכנסה', 'ניכוי מס', 'מהכ', 'income tax'],
+    ni: ['ביטוח לאומי', 'בטוח לאומי', 'בלל', 'national insurance'],
+    health: ['דמי בריאות', 'ביטוח בריאות', 'מס בריאות', 'בריאות'],
+    dedTotal: ['סהכ ניכויים', 'סך ניכויים', 'סהכ ניכוי', 'סך הניכויים'],
+    net: ['שכר נטו', 'סהכ נטו']
+  };
+  var PCT = {
+    pensionEmpPct: ['פנסיה עובד', 'הפרשת עובד לפנסיה', 'עובד פנסיה', 'תגמולי עובד', 'פנסיה ניכוי עובד'],
+    pensionEmrPct: ['פנסיה מעסיק', 'הפרשת מעסיק לפנסיה', 'מעסיק פנסיה', 'תגמולי מעסיק', 'פנסיה מעביד'],
+    pensionSevPct: ['פיצויים', 'פיצוי'],
+    studEmpPct: ['קרן השתלמות עובד', 'השתלמות עובד'],
+    studEmrPct: ['קרן השתלמות מעסיק', 'השתלמות מעסיק', 'השתלמות מעביד']
+  };
+  var STOP_AFTER = ['מצטבר', 'מצטברים', 'שנתי', 'מתחילת'];
+
+  // photos are never level: find the rotation that makes text rows sharpest, then rotate word centres back
+  function deskew(words) {
+    var ws = words.filter(function (w) { return w && String(w.t).trim() && w.x1 > w.x0 && w.y1 > w.y0; });
+    if (ws.length < 8) return ws;
+    var hs = ws.map(function (w) { return w.y1 - w.y0; }).sort(function (a, b) { return a - b; });
+    var bin = Math.max(3, hs[Math.floor(hs.length / 2)] * 0.5), best = 0, bestScore = -1, a;
+    for (a = -5; a <= 5.001; a += 0.25) {
+      var r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), hist = {}, sc = 0;
+      ws.forEach(function (w) {
+        var y = ((w.y0 + w.y1) / 2) * c - ((w.x0 + w.x1) / 2) * sn, k = Math.round(y / bin);
+        hist[k] = (hist[k] || 0) + 1;
+      });
+      for (var k in hist) sc += hist[k] * hist[k];
+      if (sc > bestScore + 1e-9) { bestScore = sc; best = a; }
+    }
+    if (Math.abs(best) < 0.2) return ws;
+    var rr = best * Math.PI / 180, cc = Math.cos(rr), ss = Math.sin(rr);
+    return ws.map(function (w) {
+      var xc = (w.x0 + w.x1) / 2, yc = (w.y0 + w.y1) / 2;
+      var nx = xc * cc + yc * ss, ny = yc * cc - xc * ss, dx = nx - xc, dy = ny - yc;
+      return { t: w.t, x0: w.x0 + dx, x1: w.x1 + dx, y0: w.y0 + dy, y1: w.y1 + dy };
+    });
+  }
+
+  function clusterRows(words) {
+    var ws = deskew(words);
+    if (!ws.length) return [];
+    var hs = ws.map(function (w) { return w.y1 - w.y0; }).sort(function (a, b) { return a - b; });
+    var med = hs[Math.floor(hs.length / 2)];
+    ws.forEach(function (w) { w.yc = (w.y0 + w.y1) / 2; });
+    ws.sort(function (a, b) { return a.yc - b.yc; });
+    var rows = [];
+    ws.forEach(function (w) {
+      var r = rows[rows.length - 1];
+      if (r && Math.abs(w.yc - r.yc) <= med * 0.55) { r.w.push(w); r.yc = (r.yc * (r.w.length - 1) + w.yc) / r.w.length; }
+      else rows.push({ yc: w.yc, w: [w] });
+    });
+    return rows;
+  }
+
+  // find label matches in a row: words in RTL reading order (right to left); returns [{x0,x1,i0,i1,stop}]
+  function findLabels(row, pats) {
+    var ws = row.w.slice().sort(function (a, b) { return b.x0 - a.x0; });
+    var toks = ws.map(function (w) { return norm(w.t).toLowerCase(); });
+    var out = [];
+    for (var p = 0; p < pats.length; p++) {
+      var parts = pats[p].split(' ');
+      for (var i = 0; i + parts.length <= ws.length; i++) {
+        var ok = true;
+        for (var j = 0; j < parts.length; j++) if (toks[i + j] !== parts[j]) { ok = false; break; }
+        if (!ok) continue;
+        var span = ws.slice(i, i + parts.length);
+        var nxt = ws[i + parts.length], stop = false;
+        if (nxt && STOP_AFTER.indexOf(norm(nxt.t)) > -1) stop = true;
+        out.push({ pi: p, x0: Math.min.apply(null, span.map(function (s) { return s.x0; })), x1: Math.max.apply(null, span.map(function (s) { return s.x1; })), span: span, stop: stop });
+      }
+    }
+    return out;
+  }
+
+  function hasHeb(s) { return /[\u0590-\u05ff]/.test(s); }
+  // numbers eligible for a label: on the preferred side first (Hebrew label: number to its left; Latin: to its right),
+  // never crossing another label of the same row; decimals preferred over bare integers (quantities, counters)
+  function pickNumber(row, lab, wantPct, others, heb) {
+    var nums = [];
+    row.w.forEach(function (w) {
+      if (lab.span.indexOf(w) > -1) return;
+      var t = String(w.t).replace(/[|\u200e\u200f]/g, '');
+      if (!isNum(t)) return;
+      var v = parseNum(t); if (v == null) return;
+      nums.push({ v: v, pct: /%/.test(t), dec: /\.\d/.test(t), x0: w.x0, x1: w.x1 });
+    });
+    function side(dir) { // dir -1 = left of label, +1 = right
+      var list = nums.filter(function (n) {
+        if (dir < 0 ? n.x1 > lab.x0 + 4 : n.x0 < lab.x1 - 4) return false;
+        // blocked by another label between?
+        return !others.some(function (o) {
+          if (o === lab || (o.x0 === lab.x0 && o.x1 === lab.x1)) return false;
+          return dir < 0 ? (o.x1 <= lab.x0 + 4 && o.x0 >= n.x1 - 4) : (o.x0 >= lab.x1 - 4 && o.x1 <= n.x0 + 4);
+        });
+      });
+      if (wantPct) {
+        var pc = list.filter(function (n) { return n.pct; });
+        list = pc.length ? pc : list.filter(function (n) { return n.dec && n.v > 0 && n.v <= 30; });
+      } else {
+        list = list.filter(function (n) { return !n.pct; });
+        var dec = list.filter(function (n) { return n.dec; });
+        if (dec.length) list = dec;
+      }
+      list.sort(function (a, b) { return dir < 0 ? b.x1 - a.x1 : a.x0 - b.x0; });
+      return list.length ? list[0].v : null;
+    }
+    var first = heb ? -1 : 1, v = side(first);
+    return v != null ? v : side(-first);
+  }
+
+  function allLabels(row) {
+    var out = [];
+    [AMOUNT, PCT].forEach(function (g) {
+      Object.keys(g).forEach(function (k) {
+        findLabels(row, g[k]).forEach(function (l) { out.push(l); });
+      });
+    });
+    return out;
+  }
+
+  function extractGeo(words) {
+    var rows = clusterRows(words), res = {};
+    rows.forEach(function (r) { r.others = allLabels(r); });
+    function run(group, wantPct) {
+      Object.keys(group).forEach(function (k) {
+        var best = null;
+        rows.forEach(function (row) {
+          findLabels(row, group[k]).forEach(function (lab) {
+            if (lab.stop) return;
+            var v = pickNumber(row, lab, wantPct, row.others, hasHeb(group[k][lab.pi]));
+            if (v == null || v <= 0) return;
+            if (!best || lab.pi < best.pi || (lab.pi === best.pi && row.yc < best.y)) best = { v: v, pi: lab.pi, y: row.yc };
+          });
+        });
+        if (best) res[k] = best.v;
+      });
+    }
+    run(AMOUNT, false); run(PCT, true);
+    return res;
+  }
+
+  var api = { extractGeo: extractGeo, clusterRows: clusterRows, _norm: norm };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PayslipGeo = api;
+})(typeof window !== 'undefined' ? window : this);
