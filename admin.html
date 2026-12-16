@@ -301,12 +301,7 @@ tr:hover td{background:rgba(255,255,255,.018)}
         </div>
         <div class="sc">
           <div class="sc-title"><i class="ti ti-lock"></i> סיסמת מנהל</div>
-          <div class="f"><label>סיסמה נוכחית</label><input id="p_cur" type="password" placeholder="••••••••"></div>
-          <div class="f"><label>סיסמה חדשה</label><input id="p_new" type="password" placeholder="••••••••"></div>
-          <div class="f"><label>אישור</label><input id="p_con" type="password" placeholder="••••••••"></div>
-          <button class="save-btn" onclick="changePwd()"><i class="ti ti-lock-check"></i> עדכן</button>
-          <div class="flash" id="ok_pwd"><i class="ti ti-check"></i> סיסמה עודכנה</div>
-          <div class="flash" id="err_pwd" style="color:var(--red)"></div>
+          <p style="font-size:13px;color:var(--muted,#8aa);line-height:1.7;margin:4px 0 0">הסיסמה נשמרת בשרת ולכן זהה בכל מכשיר. לשינוי: Cloudflare, ה-Worker <b>scout-tracker</b>, Settings, Variables and Secrets, הסוד <b>ADMIN_PASSWORD</b>, ואז Deploy.</p>
         </div>
         <div class="sc">
           <div class="sc-title"><i class="ti ti-address-book"></i> פרטי צור קשר</div>
@@ -409,7 +404,6 @@ tr:hover td{background:rgba(255,255,255,.018)}
 // ═══════════════════════════════
 // CONFIG
 // ═══════════════════════════════
-const DEFAULT_PWD = 'scout2026';
 const PLAN_LABELS = {single:'מחלקה אחת',duo:'שתי מחלקות',all:'חבילה מלאה'};
 const PLAN_PRICES = {single:29,duo:49,all:69};
 const METHOD_LABELS = {bank:'בנקאי',bit:'Bit',pb:'PayBox',paybox:'PayBox'};
@@ -417,15 +411,29 @@ const EV_COLORS = {checkout:'#00c4a7',login:'#3b82f6',tool_run:'#f59e0b',subscri
 const EV_LABELS = {checkout:'רכישה',login:'כניסה',tool_run:'הרצת כלי',subscription_update:'עדכון מנוי'};
 const TOOL_LABELS = {credit_tool:'ניתוח אשראי',payslip_tool:'ניתוח תלוש',pension_tool:'ניתוח פנסיה'};
 
-// ── Auth ────────────────────────
-function h(p){return btoa(encodeURIComponent(p))}
-function doLogin(){
+// ── Auth (password is checked by the Scout worker, so it is the same on every device) ──
+const ADMIN_API='https://scout-tracker.auditera.workers.dev';
+async function doLogin(){
+  const btn=document.querySelector('.login-btn'), err=document.getElementById('loginErr');
   const p=document.getElementById('adminPwd').value;
-  const s=localStorage.getItem('scout_admin_pwd')||h(DEFAULT_PWD);
-  if(h(p)===s){sessionStorage.setItem('scout_admin','1');show()}
-  else{document.getElementById('loginErr').style.display='block'}
+  err.style.display='none'; btn.disabled=true;
+  try{
+    const r=await fetch(ADMIN_API+'/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.ok){sessionStorage.setItem('scout_admin_token',d.token);sessionStorage.setItem('scout_admin','1');show();return}
+    err.textContent=r.status===500?'הסיסמה עוד לא הוגדרה בשרת (ADMIN_PASSWORD ב-Cloudflare)':'סיסמה שגויה';
+  }catch(e){err.textContent='אין חיבור לשרת. בדוק אינטרנט ונסה שוב'}
+  err.style.display='block';btn.disabled=false;
 }
-function logout(){sessionStorage.removeItem('scout_admin');location.reload()}
+function logout(){sessionStorage.removeItem('scout_admin');sessionStorage.removeItem('scout_admin_token');location.reload()}
+async function restoreSession(){
+  const t=sessionStorage.getItem('scout_admin_token'); if(!t)return;
+  try{
+    const r=await fetch(ADMIN_API+'/admin/session',{headers:{Authorization:'Bearer '+t}});
+    if(r.ok){sessionStorage.setItem('scout_admin','1');show();return}
+  }catch(e){}
+  sessionStorage.removeItem('scout_admin');sessionStorage.removeItem('scout_admin_token');
+}
 function show(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('appScreen').style.display='flex';
@@ -918,20 +926,7 @@ function saveAT(){
   loadAll();
 }
 
-function changePwd(){
-  const cur=document.getElementById('p_cur').value;
-  const nw=document.getElementById('p_new').value;
-  const con=document.getElementById('p_con').value;
-  const stored=localStorage.getItem('scout_admin_pwd')||h(DEFAULT_PWD);
-  const err=document.getElementById('err_pwd');
-  err.style.display='none';
-  if(h(cur)!==stored){err.textContent='סיסמה נוכחית שגויה';err.style.display='block';return}
-  if(nw.length<6){err.textContent='לפחות 6 תווים';err.style.display='block';return}
-  if(nw!==con){err.textContent='הסיסמאות אינן תואמות';err.style.display='block';return}
-  localStorage.setItem('scout_admin_pwd',h(nw));
-  ['p_cur','p_new','p_con'].forEach(id=>document.getElementById(id).value='');
-  flash('ok_pwd');
-}
+function changePwd(){}
 
 function flash(id){
   const el=document.getElementById(id);
@@ -950,7 +945,7 @@ function flash_inline(msg){
 // ── Init ─────────────────────────
 document.getElementById('adminPwd').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 document.getElementById('addUserModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('addUserModal')});
-if(sessionStorage.getItem('scout_admin')==='1')show();
+restoreSession();
 
 // ── Dept Picker Modal ──────────────────────────────────
 let _dpEmail='', _dpAtId='', _dpPlan='', _dpMax=1;
