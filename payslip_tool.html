@@ -39,9 +39,9 @@ body{overflow-x:hidden;font-family:Heebo,'Segoe UI',system-ui,sans-serif;backgro
 .cb{padding:16px}
 .two-col{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
 @media(max-width:900px){.two-col{grid-template-columns:1fr}}
-.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
-@media(max-width:600px){.form-row{grid-template-columns:1fr 1fr}.form-row-3{grid-template-columns:1fr 1fr}}
-.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:600px){.form-row{grid-template-columns:repeat(2,minmax(0,1fr))}.form-row-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form-row-3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 @media(max-width:600px){.form-row-3{grid-template-columns:1fr}}
 .form-group{display:flex;flex-direction:column;gap:4px}
 .form-label{font-size:12px;font-weight:700;color:var(--text)}
@@ -437,8 +437,8 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 /* ═══ END ═══ */
 </style>
 <script src="vendor/pdf.min.js"></script>
-<script src="imgutil.js"></script>
-<script src="payslip_geo.js"></script>
+<script src="imgutil.js?v=2026-12-16.6"></script>
+<script src="payslip_geo.js?v=2026-12-16.6"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -889,13 +889,16 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 .fsec-title{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
 .fsec-title i{font-size:13px}
 .fsec-title .fsec-badge{background:rgba(0,196,167,.12);color:var(--mint);font-size:9px;padding:1px 7px;border-radius:8px;font-weight:800}
-.fields-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.fields-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.fields-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fields-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(max-width:900px){.fields-5,.fields-4{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.fields-5,.fields-4,.fields-3,.fields-2{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}.form-row-3{grid-template-columns:1fr 1fr}}
+.fields-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fields-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fields-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fields-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.fields-5,.fields-4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.fields-5,.fields-4,.fields-3,.fields-2{grid-template-columns:repeat(2,minmax(0,1fr))}.form-row{grid-template-columns:1fr}.form-row-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.fields-5,.fields-4,.fields-3,.fields-2,.form-row,.form-row-3{grid-template-columns:1fr}}
+/* grid cells may shrink below their input's default width (fixes clipped fields on 430px phones) */
+.fields-5>*,.fields-4>*,.fields-3>*,.fields-2>*,.form-row>*,.form-row-3>*,.form-group{min-width:0}
+.form-input,.form-select{min-width:0;max-width:100%}
 .benchmark-box{background:#07090f;border:1px solid #1a2235;border-radius:12px;padding:16px 20px;margin-top:14px}
 .benchmark-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1a2235;font-size:13px}
 .benchmark-row:last-child{border-bottom:none}
@@ -1278,6 +1281,7 @@ nav.nav .ham {
       </div>
     </div>
     <details class="rv-raw"><summary>הטקסט שזוהה מהקובץ</summary><pre id="rvRaw"></pre></details>
+    <details class="rv-raw"><summary>פרטי אבחון</summary><pre id="rvDbg"></pre></details>
     <div class="rv-foot">
       <button class="rv-ok" type="button" onclick="rvConfirm()">אשר והצג ניתוח</button>
       <button class="rv-cancel" type="button" onclick="rvClose()">ביטול</button>
@@ -2043,12 +2047,16 @@ function extractAll(raw,words){
   ['base','ot','bonus','travel'].forEach(function(k){
     if(f[k]!=null&&((f.hours&&f[k]===f.hours)||(f.rate&&f[k]===f.rate))&&src[k]!=='geo'){f[k]=null;delete src[k];}
   });
+  // text-only guesses that look like a quantity (1.00 / hours) are never a salary component
+  ['ot','bonus','travel'].forEach(function(k){if(src[k]==='text'&&f[k]!=null&&f[k]<=1){f[k]=null;delete src[k];}});
+  if(src.base==='text'&&f.base!=null&&f.base<500){f.base=null;delete src.base;}
   // quantity x rate tables: the number next to a label is usually the quantity, so a text-only guess is unreliable here
   if(/כמות/.test(raw)&&/תעריף/.test(raw)){
     ['base','ot','bonus','travel'].forEach(function(k){if(src[k]==='text'){f[k]=null;delete src[k];}});
   }
   if(f.base!=null&&src.base==='text'&&f.gross&&f.base>f.gross){f.base=null;delete src.base;}
   f._src=src;
+  f._dbg={ver:'2026-12-16.6',sets:sets.length,geo:!!window.PayslipGeo,words:sets.map(function(x){return x.length;}),cands:Object.keys(cands).reduce(function(o,k){o[k]=cands[k].map(function(c){return c.v+'x'+Math.round(c.n*10)/10;});return o;},{}),votes:Object.keys(votes).reduce(function(o,k){o[k]=votes[k].map(function(x){return x.v;});return o;},{})};
   return f;
 }
 function extractPayslipFields(raw){
@@ -2115,6 +2123,7 @@ function rvOpen(fields,text,preview,name){
   else{const d=document.createElement('div');d.className='rv-noprev';d.textContent='אין תצוגה מקדימה לסוג קובץ זה';pv.appendChild(d);}
   document.getElementById('rvHint').style.display=preview?'':'none';
   document.getElementById('rvRaw').textContent=text;
+  document.getElementById('rvDbg').textContent=JSON.stringify(fields._dbg||{},null,1)+'\nsrc: '+JSON.stringify(fields._src||{});
   const n=RV_FIELDS.filter(f=>f.k&&f.id&&_rvFound[f.k]).length;
   document.getElementById('rvSub').textContent=(name?name+' · ':'')+'זוהו '+n+' מתוך '+RV_FIELDS.filter(f=>f.k&&f.id).length+' שדות — השווה לתלוש, תקן וחסר, ואשר';
   rvCheck();
