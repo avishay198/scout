@@ -812,6 +812,48 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 }
 
 /* ── New full-width form layout ───────────────── */
+.parse-banner{display:none;margin:12px 20px 0;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.5;align-items:center;gap:8px}
+.parse-banner.active{display:flex}
+.parse-banner.loading{background:var(--blue-l);color:#9cc4ff;border:1px solid rgba(59,130,246,.3)}
+.parse-banner.ok{background:var(--green-l);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.parse-banner.warn{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.spinner-sm{width:14px;height:14px;border:2px solid rgba(156,196,255,.3);border-top-color:#9cc4ff;border-radius:50%;animation:psSpin .8s linear infinite;flex:none}
+@keyframes psSpin{to{transform:rotate(360deg)}}
+.rv-back{position:fixed;inset:0;background:rgba(3,6,12,.78);z-index:9000;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+.rv-back.open{display:flex}
+.rv-box{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:980px;box-shadow:var(--shadow);direction:rtl}
+.rv-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rv-head h3{font-size:17px;font-weight:800;color:var(--text)}
+.rv-head small{color:var(--muted);font-size:12px;display:block;font-weight:400;margin-top:2px}
+.rv-x{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+.rv-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;padding:18px 20px}
+.rv-prev{background:#0b101b;border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;align-items:flex-start;justify-content:center;max-height:70vh;overflow:auto}
+.rv-prev img{max-width:100%;height:auto;border-radius:6px}
+.rv-noprev{color:var(--muted);font-size:13px;padding:30px 10px;text-align:center}
+.rv-sec{font-size:12px;font-weight:800;color:var(--mint);margin:12px 0 6px}
+.rv-sec:first-child{margin-top:0}
+.rv-row{display:grid;grid-template-columns:1fr 120px 64px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.rv-row label{font-size:13px;color:var(--text)}
+.rv-row input{width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#1a2235;color:var(--text);font-family:inherit;font-size:14px;direction:ltr;text-align:right}
+.rv-row input:focus{outline:none;border-color:var(--mint)}
+.rv-row.found input{border-color:rgba(16,185,129,.55)}
+.rv-row.miss input{border-color:rgba(245,158,11,.45)}
+.rv-row.bad input{border-color:var(--red)}
+.rv-tag{font-size:11px;font-weight:700;text-align:center}
+.rv-row.found .rv-tag{color:var(--green)}
+.rv-row.miss .rv-tag{color:var(--amber)}
+.rv-row.bad .rv-tag{color:var(--red)}
+.rv-warns{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.rv-w{font-size:12.5px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:var(--amber)}
+.rv-w.err{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.rv-w.ok{background:var(--green-l);border-color:rgba(16,185,129,.3);color:var(--green)}
+.rv-raw{margin:0 20px 6px}
+.rv-raw summary{cursor:pointer;color:var(--muted);font-size:12px}
+.rv-raw pre{white-space:pre-wrap;direction:rtl;font-size:11.5px;color:var(--muted);background:#0b101b;border:1px solid var(--border);border-radius:8px;padding:10px;max-height:160px;overflow:auto;margin-top:6px}
+.rv-foot{display:flex;gap:10px;justify-content:flex-start;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.rv-ok{background:linear-gradient(135deg,var(--mint),#00a38a);color:#04130f;border:0;border-radius:10px;padding:11px 22px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.rv-cancel{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:11px 18px;font-family:inherit;font-size:14px;cursor:pointer}
+@media(max-width:760px){.rv-body{grid-template-columns:1fr}.rv-prev{max-height:38vh}.rv-row{grid-template-columns:1fr 104px 54px}}
 .form-top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;background:rgba(255,255,255,.025)}
 .meta-selects{display:flex;gap:8px;align-items:center}
 .meta-label{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;margin-left:4px}
@@ -1081,6 +1123,7 @@ nav.nav .ham {
         <select class="form-select" id="selYear" style="width:auto;padding:7px 10px;font-size:13px"></select>
       </div>
     </div>
+    <div id="psBanner" class="parse-banner" role="status" aria-live="polite"></div>
 
     <div class="form-body">
       <!-- Optional bruto override -->
@@ -1192,6 +1235,27 @@ nav.nav .ham {
   </div>
 </div>
 
+
+<div class="rv-back" id="rvBack" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="rv-box">
+    <div class="rv-head">
+      <div><h3 id="rvTitle">בדיקה ואישור הנתונים מהתלוש</h3><small id="rvSub"></small></div>
+      <button class="rv-x" type="button" onclick="rvClose()" aria-label="סגור">×</button>
+    </div>
+    <div class="rv-body">
+      <div class="rv-prev" id="rvPrev"></div>
+      <div>
+        <div id="rvFields"></div>
+        <div class="rv-warns" id="rvWarns"></div>
+      </div>
+    </div>
+    <details class="rv-raw"><summary>הטקסט שזוהה מהקובץ</summary><pre id="rvRaw"></pre></details>
+    <div class="rv-foot">
+      <button class="rv-ok" type="button" onclick="rvConfirm()">אשר והצג ניתוח</button>
+      <button class="rv-cancel" type="button" onclick="rvClose()">ביטול</button>
+    </div>
+  </div>
+</div>
 
 <script>
 // Debounced live calculation
@@ -1708,7 +1772,8 @@ async function extractSpreadsheetText(file){
 }
 
 async function handlePayslipFile(e){
-  const file=e.target.files[0];if(!file)return;
+  const inp=e.target,file=inp.files[0];if(!file)return;
+  setTimeout(function(){try{inp.value='';}catch(x){}},0);
   showBanner('loading','<div class="spinner-sm"></div>מעבד את הקובץ...');
   try{
     let text='';
@@ -1720,13 +1785,13 @@ async function handlePayslipFile(e){
     } else {
       text=await ocrImage(file);
     }
-    if(!text.trim()){showBanner('warn','⚠️ לא ניתן לחלץ טקסט מהקובץ. נסה קובץ אחר.');return;}
+    if(!text.trim()){showBanner('warn','⚠️ לא ניתן לחלץ טקסט מהקובץ. נסה קובץ אחר או תמונה ברורה יותר.');return;}
     const fields=extractPayslipFields(text);
-    const filled=fillPayslipForm(fields);
-    if(filled===0){showBanner('warn','⚠️ לא זוהו שדות בקובץ. בדוק שהקובץ הוא תלוש שכר.');
-    } else {
-      showBanner('ok','✅ זוהו ומולאו '+filled+' שדות אוטומטית — בדוק ותקן לפי הצורך');
-    }
+    let preview=_psPreviewData||'';
+    if(!preview&&(file.type==='application/pdf'||ext==='pdf'))preview=await _psPdfPreview(file);
+    _psPreviewData='';
+    document.getElementById('psBanner').className='parse-banner';
+    rvOpen(fields,text,preview,file.name);
   }catch(err){showBanner('warn','⚠️ שגיאה בעיבוד: '+err.message);}
 }
 
@@ -1794,10 +1859,27 @@ function _psScore(text){
   for(const k in f)if(f[k]!=null)s++;
   return s;
 }
+let _psPreviewData='';
+function _psSmall(src,max){
+  const W=src.width||src.naturalWidth,H=src.height||src.naturalHeight,k=Math.min(1,max/Math.max(W,H));
+  const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const u=c.toDataURL('image/jpeg',0.85);c.width=0;c.height=0;return u;
+}
+async function _psPdfPreview(file){
+  try{
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const pg=await pdf.getPage(1),vp0=pg.getViewport({scale:1}),sc=900/Math.max(vp0.width,vp0.height)*1.0,vp=pg.getViewport({scale:Math.max(1,sc*1.4)});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const u=_psSmall(c,1100);c.width=0;c.height=0;return u;
+  }catch(e){return '';}
+}
 async function ocrImage(file){
   showBanner('loading','<div class="spinner-sm"></div>מכין את התמונה...');
   let bmp=await _psBitmap(file);
   bmp=_psAutoCrop(bmp);
+  try{_psPreviewData=_psSmall(bmp,1100);}catch(e){_psPreviewData='';}
   const w=await getTessWorker();
   showBanner('loading','<div class="spinner-sm"></div>מריץ OCR על התמונה... (עשוי לקחת כ-30 שניות)');
   const c1=_psPrep(bmp,'gray');
@@ -1852,6 +1934,7 @@ function extractPayslipFields(raw){
   raw=raw.replace(/\u200f|\u200e|\u202a|\u202b|\u202c/g,'');
   const t=raw.replace(/\r/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ');
   return{
+    gross:findNumAfter(t,['סה"כ ברוטו','סך ברוטו','שכר ברוטו','ברוטו לפנסיה','ברוטו','Gross']),
     base:findNumAfter(t,['שכר בסיס','שכר יסוד','שכר בסיסי','בסיס','Base Salary','basic','salary base']),
     ot:findNumAfter(t,['שעות נוספות','ש"נ','נוספות','עבודה בשבת','שעות ש']),
     bonus:findNumAfter(t,['פרמיה','בונוס','עמלות','תמריץ','מענק']),
@@ -1866,6 +1949,90 @@ function extractPayslipFields(raw){
     studEmrPct:findPct(t,['קרן השתלמות מעסיק','השתלמות מעסיק']),
   };
 }
+
+// ---------- review & confirm before analysis ----------
+const RV_FIELDS=[
+  {sec:'הכנסות'},
+  {k:'gross',l:'ברוטו כולל (אם מופיע בתלוש)',id:'iBrutoOverride',u:'₪'},
+  {k:'base',l:'שכר בסיס',id:'iBase',u:'₪'},
+  {k:'ot',l:'שעות נוספות',id:'iOT',u:'₪'},
+  {k:'bonus',l:'בונוס / פרמיה / עמלות',id:'iBonus',u:'₪'},
+  {k:'travel',l:'דמי נסיעה',id:'iTravel',u:'₪'},
+  {sec:'ניכויי חובה'},
+  {k:'tax',l:'מס הכנסה',id:'iTax',u:'₪'},
+  {k:'ni',l:'ביטוח לאומי',id:'iNI',u:'₪'},
+  {k:'health',l:'ביטוח בריאות',id:'iHealth',u:'₪'},
+  {sec:'הפרשות (באחוזים)'},
+  {k:'pensionEmpPct',l:'פנסיה — עובד',id:'iPensionEmp',u:'%',max:20},
+  {k:'pensionEmrPct',l:'פנסיה — מעסיק',id:'iPensionEmr',u:'%',max:20},
+  {k:'pensionSevPct',l:'פיצויים',id:'iPensionSev',u:'%',max:20},
+  {k:'studEmpPct',l:'קרן השתלמות — עובד',id:'iStudEmp',u:'%',max:10},
+  {k:'studEmrPct',l:'קרן השתלמות — מעסיק',id:'iStudEmr',u:'%',max:10}
+];
+let _rvFound={};
+function rvOpen(fields,text,preview,name){
+  _rvFound={};
+  const box=document.getElementById('rvFields');box.innerHTML='';
+  RV_FIELDS.forEach(function(f){
+    if(f.sec){const h=document.createElement('div');h.className='rv-sec';h.textContent=f.sec;box.appendChild(h);return;}
+    const v=fields[f.k],has=v!=null&&v>0;_rvFound[f.k]=has;
+    const row=document.createElement('div');row.className='rv-row '+(has?'found':'miss');row.dataset.k=f.k;
+    const lb=document.createElement('label');lb.textContent=f.l+(f.u==='%'?' (%)':' (₪)');lb.htmlFor='rv_'+f.k;
+    const inp=document.createElement('input');inp.type='number';inp.step='any';inp.inputMode='decimal';inp.id='rv_'+f.k;inp.value=has?v:'';
+    inp.addEventListener('input',rvCheck);
+    const tg=document.createElement('span');tg.className='rv-tag';
+    row.append(lb,inp,tg);box.appendChild(row);
+  });
+  const pv=document.getElementById('rvPrev');pv.innerHTML='';
+  if(preview){const im=document.createElement('img');im.src=preview;im.alt='התלוש שהועלה';pv.appendChild(im);}
+  else{const d=document.createElement('div');d.className='rv-noprev';d.textContent='אין תצוגה מקדימה לסוג קובץ זה';pv.appendChild(d);}
+  document.getElementById('rvRaw').textContent=text;
+  const n=Object.values(_rvFound).filter(Boolean).length;
+  document.getElementById('rvSub').textContent=(name?name+' · ':'')+'זוהו '+n+' מתוך '+RV_FIELDS.filter(f=>f.k).length+' שדות — השווה לתלוש, תקן וחסר, ואשר';
+  rvCheck();
+  document.getElementById('rvBack').classList.add('open');document.body.style.overflow='hidden';
+  document.getElementById('rvBack').scrollTop=0;
+}
+function rvVal(k){const e=document.getElementById('rv_'+k);const v=e?parseFloat(e.value):NaN;return isNaN(v)?0:v;}
+function rvCheck(){
+  const w=[];
+  RV_FIELDS.forEach(function(f){
+    if(!f.k)return;
+    const row=document.querySelector('.rv-row[data-k="'+f.k+'"]');if(!row)return;
+    const e=document.getElementById('rv_'+f.k),raw=e.value.trim(),v=parseFloat(raw);
+    let st='miss',tag='חסר';
+    if(raw!==''&&!isNaN(v)&&v>0){
+      st='found';tag=_rvFound[f.k]?'זוהה':'הוזן';
+      if(f.max&&v>f.max){st='bad';tag='חריג';w.push({e:true,t:f.l+': '+v+'% נראה חריג — בדוק שזה אחוז ולא סכום'});}
+    }
+    row.className='rv-row '+st;row.querySelector('.rv-tag').textContent=tag;
+  });
+  const gross=rvVal('gross'),base=rvVal('base'),comp=base+rvVal('ot')+rvVal('bonus')+rvVal('travel');
+  const top=Math.max(gross,comp);
+  if(!base&&!gross)w.unshift({e:true,t:'חובה למלא שכר בסיס או ברוטו כולל כדי שאפשר יהיה לנתח'});
+  if(gross&&comp&&Math.abs(gross-comp)>Math.max(50,gross*0.03))w.push({t:'ברוטו כולל ('+gross.toLocaleString()+') שונה מסכום הרכיבים ('+comp.toLocaleString()+') — ייתכן שחסר רכיב שכר או שסכום נקרא לא נכון'});
+  if(top&&rvVal('tax')>top*0.5)w.push({e:true,t:'מס הכנסה גבוה מ-50% מהברוטו — כנראה שגיאת זיהוי'});
+  if(top&&rvVal('ni')>top*0.15)w.push({e:true,t:'ביטוח לאומי גבוה מ-15% מהברוטו — כנראה שגיאת זיהוי'});
+  if(top&&rvVal('health')>top*0.06)w.push({e:true,t:'ביטוח בריאות גבוה מ-6% מהברוטו — כנראה שגיאת זיהוי'});
+  if(top&&(rvVal('tax')+rvVal('ni')+rvVal('health'))>top*0.7)w.push({e:true,t:'סך הניכויים גבוה מ-70% מהברוטו — בדוק את הספרות'});
+  if(!w.length)w.push({ok:true,t:'לא נמצאו חריגות. עדיין כדאי להשוות מול התלוש לפני האישור'});
+  const box=document.getElementById('rvWarns');box.innerHTML='';
+  w.forEach(function(x){const d=document.createElement('div');d.className='rv-w'+(x.e?' err':x.ok?' ok':'');d.textContent=x.t;box.appendChild(d);});
+}
+function rvClose(){document.getElementById('rvBack').classList.remove('open');document.body.style.overflow='';}
+function rvConfirm(){
+  if(!rvVal('base')&&!rvVal('gross')){rvCheck();document.getElementById('rv_base').focus();return;}
+  let n=0;
+  RV_FIELDS.forEach(function(f){
+    if(!f.k)return;
+    const v=rvVal(f.k),el=document.getElementById(f.id);
+    if(v>0&&el){el.value=v;el.style.borderColor='var(--green)';n++;}
+  });
+  rvClose();
+  showBanner('ok','✅ '+n+' שדות אושרו ומולאו — בדוק את התוצאות');
+  try{calculate();}catch(e){}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('rvBack').classList.contains('open'))rvClose();});
 
 function fillPayslipForm(fields){
   const map={base:'iBase',ot:'iOT',bonus:'iBonus',travel:'iTravel',tax:'iTax',ni:'iNI',health:'iHealth',pensionEmpPct:'iPensionEmp',pensionEmrPct:'iPensionEmr',pensionSevPct:'iPensionSev',studEmpPct:'iStudEmp',studEmrPct:'iStudEmr'};
