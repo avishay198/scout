@@ -1997,26 +1997,48 @@ function extractAll(raw,words){
   sets.forEach(function(ws,i){
     let g={};
     try{if(window.PayslipGeo)g=PayslipGeo.extractGeo(ws);}catch(e){g={};}
-    Object.keys(g).forEach(function(k){(votes[k]=votes[k]||[]).push({v:g[k],i:i});});
+    Object.keys(g).forEach(function(k){
+      if(k==='_weak'||k==='_prod')return;
+      const wt=(g._prod&&g._prod[k])?2:(g._weak&&g._weak[k])?0.3:1;
+      (votes[k]=votes[k]||[]).push({v:g[k],i:i,wt:wt});
+    });
   });
-  const f=Object.assign({},t),src={};
+  const f=Object.assign({},t),src={},cands={};
   Object.keys(votes).forEach(function(k){
     if(k==='dedTotal')return;
-    const cnt={};votes[k].forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n++;});
+    const cnt={};votes[k].forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n+=(x.wt||1);});
     const arr=Object.keys(cnt).map(function(q){return cnt[q];}).sort(function(a,b){return b.n-a.n||a.i-b.i;});
-    f[k]=arr[0].v;src[k]='geo';
+    f[k]=arr[0].v;src[k]='geo';cands[k]=arr;
   });
+  // OCR digit slips (315 read as 515): the right values must add up to the payslip's own totals
+  function fitSum(keys,target){
+    if(!target)return;
+    const have=keys.filter(function(k){return cands[k]&&cands[k].length;});
+    if(!have.length)return;
+    if(Math.abs(have.reduce(function(a,k){return a+f[k];},0)-target)<0.51)return;
+    let best=null;
+    (function rec(i,sum,votes,pick){
+      if(i===have.length){
+        if(Math.abs(sum-target)<0.51&&(!best||votes>best.votes))best={votes:votes,pick:pick.slice()};
+        return;
+      }
+      cands[have[i]].slice(0,4).forEach(function(c){pick[i]=c.v;rec(i+1,sum+c.v,votes+c.n,pick);});
+    })(0,0,0,[]);
+    if(best)have.forEach(function(k,i){f[k]=best.pick[i];});
+  }
+  fitSum(['base','ot','bonus','travel'],f.gross);
   Object.keys(t).forEach(function(k){if(t[k]!=null&&!src[k])src[k]='text';});
   if(votes.dedTotal){
     // total deductions can never be smaller than income tax + national insurance + health: use it to break ties
     const mand=(f.tax||0)+(f.ni||0)+(f.health||0),cnt={};
-    votes.dedTotal.forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n++;});
+    votes.dedTotal.forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n+=(x.wt||1);});
     let arr=Object.keys(cnt).map(function(q){return cnt[q];});
     const okc=arr.filter(function(c){return c.v>=mand-1;});
     if(okc.length)arr=okc;
     arr.sort(function(a,b){return b.n-a.n||a.v-b.v;});
     f.dedTotal=arr[0].v;src.dedTotal='geo';
   }
+  fitSum(['tax','ni','health'],f.dedTotal);
   // hours / hourly rate are not money: never let them stand in for the base salary
   ['base','ot','bonus','travel'].forEach(function(k){
     if(f[k]!=null&&((f.hours&&f[k]===f.hours)||(f.rate&&f[k]===f.rate))&&src[k]!=='geo'){f[k]=null;delete src[k];}
