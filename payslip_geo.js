@@ -22,7 +22,7 @@
     dedTotal: ['סהכ ניכויים', 'סך ניכויים', 'סהכ ניכוי', 'סך הניכויים'],
     net: ['שכר נטו', 'סהכ נטו'],
     hours: ['שעות עבודה', 'שעות חודשיות', 'שעות לתשלום', 'סהכ שעות', 'כמות שעות', 'שעות חודש'],
-    rate: ['תעריף שעתי', 'שכר שעתי', 'תעריף לשעה', 'שכר לשעה', 'תעריף']
+    rate: ['תעריף שעתי', 'שכר שעתי', 'תעריף לשעה', 'שכר לשעה']
   };
   var HDR = { 'סכום': 'amt', 'הסכום': 'amt', 'amount': 'amt', 'כמות': 'qty', 'יחידות': 'qty', 'qty': 'qty', 'quantity': 'qty', 'תעריף': 'rate', 'מחיר': 'rate', 'rate': 'rate', 'price': 'rate', 'אחוז': 'qty', 'יתרה': 'qty', 'ימים': 'qty' };
   var WANT_HDR = { hours: 'qty', rate: 'rate' };
@@ -109,8 +109,9 @@
       nn.type = numType(nn, row.yc, hdrs);
       nums.push(nn);
     });
-    var firstDir = heb ? -1 : 1;
+    var firstDir = heb ? -1 : 1, prod = null;
     function side(dir) { // dir -1 = left of label, +1 = right
+      prod = null;
       var list = nums.filter(function (n) {
         if (dir < 0 ? n.x1 > lab.x0 + 4 : n.x0 < lab.x1 - 4) return false;
         // fallback side: a number already owned by another label (that label sits beyond it) is not ours
@@ -136,7 +137,13 @@
           // money fields: take the amount column; never quantity / rate columns when an amount is present
           var am = list.filter(function (n) { return n.type === 'amt'; });
           if (am.length) list = am;
-          else {
+          else if (list.some(function (n) { return n.type === 'qty'; }) && list.some(function (n) { return n.type === 'rate'; })) {
+            // quantity x rate table with no amount column (e.g. hours x hourly rate): the amount is their product
+            var ord = list.slice().sort(function (a, b) { return dir < 0 ? b.x1 - a.x1 : a.x0 - b.x0; });
+            var q = ord.filter(function (n) { return n.type === 'qty'; })[0], r = ord.filter(function (n) { return n.type === 'rate'; })[0];
+            prod = { v: Math.round(q.v * r.v * 100) / 100, qty: q.v, rate: r.v };
+            list = [q, r];
+          } else {
             var nq = list.filter(function (n) { return n.type !== 'qty' && n.type !== 'rate'; });
             if (nq.length) list = nq;
           }
@@ -144,7 +151,9 @@
         if (!anyNum) { var dec = list.filter(function (n) { return n.dec; }); if (dec.length) list = dec; }
       }
       list.sort(function (a, b) { return dir < 0 ? b.x1 - a.x1 : a.x0 - b.x0; });
-      return list.length ? list[0].v : null;
+      if (!list.length) return null;
+      if (prod) return prod;
+      return { v: list[0].v };
     }
     var first = heb ? -1 : 1, v = side(first);
     return v != null ? v : side(-first);
@@ -193,12 +202,12 @@
         rows.forEach(function (row) {
           findLabels(row, group[k]).forEach(function (lab) {
             if (lab.stop) return;
-            var v = pickNumber(row, lab, wantPct, row.others, hasHeb(group[k][lab.pi]), hdrs, WANT_HDR[k] || null, k === 'hours');
-            if (v == null || v <= 0) return;
-            if (!best || lab.pi < best.pi || (lab.pi === best.pi && row.yc < best.y)) best = { v: v, pi: lab.pi, y: row.yc };
+            var pk = pickNumber(row, lab, wantPct, row.others, hasHeb(group[k][lab.pi]), hdrs, WANT_HDR[k] || null, k === 'hours');
+            if (pk == null || pk.v <= 0) return;
+            if (!best || lab.pi < best.pi || (lab.pi === best.pi && row.yc < best.y)) best = { v: pk.v, pi: lab.pi, y: row.yc, qty: pk.qty, rate: pk.rate };
           });
         });
-        if (best) res[k] = best.v;
+        if (best) { res[k] = best.v; if (k === 'base' && best.qty != null) { if (res.hours == null) res.hours = best.qty; if (res.rate == null) res.rate = best.rate; } }
       });
     }
     run(AMOUNT, false); run(PCT, true);

@@ -2021,6 +2021,10 @@ function extractAll(raw,words){
   ['base','ot','bonus','travel'].forEach(function(k){
     if(f[k]!=null&&((f.hours&&f[k]===f.hours)||(f.rate&&f[k]===f.rate))&&src[k]!=='geo'){f[k]=null;delete src[k];}
   });
+  // quantity x rate tables: the number next to a label is usually the quantity, so a text-only guess is unreliable here
+  if(/כמות/.test(raw)&&/תעריף/.test(raw)){
+    ['base','ot','bonus','travel'].forEach(function(k){if(src[k]==='text'){f[k]=null;delete src[k];}});
+  }
   if(f.base!=null&&src.base==='text'&&f.gross&&f.base>f.gross){f.base=null;delete src.base;}
   f._src=src;
   return f;
