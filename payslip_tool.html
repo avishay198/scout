@@ -1902,7 +1902,7 @@ function _psPrep(src,mode){
 }
 function _psScore(text,words){
   const f=extractAll(text,words);let s=0;
-  for(const k in f)if(k!=='_src'&&f[k]!=null)s++;
+  for(const k in f)if(k!=='_src'&&k!=='hours'&&k!=='rate'&&f[k]!=null)s++;
   return s;
 }
 function _psWords(r){
@@ -1931,23 +1931,32 @@ async function ocrImage(file){
   try{_psPreviewData=_psSmall(bmp,1100);}catch(e){_psPreviewData='';}
   const w=await getTessWorker();
   showBanner('loading','<div class="spinner-sm"></div>מריץ OCR על התמונה... (עשוי לקחת כ-30 שניות)');
-  const c1=_psPrep(bmp,'gray');
-  const r1=await w.recognize(c1);
-  let best=r1.data.text||'',bw=_psWords(r1),bs=_psScore(best,bw);
-  c1.width=0;c1.height=0;
-  if(bs<4){
-    showBanner('loading','<div class="spinner-sm"></div>איכות הזיהוי נמוכה, מנסה שוב בעיבוד נוסף...');
-    const c2=_psPrep(bmp,'bin');
-    try{
-      await w.setParameters({tessedit_pageseg_mode:'6'});
-      const r2=await w.recognize(c2);
-      const t2=r2.data.text||'',w2=_psWords(r2),s2=_psScore(t2,w2);
-      if(s2>bs||(s2===bs&&t2.length>best.length)){best=t2;bw=w2;bs=s2;}
-    }finally{
-      try{await w.setParameters({tessedit_pageseg_mode:'3'});}catch(e){}
-      c2.width=0;c2.height=0;
-    }
+  const passes=[];
+  async function runPass(canvas,psm,label){
+    try{await w.setParameters({tessedit_pageseg_mode:String(psm)});}catch(e){}
+    const r=await w.recognize(canvas);
+    passes.push({text:r.data.text||'',words:_psWords(r),label:label});
   }
+  const c1=_psPrep(bmp,'gray');
+  try{
+    await runPass(c1,3,'gray');
+    showBanner('loading','<div class="spinner-sm"></div>מדייק את זיהוי הטבלאות (מעבר 2 מתוך 3)...');
+    await runPass(c1,11,'sparse');
+    showBanner('loading','<div class="spinner-sm"></div>מאמת את הסכומים (מעבר 3 מתוך 3)...');
+    await runPass(c1,6,'block');
+    let sets=passes.map(p=>p.words);
+    if(_psScore(passes[0].text,sets)<7){
+      showBanner('loading','<div class="spinner-sm"></div>איכות הזיהוי נמוכה, מנסה שוב בעיבוד נוסף...');
+      const c2=_psPrep(bmp,'bin');
+      try{await runPass(c2,6,'bin');}finally{c2.width=0;c2.height=0;}
+    }
+  }finally{
+    try{await w.setParameters({tessedit_pageseg_mode:'3'});}catch(e){}
+    c1.width=0;c1.height=0;
+  }
+  const bw=passes.map(p=>p.words);
+  let best=passes[0].text,bs=-1;
+  passes.forEach(function(p){const sc=_psScore(p.text,bw);if(sc>bs||(sc===bs&&p.text.length>best.length)){bs=sc;best=p.text;}});
   if(bmp.close)try{bmp.close();}catch(e){}
   _psWordsTmp=bw;
   return best;
@@ -1983,11 +1992,36 @@ function findPct(text,patterns){
 let _psWordsTmp=null;
 function extractAll(raw,words){
   const t=extractPayslipFields(raw);
-  let geo={};
-  try{if(words&&words.length&&window.PayslipGeo)geo=PayslipGeo.extractGeo(words);}catch(e){geo={};}
+  const sets=!words||!words.length?[]:(Array.isArray(words[0])?words:[words]);
+  const votes={};
+  sets.forEach(function(ws,i){
+    let g={};
+    try{if(window.PayslipGeo)g=PayslipGeo.extractGeo(ws);}catch(e){g={};}
+    Object.keys(g).forEach(function(k){(votes[k]=votes[k]||[]).push({v:g[k],i:i});});
+  });
   const f=Object.assign({},t),src={};
-  Object.keys(geo).forEach(function(k){f[k]=geo[k];src[k]='geo';});
+  Object.keys(votes).forEach(function(k){
+    if(k==='dedTotal')return;
+    const cnt={};votes[k].forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n++;});
+    const arr=Object.keys(cnt).map(function(q){return cnt[q];}).sort(function(a,b){return b.n-a.n||a.i-b.i;});
+    f[k]=arr[0].v;src[k]='geo';
+  });
   Object.keys(t).forEach(function(k){if(t[k]!=null&&!src[k])src[k]='text';});
+  if(votes.dedTotal){
+    // total deductions can never be smaller than income tax + national insurance + health: use it to break ties
+    const mand=(f.tax||0)+(f.ni||0)+(f.health||0),cnt={};
+    votes.dedTotal.forEach(function(x){const key=Math.round(x.v*100);(cnt[key]=cnt[key]||{n:0,v:x.v,i:x.i}).n++;});
+    let arr=Object.keys(cnt).map(function(q){return cnt[q];});
+    const okc=arr.filter(function(c){return c.v>=mand-1;});
+    if(okc.length)arr=okc;
+    arr.sort(function(a,b){return b.n-a.n||a.v-b.v;});
+    f.dedTotal=arr[0].v;src.dedTotal='geo';
+  }
+  // hours / hourly rate are not money: never let them stand in for the base salary
+  ['base','ot','bonus','travel'].forEach(function(k){
+    if(f[k]!=null&&((f.hours&&f[k]===f.hours)||(f.rate&&f[k]===f.rate))&&src[k]!=='geo'){f[k]=null;delete src[k];}
+  });
+  if(f.base!=null&&src.base==='text'&&f.gross&&f.base>f.gross){f.base=null;delete src.base;}
   f._src=src;
   return f;
 }
@@ -2032,7 +2066,9 @@ const RV_FIELDS=[
   {k:'studEmrPct',l:'קרן השתלמות — מעסיק',id:'iStudEmr',u:'%',max:10},
   {sec:'לבדיקה מול התלוש (לא נכנס לחישוב)'},
   {k:'dedTotal',l:'סה"כ ניכויים בתלוש',id:null,u:'₪'},
-  {k:'net',l:'שכר נטו בתלוש',id:null,u:'₪'}
+  {k:'net',l:'שכר נטו בתלוש',id:null,u:'₪'},
+  {k:'hours',l:'שעות עבודה בתלוש',id:null,u:'h'},
+  {k:'rate',l:'תעריף שעתי בתלוש',id:null,u:'₪'}
 ];
 let _rvFound={},_rvSrc={};
 function rvOpen(fields,text,preview,name){
@@ -2042,7 +2078,7 @@ function rvOpen(fields,text,preview,name){
     if(f.sec){const h=document.createElement('div');h.className='rv-sec';h.textContent=f.sec;box.appendChild(h);return;}
     const v=fields[f.k],has=v!=null&&v>0;_rvFound[f.k]=has;
     const row=document.createElement('div');row.className='rv-row '+(has?'found':'miss');row.dataset.k=f.k;
-    const lb=document.createElement('label');lb.textContent=f.l+(f.u==='%'?' (%)':' (₪)');lb.htmlFor='rv_'+f.k;
+    const lb=document.createElement('label');lb.textContent=f.l+(f.u==='%'?' (%)':f.u==='h'?' (שעות)':' (₪)');lb.htmlFor='rv_'+f.k;
     const inp=document.createElement('input');inp.type='number';inp.step='any';inp.inputMode='decimal';inp.id='rv_'+f.k;inp.value=has?v:'';
     inp.addEventListener('input',rvCheck);
     const tg=document.createElement('span');tg.className='rv-tag';
@@ -2082,6 +2118,9 @@ function rvCheck(){
   if(top&&rvVal('ni')>top*0.15)w.push({e:true,t:'ביטוח לאומי גבוה מ-15% מהברוטו — כנראה שגיאת זיהוי'});
   if(top&&rvVal('health')>top*0.06)w.push({e:true,t:'ביטוח בריאות גבוה מ-6% מהברוטו — כנראה שגיאת זיהוי'});
   if(top&&(rvVal('tax')+rvVal('ni')+rvVal('health'))>top*0.7)w.push({e:true,t:'סך הניכויים גבוה מ-70% מהברוטו — בדוק את הספרות'});
+  const hrs=rvVal('hours'),rt=rvVal('rate');
+  if(base&&((hrs&&base===hrs)||(rt&&base===rt)))w.push({e:true,t:'שכר הבסיס זהה לשעות או לתעריף השעתי — כנראה נקרא ערך מהעמודה הלא נכונה (צריך להזין את הסכום בש"ח)'});
+  else if(base&&hrs&&rt&&Math.abs(hrs*rt-base)>Math.max(5,base*0.03))w.push({t:'שעות × תעריף ('+(Math.round(hrs*rt*100)/100).toLocaleString()+') שונה משכר הבסיס ('+base.toLocaleString()+') — ייתכן שיש רכיבים נוספים, או שנקרא סכום לא נכון'});
   const ded=rvVal('dedTotal'),netv=rvVal('net'),mand=rvVal('tax')+rvVal('ni')+rvVal('health');
   if(ded&&mand>ded+1)w.push({e:true,t:'מס הכנסה + ביטוח לאומי + בריאות ('+mand.toLocaleString()+') גבוה מסה"כ הניכויים בתלוש ('+ded.toLocaleString()+') — אחד הסכומים נקרא לא נכון'});
   if(gross&&ded&&netv){
