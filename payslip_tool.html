@@ -853,7 +853,30 @@ section.hero { background:linear-gradient(135deg,#060d1f 0%,#0e2048 60%,#132d6e 
 .rv-foot{display:flex;gap:10px;justify-content:flex-start;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
 .rv-ok{background:linear-gradient(135deg,var(--mint),#00a38a);color:#04130f;border:0;border-radius:10px;padding:11px 22px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .rv-cancel{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:11px 18px;font-family:inherit;font-size:14px;cursor:pointer}
-@media(max-width:760px){.rv-body{grid-template-columns:1fr}.rv-prev{max-height:38vh}.rv-row{grid-template-columns:1fr 104px 54px}}
+.rv-zoom{position:fixed;inset:0;z-index:9100;background:#000;display:none;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.rv-zoom.open{display:block}
+.rv-zoom img{width:180%;max-width:none;display:block}
+.rv-zoom button{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9101;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 16px;font-family:inherit;font-size:15px}
+.rv-prev img{cursor:zoom-in}
+.rv-hint{font-size:11px;color:var(--muted);margin:6px 2px 0}
+@media(max-width:760px){
+  .rv-back{padding:0;-webkit-overflow-scrolling:touch}
+  .rv-back.open{display:block}
+  .rv-box{border-radius:0;border:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:none}
+  .rv-head{padding:12px 14px;position:sticky;top:0;background:var(--card);z-index:2}
+  .rv-body{grid-template-columns:1fr;padding:12px 14px;gap:12px;flex:1}
+  .rv-prev{max-height:30vh}
+  .rv-row{grid-template-columns:1fr 92px;grid-template-areas:"l t" "i i";gap:4px 8px;padding:8px 0}
+  .rv-row label{grid-area:l;font-size:14px}
+  .rv-row .rv-tag{grid-area:t;text-align:left}
+  .rv-row input{grid-area:i;font-size:16px;padding:11px 12px;min-height:44px}
+  .rv-raw{margin:0 14px 8px}
+  .rv-foot{position:sticky;bottom:0;background:var(--card);padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex-wrap:nowrap;z-index:2;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+  .rv-ok{flex:1;min-height:48px;font-size:15px}
+  .rv-cancel{min-height:48px}
+  .rv-x{font-size:28px;padding:4px 10px}
+  .parse-banner{margin:10px 12px 0}
+}
 .form-top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;background:rgba(255,255,255,.025)}
 .meta-selects{display:flex;gap:8px;align-items:center}
 .meta-label{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;margin-left:4px}
@@ -1236,6 +1259,7 @@ nav.nav .ham {
 </div>
 
 
+<div class="rv-zoom" id="rvZoom"><button type="button" onclick="rvZoomClose()">סגור ✕</button><img id="rvZoomImg" alt="התלוש בהגדלה"></div>
 <div class="rv-back" id="rvBack" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
   <div class="rv-box">
     <div class="rv-head">
@@ -1243,7 +1267,7 @@ nav.nav .ham {
       <button class="rv-x" type="button" onclick="rvClose()" aria-label="סגור">×</button>
     </div>
     <div class="rv-body">
-      <div class="rv-prev" id="rvPrev"></div>
+      <div><div class="rv-prev" id="rvPrev"></div><div class="rv-hint" id="rvHint">הקש על התמונה להגדלה</div></div>
       <div>
         <div id="rvFields"></div>
         <div class="rv-warns" id="rvWarns"></div>
@@ -1984,8 +2008,9 @@ function rvOpen(fields,text,preview,name){
     row.append(lb,inp,tg);box.appendChild(row);
   });
   const pv=document.getElementById('rvPrev');pv.innerHTML='';
-  if(preview){const im=document.createElement('img');im.src=preview;im.alt='התלוש שהועלה';pv.appendChild(im);}
+  if(preview){const im=document.createElement('img');im.src=preview;im.alt='התלוש שהועלה';im.addEventListener('click',function(){rvZoomOpen(preview);});pv.appendChild(im);}
   else{const d=document.createElement('div');d.className='rv-noprev';d.textContent='אין תצוגה מקדימה לסוג קובץ זה';pv.appendChild(d);}
+  document.getElementById('rvHint').style.display=preview?'':'none';
   document.getElementById('rvRaw').textContent=text;
   const n=Object.values(_rvFound).filter(Boolean).length;
   document.getElementById('rvSub').textContent=(name?name+' · ':'')+'זוהו '+n+' מתוך '+RV_FIELDS.filter(f=>f.k).length+' שדות — השווה לתלוש, תקן וחסר, ואשר';
@@ -2019,7 +2044,9 @@ function rvCheck(){
   const box=document.getElementById('rvWarns');box.innerHTML='';
   w.forEach(function(x){const d=document.createElement('div');d.className='rv-w'+(x.e?' err':x.ok?' ok':'');d.textContent=x.t;box.appendChild(d);});
 }
-function rvClose(){document.getElementById('rvBack').classList.remove('open');document.body.style.overflow='';}
+function rvZoomOpen(u){document.getElementById('rvZoomImg').src=u;document.getElementById('rvZoom').classList.add('open');}
+function rvZoomClose(){document.getElementById('rvZoom').classList.remove('open');}
+function rvClose(){rvZoomClose();document.getElementById('rvBack').classList.remove('open');document.body.style.overflow='';}
 function rvConfirm(){
   if(!rvVal('base')&&!rvVal('gross')){rvCheck();document.getElementById('rv_base').focus();return;}
   let n=0;
