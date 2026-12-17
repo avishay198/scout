@@ -268,7 +268,7 @@
             if (!best || lab.pi < best.pi || (lab.pi === best.pi && row.yc < best.y)) best = { v: pk.v, pi: lab.pi, y: row.yc, qty: pk.qty, rate: pk.rate, weak: !!pk.weak };
           });
         });
-        if (best) { res[k] = best.v; if (best.weak) (res._weak = res._weak || {})[k] = true; if (best.qty != null) (res._prod = res._prod || {})[k] = true; if (k === 'base' && best.qty != null) { if (res.hours == null) res.hours = best.qty; if (res.rate == null) res.rate = best.rate; } }
+        if (best) { res[k] = best.v; if (best.weak) (res._weak = res._weak || {})[k] = true; if (best.qty != null) (res._prod = res._prod || {})[k] = true; if (k === 'base' && best.qty != null) { res._bq = best.qty; res._br = best.rate; if (res.hours == null) res.hours = best.qty; if (res.rate == null) res.rate = best.rate; } }
       });
     }
     run(AMOUNT, false); run(PCT, true);

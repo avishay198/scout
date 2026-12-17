@@ -437,8 +437,8 @@ body{background:#07090f!important;color:#dde8f5!important;font-family:Heebo,sans
 /* ═══ END ═══ */
 </style>
 <script src="vendor/pdf.min.js"></script>
-<script src="imgutil.js?v=2026-12-16.6"></script>
-<script src="payslip_geo.js?v=2026-12-16.6"></script>
+<script src="imgutil.js?v=2026-12-17.1"></script>
+<script src="payslip_geo.js?v=2026-12-17.1"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 
 <style id="scout-dark">
@@ -1997,12 +1997,13 @@ let _psWordsTmp=null;
 function extractAll(raw,words){
   const t=extractPayslipFields(raw);
   const sets=!words||!words.length?[]:(Array.isArray(words[0])?words:[words]);
-  const votes={};
+  const votes={},bqr=[];
   sets.forEach(function(ws,i){
     let g={};
     try{if(window.PayslipGeo)g=PayslipGeo.extractGeo(ws);}catch(e){g={};}
+    if(g._bq!=null&&g._br!=null)bqr.push([g._bq,g._br]);
     Object.keys(g).forEach(function(k){
-      if(k==='_weak'||k==='_prod')return;
+      if(k.charAt(0)==='_')return;
       const wt=(g._prod&&g._prod[k])?2:(g._weak&&g._weak[k])?0.3:1;
       (votes[k]=votes[k]||[]).push({v:g[k],i:i,wt:wt});
     });
@@ -2043,6 +2044,27 @@ function extractAll(raw,words){
     f.dedTotal=arr[0].v;src.dedTotal='geo';
   }
   fitSum(['tax','ni','health'],f.dedTotal);
+  // hours x hourly rate must give the base salary; repair swapped / shifted values (e.g. hours read as the rate)
+  (function(){
+    const base=f.base;
+    function ok(h,r){return h>0&&r>0&&h<=744&&base>0&&Math.abs(h*r-base)<=Math.max(1,base*0.01);}
+    if(base){
+      // the product is symmetric: when both orders fit, hours are the one nearer a normal month (~182h)
+      if(ok(f.hours,f.rate)&&ok(f.rate,f.hours)&&Math.abs(f.rate-182)<Math.abs(f.hours-182)){const t=f.hours;f.hours=f.rate;f.rate=t;}
+      if(!ok(f.hours,f.rate)){
+        let fx=null,how='geo';
+        bqr.forEach(function(pr){if(!fx&&ok(pr[0],pr[1]))fx=pr;});
+        if(!fx&&ok(f.rate,f.hours))fx=[f.rate,f.hours];
+        if(!fx&&f.hours&&f.hours<=744){fx=[f.hours,Math.round(base/f.hours*100)/100];how='calc';}
+        if(!fx&&f.rate&&f.rate<=744&&f.rate!==f.hours){fx=[f.rate,Math.round(base/f.rate*100)/100];how='calc';}
+        if(fx){f.hours=fx[0];f.rate=fx[1];src.hours=how;src.rate=how;}
+        else{f.hours=null;f.rate=null;delete src.hours;delete src.rate;}
+      }
+    }else{
+      if(f.hours>744){f.hours=null;delete src.hours;}
+      if(f.rate>1500){f.rate=null;delete src.rate;}
+    }
+  })();
   // hours / hourly rate are not money: never let them stand in for the base salary
   ['base','ot','bonus','travel'].forEach(function(k){
     if(f[k]!=null&&((f.hours&&f[k]===f.hours)||(f.rate&&f[k]===f.rate))&&src[k]!=='geo'){f[k]=null;delete src[k];}
@@ -2056,7 +2078,7 @@ function extractAll(raw,words){
   }
   if(f.base!=null&&src.base==='text'&&f.gross&&f.base>f.gross){f.base=null;delete src.base;}
   f._src=src;
-  f._dbg={ver:'2026-12-16.6',sets:sets.length,geo:!!window.PayslipGeo,words:sets.map(function(x){return x.length;}),cands:Object.keys(cands).reduce(function(o,k){o[k]=cands[k].map(function(c){return c.v+'x'+Math.round(c.n*10)/10;});return o;},{}),votes:Object.keys(votes).reduce(function(o,k){o[k]=votes[k].map(function(x){return x.v;});return o;},{})};
+  f._dbg={ver:'2026-12-17.1',sets:sets.length,geo:!!window.PayslipGeo,words:sets.map(function(x){return x.length;}),cands:Object.keys(cands).reduce(function(o,k){o[k]=cands[k].map(function(c){return c.v+'x'+Math.round(c.n*10)/10;});return o;},{}),votes:Object.keys(votes).reduce(function(o,k){o[k]=votes[k].map(function(x){return x.v;});return o;},{})};
   return f;
 }
 function extractPayslipFields(raw){
@@ -2102,7 +2124,7 @@ const RV_FIELDS=[
   {k:'dedTotal',l:'סה"כ ניכויים בתלוש',id:null,u:'₪'},
   {k:'net',l:'שכר נטו בתלוש',id:null,u:'₪'},
   {k:'hours',l:'שעות עבודה בתלוש',id:null,u:'h'},
-  {k:'rate',l:'תעריף שעתי בתלוש',id:null,u:'₪'}
+  {k:'rate',l:'שכר לשעה (תעריף) בתלוש',id:null,u:'₪'}
 ];
 let _rvFound={},_rvSrc={};
 function rvOpen(fields,text,preview,name){
@@ -2139,7 +2161,7 @@ function rvCheck(){
     const e=document.getElementById('rv_'+f.k),raw=e.value.trim(),v=parseFloat(raw);
     let st='miss',tag='חסר';
     if(raw!==''&&!isNaN(v)&&v>0){
-      st='found';tag=_rvFound[f.k]?(_rvSrc[f.k]==='text'?'בדוק':'זוהה'):'הוזן';
+      st='found';tag=_rvFound[f.k]?(_rvSrc[f.k]==='text'?'בדוק':_rvSrc[f.k]==='calc'?'חושב':'זוהה'):'הוזן';
       if(tag==='בדוק')st='chk';
       if(f.max&&v>f.max){st='bad';tag='חריג';w.push({e:true,t:f.l+': '+v+'% נראה חריג — בדוק שזה אחוז ולא סכום'});}
     }
